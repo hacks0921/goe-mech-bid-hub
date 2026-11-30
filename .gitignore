@@ -1,0 +1,41 @@
+# 환경변수 및 민감 정보 (절대 커밋 금지)
+.env
+.env.*
+!.env.example
+
+# 로컬 SQLite 데이터베이스
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Python 캐시 및 빌드 산출물
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# 가상환경
+.venv/
+venv/
+env/
+
+# 테스트 및 린터 캐시
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# OS 및 에디터 임시 파일
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 로컬 점검 보고서 폴더 (공개 저장소 유출 방지)
+results/
