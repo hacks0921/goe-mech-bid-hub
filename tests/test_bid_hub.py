@@ -265,6 +265,9 @@ def test_수집기저장_공고변동없음_파일재작성생략(tmp_path: Path
     assert first_payload["total"] == 1
     assert second_payload == first_payload
     assert first_mtime == second_mtime
+    js_bundle = target_json.with_suffix(".js")
+    assert js_bundle.exists()
+    assert js_bundle.read_text(encoding="utf-8").startswith("window.__GOE_BID_DATA__ = ")
 
 
 def test_웹API_수동공고등록조회및상태변경_정상동작(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

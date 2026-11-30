@@ -38,11 +38,11 @@ jobs:
           NEIGHBOR_CITIES: ${{ vars.NEIGHBOR_CITIES || '고양시,김포시' }}
         run: python fetch_bids.py
 
-      - name: Commit and push data.json if changed
+      - name: Commit and push data files if changed
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add docs/data.json
+          git add docs/data.json docs/data.js
           if git diff --staged --quiet; then
             echo "공고 데이터 변동 없음 - 커밋을 생략합니다."
           else

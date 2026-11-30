@@ -1,0 +1,1829 @@
+window.__GOE_BID_DATA__ = {
+  "updated_at": "2026-11-30 21:56 KST",
+  "my_city": "파주시",
+  "neighbor_cities": [
+    "고양시",
+    "김포시"
+  ],
+  "fetched_raw": 6102,
+  "matched_now": 56,
+  "total": 56,
+  "items": [
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01855688-000",
+      "title": "경기도교육청미래과학교육원 북부과학교육관 미래형 과학실 구축 기계설비공사",
+      "agency": "경기도교육청 경기도교육청미래과학교육원",
+      "region": "경기도",
+      "close_dt": "2026-12-01 10:00:00",
+      "bssamt": 27184000,
+      "presmpt_prce": 24712728,
+      "a_value": 2020682,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01855688&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 24518115
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 24615700
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 24713286
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01856035-000",
+      "title": "(수원)경기도교육청미래과학교육원 미래형 과학실 구축 기계설비공사",
+      "agency": "경기도교육청 경기도교육청미래과학교육원",
+      "region": "경기도",
+      "close_dt": "2026-12-01 10:00:00",
+      "bssamt": 42889000,
+      "presmpt_prce": 38990000,
+      "a_value": 2692079,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856035&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 38632088
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 38786051
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 38940014
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01854967-000",
+      "title": "(긴급)신둔초 공간재구조화 리모델링 및 증축 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-02 10:00:00",
+      "bssamt": 162838000,
+      "presmpt_prce": 148034546,
+      "a_value": 7990449,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01854967&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 146446898
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 147031454
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 147616009
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01856847-000",
+      "title": "시화중 노후 냉난방기 개선 기계설비공사 2인이상 견적제출 안내 공고",
+      "agency": "경기도교육청 경기도시흥교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-02 10:00:00",
+      "bssamt": 23100000,
+      "presmpt_prce": 21000000,
+      "a_value": 1555072,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856847&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 20818009
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 20900934
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 20983858
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01859204-000",
+      "title": "군포고등학교 B동 D동 냉난방기 개선에 따른 기계설비공사",
+      "agency": "경기도교육청 군포고등학교",
+      "region": "경기도",
+      "close_dt": "2026-12-02 10:00:00",
+      "bssamt": 0,
+      "presmpt_prce": 21292728,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=000",
+      "options": [],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01858579-000",
+      "title": "(긴급)이천송정초 냉난방(EHP) 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 38945000,
+      "presmpt_prce": 35404546,
+      "a_value": 2636530,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858579&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 35099237
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 35239042
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 35378847
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01858660-000",
+      "title": "(긴급)아미초 냉난방 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 101017000,
+      "presmpt_prce": 91833637,
+      "a_value": 8402118,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858660&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 91202042
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 91564673
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 91927304
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01858722-000",
+      "title": "(긴급)나래초 냉난방 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 26553000,
+      "presmpt_prce": 24139091,
+      "a_value": 1563244,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858722&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 23906896
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 24002216
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 24097536
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01858794-000",
+      "title": "(긴급)한내초 냉난방 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 55486000,
+      "presmpt_prce": 50441818,
+      "a_value": 3886996,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858794&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 50020237
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 50219421
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 50418604
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01858867-000",
+      "title": "(긴급)안흥초 냉난방 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 146668000,
+      "presmpt_prce": 133334547,
+      "a_value": 11618545,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858867&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 132357984
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 132884492
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 133411001
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01859204-001",
+      "title": "군포고등학교 B동 D동 냉난방기 개선에 따른 기계설비공사",
+      "agency": "경기도교육청 군포고등학교",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 0,
+      "presmpt_prce": 21292728,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 1,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=001",
+      "options": [],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01859204-002",
+      "title": "군포고등학교 B동 D동 냉난방기 개선에 따른 기계설비공사",
+      "agency": "경기도교육청 군포고등학교",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 0,
+      "presmpt_prce": 21292728,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 1,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=002",
+      "options": [],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01859204-003",
+      "title": "군포고등학교 B동 D동 냉난방기 개선에 따른 기계설비공사",
+      "agency": "경기도교육청 군포고등학교",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 0,
+      "presmpt_prce": 21292728,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 1,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=003",
+      "options": [],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01861003-000",
+      "title": "시흥은행초 노후 냉난방기 개선 기계설비공사 2인이상 견적제출 안내 공고",
+      "agency": "경기도교육청 경기도시흥교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 94357000,
+      "presmpt_prce": 85779091,
+      "a_value": 6383537,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861003&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 85038939
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 85377662
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 85716385
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01861080-000",
+      "title": "함현고 노후 냉난방기 개선 기계설비공사 2인이상 견적제출 안내 공고",
+      "agency": "경기도교육청 경기도시흥교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 73840000,
+      "presmpt_prce": 67127273,
+      "a_value": 5191745,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861080&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 66568185
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 66833256
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 67098327
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01861357-000",
+      "title": "효양고 급식실 냉난방(EHP) 기계설비공사",
+      "agency": "경기도교육청 효양고등학교",
+      "region": "경기도",
+      "close_dt": "2026-12-04 10:00:00",
+      "bssamt": 0,
+      "presmpt_prce": 83435923,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861357&bidPbancOrd=000",
+      "options": [],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01854490-000",
+      "title": "삼상초 급식실 증개축 기계설비공사",
+      "agency": "경기도교육청 경기도동두천양주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-01 10:00:00",
+      "bssamt": 294861240,
+      "presmpt_prce": 268055673,
+      "a_value": 12332527,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01854490&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 264961740
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 266020233
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 267078726
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01854830-000",
+      "title": "원미초 조리실 환기설비 개선공사",
+      "agency": "경기도교육청 경기도부천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-01 10:00:00",
+      "bssamt": 605959000,
+      "presmpt_prce": 550871819,
+      "a_value": 22722633,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01854830&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 544244749
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 546420020
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 548595292
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01855152-000",
+      "title": "김포은솔유 급식실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도김포교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-01 10:00:00",
+      "bssamt": 382455000,
+      "presmpt_prce": 347686364,
+      "a_value": 13968722,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01855152&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 343465413
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 344838350
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 346211287
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01853462-000",
+      "title": "녹양중 동측 화장실개선 기계설비공사",
+      "agency": "경기도교육청 경기도의정부교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-02 10:00:00",
+      "bssamt": 261091000,
+      "presmpt_prce": 237355455,
+      "a_value": 14252483,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01853462&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 234957605
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 235894869
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 236832134
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01858251-000",
+      "title": "가남초 급식실 환기설비 개선 기계설비공사",
+      "agency": "경기도교육청 경기도여주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-02 10:00:00",
+      "bssamt": 459223000,
+      "presmpt_prce": 417475455,
+      "a_value": 19487824,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858251&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 412685705
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 414334223
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 415982742
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01858934-000",
+      "title": "상품초 급식실 환기설비 개선 기계설비공사",
+      "agency": "경기도교육청 경기도여주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-02 10:00:00",
+      "bssamt": 390704000,
+      "presmpt_prce": 355185455,
+      "a_value": 14644661,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858934&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 350911885
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 352314434
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 353716983
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01856737-000",
+      "title": "광성초 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 0,
+      "presmpt_prce": 245300000,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856737&bidPbancOrd=000",
+      "options": [],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01856737-001",
+      "title": "광성초 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 0,
+      "presmpt_prce": 245300000,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 1,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856737&bidPbancOrd=001",
+      "options": [],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01856883-000",
+      "title": "양산초 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 0,
+      "presmpt_prce": 321562728,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856883&bidPbancOrd=000",
+      "options": [],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01856883-001",
+      "title": "양산초 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 0,
+      "presmpt_prce": 321562728,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 1,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856883&bidPbancOrd=001",
+      "options": [],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01856938-000",
+      "title": "왕배초 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 394238000,
+      "presmpt_prce": 358398182,
+      "a_value": 16529674,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856938&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 354265681
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 355680916
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 357096152
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01856978-000",
+      "title": "안화초 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 430142160,
+      "presmpt_prce": 391038328,
+      "a_value": 18704322,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856978&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 386598101
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 388142226
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 389686350
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01857021-000",
+      "title": "광성초 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 269830000,
+      "presmpt_prce": 245300000,
+      "a_value": 12403755,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01857021&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 242583383
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 243552019
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 244520654
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01857034-000",
+      "title": "양산초 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 353719000,
+      "presmpt_prce": 321562728,
+      "a_value": 16798592,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01857034&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 318056755
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 319326536
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 320596316
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01858310-000",
+      "title": "(긴급)효양고 급식실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 555991000,
+      "presmpt_prce": 505446364,
+      "a_value": 22524536,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858310&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 499537606
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 501533502
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 503529399
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01860831-000",
+      "title": "김포신풍초 급식실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도김포교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 501280000,
+      "presmpt_prce": 455709091,
+      "a_value": 18654570,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01860831&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 450212205
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 452011700
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 453811194
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01862233-000",
+      "title": "[긴급] 정지초 조리실 환기설비 개선공사 입찰 공고",
+      "agency": "경기도교육청 경기도안산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 452109000,
+      "presmpt_prce": 411008182,
+      "a_value": 17914906,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01862233&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 406162287
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 407785268
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 409408249
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01862404-000",
+      "title": "[긴급] 상록초 조리실 환기설비 개선공사 입찰 공고",
+      "agency": "경기도교육청 경기도안산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-03 10:00:00",
+      "bssamt": 437006000,
+      "presmpt_prce": 397278182,
+      "a_value": 18033033,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01862404&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 392667654
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 394236418
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 395805182
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01853765-000",
+      "title": "포일초 급식실 환기설비 개선공사",
+      "agency": "경기도교육청 경기도군포의왕교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-04 10:00:00",
+      "bssamt": 450046000,
+      "presmpt_prce": 409132728,
+      "a_value": 16588250,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01853765&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 404181280
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 405796855
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 407412430
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01853787-000",
+      "title": "신흥초 급식실 환기설비 개선공사",
+      "agency": "경기도교육청 경기도군포의왕교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-04 10:00:00",
+      "bssamt": 458559000,
+      "presmpt_prce": 416871819,
+      "a_value": 18338422,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01853787&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 411974012
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 413620148
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 415266283
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01860396-000",
+      "title": "효자초 급식실 환기설비 개선공사",
+      "agency": "경기도교육청 경기도용인교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-04 10:00:00",
+      "bssamt": 531510000,
+      "presmpt_prce": 483190910,
+      "a_value": 21114345,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01860396&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 477499413
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 479407428
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 481315443
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01860410-000",
+      "title": "서천중 급식실 환기설비 개선공사",
+      "agency": "경기도교육청 경기도용인교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-04 10:00:00",
+      "bssamt": 545987000,
+      "presmpt_prce": 496351819,
+      "a_value": 21680990,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01860410&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 490504434
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 492464418
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 494424402
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01861013-000",
+      "title": "신봉중 급식실 환기설비 개선공사",
+      "agency": "경기도교육청 경기도용인교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-07 10:00:00",
+      "bssamt": 519948000,
+      "presmpt_prce": 472680000,
+      "a_value": 20878438,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861013&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 467135221
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 469001731
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 470868240
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01863408-000",
+      "title": "(긴급)아미초 급식실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-08 10:00:00",
+      "bssamt": 383464000,
+      "presmpt_prce": 348603637,
+      "a_value": 15750920,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863408&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 344550535
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 345927094
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 347303653
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01863418-000",
+      "title": "(긴급)설봉중 급식실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-08 10:00:00",
+      "bssamt": 523287000,
+      "presmpt_prce": 475715455,
+      "a_value": 21029871,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863418&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 470136849
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 472015344
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 473893840
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01863425-000",
+      "title": "(긴급)장호원고 급식실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도이천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-08 10:00:00",
+      "bssamt": 381094000,
+      "presmpt_prce": 346449091,
+      "a_value": 15653807,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863425&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 342421064
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 343789115
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 345157166
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01865842-000",
+      "title": "창의고 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-08 10:00:00",
+      "bssamt": 398506000,
+      "presmpt_prce": 362278182,
+      "a_value": 16850508,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01865842&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 358115493
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 359546049
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 360976606
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01866700-000",
+      "title": "예당중 급식실 환기개선 기계설비공사",
+      "agency": "경기도교육청 경기도화성오산교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-08 10:00:00",
+      "bssamt": 376808000,
+      "presmpt_prce": 342552727,
+      "a_value": 15536635,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01866700&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 338576040
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 339928705
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 341281371
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01866305-000",
+      "title": "문산고 화장실개선 기계설비공사",
+      "agency": "경기도교육청 경기도파주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-11 10:00:00",
+      "bssamt": 274527000,
+      "presmpt_prce": 249570000,
+      "a_value": 16315735,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01866305&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 247185126
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 248170623
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 249156120
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01861734-000",
+      "title": "경기북과학고 본관동 3,4번 화장실 개선 기계설비공사",
+      "agency": "경기도교육청 경기도의정부교육지원청",
+      "region": "경기도",
+      "close_dt": "2027-12-07 10:00:00",
+      "bssamt": 282110000,
+      "presmpt_prce": 256463637,
+      "a_value": 15458377,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861734&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 253878748
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 254891466
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 255904185
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01844323-000",
+      "title": "문산제일고 체육관 전면보수 기계설비공사 2인이상 견적제출 공고",
+      "agency": "경기도교육청 경기도파주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 142653000,
+      "presmpt_prce": 129684546,
+      "a_value": 5939667,
+      "lwlt_rate": 89.745,
+      "priority": 1,
+      "priority_label": "1순위 (파주시 관내·소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01844323&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 128184964
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 128697060
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 129209155
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01844576-000",
+      "title": "배곧초 노후 냉난방기 개선 기계설비공사 2인이상 견적제출 안내공고",
+      "agency": "경기도교육청 경기도시흥교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 94651000,
+      "presmpt_prce": 86046365,
+      "a_value": 6689776,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01844576&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 85333272
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 85673050
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 86012828
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01836798-000",
+      "title": "이동초 급식실 환기설비 개선 기계설비공사",
+      "agency": "경기도교육청 경기도포천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 374043000,
+      "presmpt_prce": 340039091,
+      "a_value": 13998412,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01836798&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 335945531
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 337288271
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 338631010
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01840936-000",
+      "title": "[긴급] 2026학년도 대신고등학교 급식소 환기설비개선 기계설비공사 입찰 공고",
+      "agency": "경기도교육청 대신고등학교",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 346737000,
+      "presmpt_prce": 315215455,
+      "a_value": 12747046,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01840936&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 311397203
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 312641920
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 313886636
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01844985-000",
+      "title": "상일고 급식실 현대화 기계설비공사",
+      "agency": "경기도교육청 경기도부천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 530224000,
+      "presmpt_prce": 482021818,
+      "a_value": 23143464,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01844985&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 476557418
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 478460816
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 480364214
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01845983-000",
+      "title": "부인초 조리실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도부천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 496316000,
+      "presmpt_prce": 451196364,
+      "a_value": 18140822,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01845983&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 445720170
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 447501845
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 449283521
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01846140-000",
+      "title": "성주초 조리실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도부천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 550530000,
+      "presmpt_prce": 500481819,
+      "a_value": 20694778,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01846140&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 494466142
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 496442435
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 498418728
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01837783-000",
+      "title": "일동초 급식실 환기설비 개선 기계설비공사",
+      "agency": "경기도교육청 경기도포천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 14:00:00",
+      "bssamt": 376837000,
+      "presmpt_prce": 342579091,
+      "a_value": 14100017,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01837783&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 338454649
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 339807419
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 341160188
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01850217-000",
+      "title": "경기체고 다이빙장 리모델링 기계설비공사[장기계속계약]",
+      "agency": "경기도교육청 경기도수원교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-30 10:00:00",
+      "bssamt": 1102539000,
+      "presmpt_prce": 1002308182,
+      "a_value": 42013048,
+      "lwlt_rate": 88.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850217&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 979752236
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 983666029
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 987579822
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01850217-001",
+      "title": "경기체고 다이빙장 리모델링 기계설비공사[장기계속계약]",
+      "agency": "경기도교육청 경기도수원교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-30 10:00:00",
+      "bssamt": 1102539000,
+      "presmpt_prce": 1002308182,
+      "a_value": 42013048,
+      "lwlt_rate": 88.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 1,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850217&bidPbancOrd=001",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 979752236
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 983666029
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 987579822
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    }
+  ]
+};

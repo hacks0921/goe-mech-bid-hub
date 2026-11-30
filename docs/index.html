@@ -137,6 +137,8 @@
 
   <div id="toast" class="fixed bottom-5 right-5 z-40 hidden bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg"></div>
 
+<!-- 로컬 file:// 직접 실행 시에도 CORS 차단 없이 데이터를 즉시 불러오기 위한 스크립트 -->
+<script src="./data.js"></script>
 <script>
 const LS_STATE = 'goe_bid_state_v1';
 const LS_MANUAL = 'goe_bid_manual_v1';
@@ -158,17 +160,36 @@ const escapeHtml = (str) => String(str || '')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
-// 안전한 http/https URL만 허용 (javascript: 스킴 차단)
+// 안전한 http/https URL만 허용 (file:// 환경의 origin === 'null' 예외까지 안전 처리)
 const sanitizeUrl = (rawUrl) => {
   const trimmed = String(rawUrl || '').trim();
   if (!trimmed) return '';
   try {
-    const parsed = new URL(trimmed, window.location.origin);
+    const base = (window.location.origin && window.location.origin !== 'null')
+      ? window.location.origin
+      : 'https://www.g2b.go.kr';
+    const parsed = new URL(trimmed, base);
     return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '';
   } catch {
     return '';
   }
 };
+
+// file:// 비보안 컨텍스트에서도 동작하는 클립보드 복사 헬퍼
+function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(String(text)).catch(() => {});
+    return;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = String(text);
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+}
 
 function loadLocal(key, fallback) {
   try {
@@ -362,7 +383,7 @@ document.addEventListener('click', (e) => {
   const copyBtn = e.target.closest('[data-copy-price]');
   if (copyBtn) {
     const val = copyBtn.getAttribute('data-copy-price');
-    if (navigator.clipboard) navigator.clipboard.writeText(val);
+    copyToClipboard(val);
     showToast(`${formatWon(val)} 복사됨`);
     return;
   }
@@ -398,14 +419,20 @@ document.addEventListener('change', (e) => {
 });
 
 async function init() {
-  try {
-    const res = await fetch('./data.json?t=' + Date.now());
-    if (res.ok) serverData = await res.json();
-  } catch (err) {
-    console.warn('data.json 로드 실패:', err);
+  if (window.__GOE_BID_DATA__ && typeof window.__GOE_BID_DATA__ === 'object') {
+    serverData = window.__GOE_BID_DATA__;
   }
+  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+    try {
+      const res = await fetch('./data.json?t=' + Date.now());
+      if (res.ok) serverData = await res.json();
+    } catch (err) {
+      console.warn('data.json 로드 실패 (내장 data.js 폴백 사용):', err);
+    }
+  }
+  const modeLabel = window.location.protocol === 'file:' ? ' · 로컬 파일 모드' : '';
   document.getElementById('sub-status').textContent =
-    `기준 지역: ${serverData.my_city || '파주시'} · 최근 반영: ${serverData.updated_at || '아직 없음'}`;
+    `기준 지역: ${serverData.my_city || '파주시'} · 최근 반영: ${serverData.updated_at || '아직 없음'}${modeLabel}`;
   renderCalc();
   renderList();
 }

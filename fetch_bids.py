@@ -41,6 +41,7 @@ load_dotenv_file()
 logger = configure_logger("goe_bid_collector")
 
 DATA_PATH = Path("docs/data.json")
+DATA_JS_PATH = Path("docs/data.js")
 COMPARE_KEYS: tuple[str, ...] = (
     "source_system",
     "bid_key",
@@ -167,9 +168,11 @@ def collect_and_save(
     cleaned_items.sort(key=lambda x: notice_sort_key(x, now_kst=now_kst))
 
     old_items = old_payload.get("items") or []
+    js_path = data_path.with_suffix(".js")
     is_unchanged = (
         not force_write
         and data_path.exists()
+        and js_path.exists()
         and old_payload.get("my_city") == my_city
         and old_payload.get("neighbor_cities") == resolved_neighbors
         and old_items == cleaned_items
@@ -194,13 +197,17 @@ def collect_and_save(
         "items": cleaned_items,
     }
     data_path.parent.mkdir(parents=True, exist_ok=True)
-    data_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    json_text = json.dumps(payload, ensure_ascii=False, indent=2)
+    data_path.write_text(json_text + "\n", encoding="utf-8")
+    # 로컬 탐색기에서 index.html을 직접 더블클릭(file://)해도 CORS 없이 로드되도록 JS 번들 동시 생성
+    js_path.write_text(f"window.__GOE_BID_DATA__ = {json_text};\n", encoding="utf-8")
     logger.info(
-        "수집 및 저장 완료: 전체 %d건 중 경기도교육청 기계설비 %d건 매칭 / 총 %d건 저장 (%s)",
+        "수집 및 저장 완료: 전체 %d건 중 경기도교육청 기계설비 %d건 매칭 / 총 %d건 저장 (%s, %s)",
         len(raw_items),
         len(matched),
         len(cleaned_items),
         data_path,
+        js_path,
     )
     return payload
 
