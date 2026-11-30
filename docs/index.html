@@ -65,8 +65,14 @@
           <input id="c-lwlt" type="number" step="0.001" value="89.745" class="mt-1 w-full px-3 py-2 text-sm border rounded-lg font-mono" />
         </label>
         <label class="text-xs text-slate-600">직접 사정률(%)
-          <input id="c-rate" type="number" step="0.01" value="100.05" class="mt-1 w-full px-3 py-2 text-sm border rounded-lg font-mono" />
+          <input id="c-rate" type="number" step="0.001" value="100.05" class="mt-1 w-full px-3 py-2 text-sm border rounded-lg font-mono" />
         </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="btn-c-rate-jitter" type="button" class="px-3 py-1.5 rounded-lg font-semibold border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100">
+          🎲 동가 회피 (+0.003~0.017%)
+        </button>
+        <span id="c-rate-note" class="text-slate-500">누르면 사정률을 소수점 셋째 자리까지 미세 조정해 원단위 동가(같은 금액)를 피합니다.</span>
       </div>
       <div id="calc-result" class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1"></div>
     </section>
@@ -141,6 +147,7 @@
   <div id="toast" class="fixed bottom-5 right-5 z-40 hidden bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg"></div>
 
 <!-- 로컬 file:// 직접 실행 시에도 CORS 차단 없이 데이터를 즉시 불러오기 위한 스크립트 -->
+<script src="./agency_stats.js"></script>
 <script src="./data.js"></script>
 <script>
 const LS_STATE = 'goe_bid_state_v1';
@@ -224,6 +231,122 @@ function calcOptions(bssamt, aVal, lwlt) {
   ];
 }
 
+// ---------- 발주기관(교육지원청)별 실제 사정률 분포 ----------
+let agencyStats = { bands: [], overall: null, agencies: [], aliases: {}, source: {} };
+let agencyMap = new Map();
+const openAgencyPanels = new Set();
+
+function buildAgencyIndex() {
+  agencyMap = new Map();
+  (agencyStats.agencies || []).forEach((a) => agencyMap.set(a.key, a));
+}
+
+// 수요기관 문자열 -> 통계 키 (build_agency_stats.py 의 normalize_agency 와 같은 규칙)
+function resolveAgencyKey(agencyText) {
+  const text = String(agencyText || '').trim();
+  if (!text) return '';
+  // 본청 표기(경기도교육청)를 떼어야 "경기도교육청 파주고등학교"를 지원청으로 오인하지 않는다.
+  const cleaned = text.replace(/경기도교육청/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = cleaned.match(/([가-힣]{2,10}?)교육(?:지원)?청/);
+  if (m) {
+    const base = m[1].replace(/^경기도/, '').trim();
+    if (base) {
+      const name = `${base}교육지원청`;
+      return (agencyStats.aliases || {})[name] || name;
+    }
+  }
+  if (text.replace(/\s/g, '') === '경기도교육청') return '경기도교육청 본청';
+  if (/(초등학교|중학교|고등학교|특수학교|학교)$/.test(text)) return '단위학교 직발주';
+  if (/(연수원|도서관|교육원|과학교육원|평생학습관|체육관|수련원)/.test(text)) return '경기도교육청 직속기관';
+  return '';
+}
+
+function agencyStatsFor(agencyText) {
+  const key = resolveAgencyKey(agencyText);
+  const stats = key ? agencyMap.get(key) : null;
+  return { key, stats: stats || null };
+}
+
+const fmtRate = (v) => (v === null || v === undefined ? '-' : Number(v).toFixed(2));
+const fmtRate3 = (v) => (v === null || v === undefined ? '-' : Number(v).toFixed(3));
+const fmtPct = (share) => `${(Number(share || 0) * 100).toFixed(1)}%`;
+
+function agencyBadgeHtml(item) {
+  const overall = agencyStats.overall;
+  if (!item.agency || !overall || !overall.count) return '';
+  const { key, stats } = agencyStatsFor(item.agency);
+  const open = openAgencyPanels.has(item.bid_key);
+  let label;
+  if (stats) {
+    const conc = stats.concentration || {};
+    label = `📊 ${escapeHtml(stats.name)} · ${stats.count}건 · ${fmtRate(conc.low)}~${fmtRate(conc.high)}% 집중 · 중위 ${fmtRate(stats.median)}%`
+      + (stats.low_sample ? ' <span class="text-amber-700">(참고용)</span>' : '');
+  } else {
+    label = `📊 경기도교육청 전체 기준 · ${overall.count}건 · 중위 ${fmtRate(overall.median)}%`;
+  }
+  const toggleKey = escapeHtml(item.bid_key || '');
+  const badge = `<button type="button" data-agency-toggle="${toggleKey}"
+      class="w-full text-left text-[11px] sm:text-xs rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 font-semibold text-indigo-900 transition">
+      ${label} <span class="text-indigo-400">${open ? '▴' : '▾'}</span>
+    </button>`;
+  return badge + agencyPanelHtml(item, stats, open);
+}
+
+function agencyPanelHtml(item, stats, open) {
+  const overall = agencyStats.overall;
+  if (!overall || !overall.count) return '';
+  // 기관 통계가 표본 부족이거나 없으면 전체 분포를 기준선으로 함께 보여준다.
+  const showOverall = !stats || stats.low_sample;
+  const bars = (block, tone) => (block.bands || []).map((b) => `
+    <div class="flex items-center gap-2">
+      <span class="w-[86px] shrink-0 text-[11px] text-slate-600">${escapeHtml(b.label)}</span>
+      <div class="flex-1 h-2.5 bg-slate-100 rounded overflow-hidden">
+        <div class="h-2.5 rounded ${tone}" style="width:${Math.max(b.count ? 2 : 0, Number(b.share) * 100).toFixed(1)}%"></div>
+      </div>
+      <span class="w-[76px] shrink-0 text-right text-[11px] text-slate-500 font-mono">${b.count}건 ${fmtPct(b.share)}</span>
+    </div>`).join('');
+  const metrics = stats ? `
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600">
+      <span>낙찰률 중위 <strong class="font-mono text-slate-800">${fmtRate3(stats.winner_rate_median)}%</strong></span>
+      <span>1순위 여유 중위 <strong class="font-mono text-slate-800">${fmtRate3(stats.margin_median)}%p</strong></span>
+      <span>하한 0.1%p 이내 <strong class="font-mono text-slate-800">${fmtPct(stats.near_floor_share)}</strong></span>
+      <span>참여업체 중위 <strong class="font-mono text-slate-800">${stats.participants_median === null ? '-' : Math.round(stats.participants_median)}곳</strong></span>
+    </div>` : '';
+  const sectors = stats && stats.sector_medians
+    ? Object.entries(stats.sector_medians).slice(0, 3)
+      .map(([k, v]) => `<span>${escapeHtml(k)} ${fmtRate(v.median)}%<span class="text-slate-400">(${v.count})</span></span>`).join(' · ')
+    : '';
+  return `
+    <div data-agency-panel="${escapeHtml(stats ? stats.key : '')}" class="${open ? '' : 'hidden '}mt-1 rounded-lg border border-indigo-100 bg-indigo-50/40 p-2.5 space-y-2">
+      <p class="text-[11px] text-slate-600 leading-snug">
+        ${stats ? `<strong class="text-indigo-900">${escapeHtml(stats.name)}</strong> 개찰 ${stats.count}건 (${escapeHtml((stats.period || {}).from || '-')}~${escapeHtml((stats.period || {}).to || '-')}) · 사정률 중위 <strong class="font-mono">${fmtRate(stats.median)}%</strong> · 중간 50% 구간 <strong class="font-mono">${fmtRate((stats.concentration || {}).low)}~${fmtRate((stats.concentration || {}).high)}%</strong>`
+      : `<strong class="text-indigo-900">수요기관 통계 없음</strong> — 경기도교육청 전체 ${overall.count}건 기준으로 표시합니다.`}
+        ${stats && stats.low_sample ? `<span class="text-amber-700 font-semibold"> · 표본 ${stats.count}건(참고용)</span>` : ''}
+      </p>
+      <div class="space-y-1">
+        ${stats ? `<p class="text-[10px] font-semibold text-indigo-800">${escapeHtml(stats.name)} 사정률 구간 분포</p>${bars(stats, 'bg-indigo-500')}` : ''}
+        ${showOverall ? `<p class="text-[10px] font-semibold text-slate-500">경기도교육청 전체 ${overall.count}건 (비교용)</p>${bars(overall, 'bg-slate-400')}` : ''}
+      </div>
+      ${metrics}
+      ${sectors ? `<p class="text-[11px] text-slate-500">업종별 중위: ${sectors}</p>` : ''}
+      <p class="text-[10px] text-slate-400">사정률 = 예정가격 ÷ 기초금액 × 100 (개찰 결과 실측) · 출처: 한국입찰 개찰 결과</p>
+    </div>`;
+}
+
+// ---------- 동가(같은 금액) 회피 미세 분산 ----------
+const JITTER_BASE_RATE = 100.05;
+const JITTER_MIN = 0.003;
+const JITTER_MAX = 0.017;
+const jitterRates = new Map(); // bid_key -> { rate, offset, price }
+let itemsByKey = new Map();
+
+function makeJitter(item) {
+  const offset = Number((JITTER_MIN + Math.random() * (JITTER_MAX - JITTER_MIN)).toFixed(3));
+  const rate = Number((JITTER_BASE_RATE + offset).toFixed(3));
+  const price = calcPrice(item.bssamt, item.a_value || 0, item.lwlt_rate || 89.745, rate);
+  return { rate, offset, price };
+}
+
 function isClosedByNow(closeDt) {
   const cleaned = String(closeDt || '').trim();
   if (!cleaned) return false;
@@ -299,6 +422,7 @@ function renderList() {
   });
 
   const openItems = allItems.filter((x) => !x.is_closed_now);
+  itemsByKey = new Map(allItems.map((x) => [x.bid_key, x]));
   document.getElementById('stat-open').textContent = `${openItems.length}건`;
   document.getElementById('stat-p1').textContent = `${openItems.filter((x) => x.priority === 1).length}건`;
   document.getElementById('stat-p2').textContent = `${openItems.filter((x) => x.priority === 2).length}건`;
@@ -346,6 +470,25 @@ function renderList() {
       </div>`).join('');
     const safeKey = escapeHtml(n.bid_key);
     const safeDetailUrl = sanitizeUrl(n.detail_url);
+    const jit = jitterRates.get(n.bid_key);
+    const canJitter = Number(n.bssamt) > 0;
+    const jitterBar = canJitter ? `
+      <div class="flex items-center justify-between gap-2 pt-1.5 text-[11px] text-slate-500">
+        <span>기준 표준안 ${JITTER_BASE_RATE.toFixed(2)}%</span>
+        <button type="button" data-jitter-key="${safeKey}" class="px-2 py-0.5 rounded border ${jit ? 'border-rose-300 bg-rose-100 text-rose-800' : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'} font-semibold">
+          🎲 ${jit ? '동가 회피 끄기' : '동가 회피'}
+        </button>
+      </div>` : '';
+    const jitterRow = jit ? `
+      <div class="flex items-center justify-between text-xs py-1 mt-1 rounded bg-rose-50 border border-dashed border-rose-200 px-1.5">
+        <span class="text-rose-800 font-semibold">🎲 동가 회피안 (${jit.rate.toFixed(3)}%)
+          <span class="text-rose-400 font-normal">+${jit.offset.toFixed(3)}%p</span></span>
+        <div class="flex items-center gap-2">
+          <strong class="font-mono text-rose-800">${formatWon(jit.price)}</strong>
+          <button type="button" data-copy-price="${escapeHtml(jit.price)}" class="px-2 py-0.5 rounded border border-rose-300 bg-white hover:bg-rose-100">복사</button>
+          <button type="button" data-jitter-key="${safeKey}" data-jitter-reroll="1" class="px-2 py-0.5 rounded border border-rose-200 text-rose-700 hover:bg-rose-100">다시</button>
+        </div>
+      </div>` : '';
     return `
       <article class="${cardOpacity} border border-slate-200 rounded-xl p-4 space-y-2 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -372,7 +515,8 @@ function renderList() {
           <span><strong>마감:</strong> ${escapeHtml(n.close_dt || '-')}</span>
           <span><strong>기초:</strong> ${formatWon(n.bssamt)} (A값 ${formatWon(n.a_value)} · 하한 ${escapeHtml(n.lwlt_rate)}%)</span>
         </div>
-        ${opts ? `<div class="pt-1">${opts}</div>` : '<p class="text-xs text-amber-700">기초금액 미발표 공고 (다음 자동 갱신 시 반영)</p>'}
+        ${agencyBadgeHtml(n)}
+        ${opts ? `<div class="pt-1">${jitterBar}${opts}${jitterRow}</div>` : '<p class="text-xs text-amber-700">기초금액 미발표 공고 (다음 자동 갱신 시 반영)</p>'}
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
           <input type="text" value="${escapeHtml(n.memo)}" placeholder="이 기기에 메모 남기기..." data-memo-key="${safeKey}" class="flex-1 min-w-[180px] px-2 py-1 border border-slate-200 rounded text-xs bg-white" />
           ${safeDetailUrl ? `<a href="${escapeHtml(safeDetailUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 underline whitespace-nowrap">나라장터 원문 →</a>` : ''}
@@ -397,6 +541,36 @@ document.addEventListener('click', (e) => {
     saveLocal(LS_MANUAL, remain);
     renderList();
     showToast('직접 등록 공고가 삭제되었습니다.');
+    return;
+  }
+  const agencyBtn = e.target.closest('[data-agency-toggle]');
+  if (agencyBtn) {
+    const cardKey = agencyBtn.getAttribute('data-agency-toggle');
+    if (!cardKey) return;
+    if (openAgencyPanels.has(cardKey)) openAgencyPanels.delete(cardKey);
+    else openAgencyPanels.add(cardKey);
+    renderList();
+    return;
+  }
+  const jitterBtn = e.target.closest('[data-jitter-key]');
+  if (jitterBtn) {
+    const key = jitterBtn.getAttribute('data-jitter-key');
+    const isReroll = jitterBtn.hasAttribute('data-jitter-reroll');
+    const item = itemsByKey.get(key);
+    if (!item || !(Number(item.bssamt) > 0)) {
+      showToast('기초금액이 있어야 동가 회피 투찰가를 계산할 수 있습니다.');
+      return;
+    }
+    if (!isReroll && jitterRates.has(key)) {
+      jitterRates.delete(key);
+      renderList();
+      showToast('동가 회피 투찰가를 닫았습니다.');
+      return;
+    }
+    const jit = makeJitter(item);
+    jitterRates.set(key, jit);
+    renderList();
+    showToast(`🎲 ${jit.rate.toFixed(3)}% · ${formatWon(jit.price)}`);
   }
 });
 
@@ -425,6 +599,9 @@ async function init() {
   if (window.__GOE_BID_DATA__ && typeof window.__GOE_BID_DATA__ === 'object') {
     serverData = window.__GOE_BID_DATA__;
   }
+  if (window.__AGENCY_STATS__ && typeof window.__AGENCY_STATS__ === 'object') {
+    agencyStats = window.__AGENCY_STATS__;
+  }
   if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
     try {
       const res = await fetch('./data.json?t=' + Date.now());
@@ -432,10 +609,19 @@ async function init() {
     } catch (err) {
       console.warn('data.json 로드 실패 (내장 data.js 폴백 사용):', err);
     }
+    try {
+      const res = await fetch('./agency_stats.json?t=' + Date.now());
+      if (res.ok) agencyStats = await res.json();
+    } catch (err) {
+      console.warn('agency_stats.json 로드 실패 (내장 agency_stats.js 폴백 사용):', err);
+    }
   }
+  buildAgencyIndex();
   const modeLabel = window.location.protocol === 'file:' ? ' · 로컬 파일 모드' : '';
+  const statsLabel = agencyStats.overall && agencyStats.overall.count
+    ? ` · 기관 사정률 통계 ${agencyStats.overall.count}건` : '';
   document.getElementById('sub-status').textContent =
-    `기준 지역: ${serverData.my_city || '파주시'} · 최근 반영: ${serverData.updated_at || '아직 없음'}${modeLabel}`;
+    `기준 지역: ${serverData.my_city || '파주시'} · 최근 반영: ${serverData.updated_at || '아직 없음'}${statsLabel}${modeLabel}`;
   renderCalc();
   renderList();
 }
@@ -443,6 +629,21 @@ async function init() {
 document.getElementById('btn-calc').onclick = () => document.getElementById('calc-box').classList.toggle('hidden');
 document.getElementById('btn-close-calc').onclick = () => document.getElementById('calc-box').classList.add('hidden');
 ['c-bssamt', 'c-aval', 'c-lwlt', 'c-rate'].forEach((id) => document.getElementById(id).addEventListener('input', renderCalc));
+// 직접 사정률을 손으로 고치면 동가 회피 기준값을 다시 잡는다.
+document.getElementById('c-rate').addEventListener('input', (e) => { delete e.target.dataset.baseRate; });
+
+document.getElementById('btn-c-rate-jitter').onclick = () => {
+  const input = document.getElementById('c-rate');
+  const note = document.getElementById('c-rate-note');
+  const baseRaw = input.dataset.baseRate !== undefined ? Number(input.dataset.baseRate) : Number(input.value || JITTER_BASE_RATE);
+  const base = Number.isFinite(baseRaw) && baseRaw > 0 ? baseRaw : JITTER_BASE_RATE;
+  const offset = Number((JITTER_MIN + Math.random() * (JITTER_MAX - JITTER_MIN)).toFixed(3));
+  const rate = Number((base + offset).toFixed(3));
+  input.dataset.baseRate = String(base);
+  input.value = rate.toFixed(3);
+  note.innerHTML = `🎲 <strong>${rate.toFixed(3)}%</strong> 적용 <span class="text-slate-400">(기준 ${base.toFixed(3)}% + ${offset.toFixed(3)}%p)</span>`;
+  renderCalc();
+};
 
 const modal = document.getElementById('add-modal');
 document.getElementById('btn-open-add').onclick = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };

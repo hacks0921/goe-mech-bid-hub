@@ -33,6 +33,7 @@
         <a href="#glossary" class="shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">2. 핵심 용어 6가지</a>
         <a href="#logic" class="shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">3. 투찰가 산출 4단계</a>
         <a href="#example" class="shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">4. 예시 계산</a>
+        <a href="#agency" class="shrink-0 px-2.5 py-1 rounded-full border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100">5. 발주처 분포 · 동가 회피</a>
       </nav>
     </div>
   </header>
@@ -427,6 +428,55 @@
           ※ 위 세 계산은 모두 같은 예상 예정가격(100,050,000원)과 하한율(89.745%)을 기준으로 한 비교입니다.
           실제 개찰 결과에 따라 예정가격이 달라지면 세 안의 순위도 달라질 수 있습니다.
         </p>
+      </div>
+    </section>
+
+    <!-- 5. 발주처별 사정률 분포 · 동가 회피 -->
+    <section id="agency" class="scroll-mt-28 space-y-4">
+      <div class="flex items-baseline gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-rose-700 text-white text-sm font-bold">5</span>
+        <h2 class="text-lg sm:text-2xl font-bold text-slate-900">발주처별 실제 사정률 분포와 동가 회피</h2>
+      </div>
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+        사정률은 복수예비가격 추첨으로 정해지지만, <strong class="text-slate-900">발주기관마다 실제로 떨어지는 구간이 다릅니다</strong>.
+        2026년 경기도교육청 개찰 결과를 발주기관별로 집계해 두면, "이 교육지원청은 어디에 몰리는지"를 보고 표준안을 조금 옮겨 잡을 수 있습니다.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white border border-indigo-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-indigo-900">📊 발주처별 사정률 분포 배지</h3>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            공고 목록의 각 카드에는 그 공고의 수요기관 통계가 한 줄 배지로 붙습니다.
+            <span class="mt-2 block rounded-lg bg-indigo-50 border border-indigo-100 px-2.5 py-1.5 font-mono text-[11px] text-indigo-900">📊 파주교육지원청 · 31건 · 99.35~100.20% 집중 · 중위 99.89%</span>
+          </p>
+          <ul class="mt-3 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <li>· <strong>31건</strong> — 그 기관의 개찰 표본 수(2026년 개찰 결과)</li>
+            <li>· <strong>99.35~100.20% 집중</strong> — 표본의 중간 50%가 들어간 가장 좁은 구간</li>
+            <li>· <strong>중위 99.89%</strong> — 표본을 늘어놓았을 때 한가운데 값</li>
+            <li>· 배지를 누르면 0.5% 구간별 막대(99.5% 미만 / 99.5~100.0 / 100.0~100.5 / 100.5% 이상)와 낙찰률·1순위 여유 중위가 펼쳐집니다.</li>
+            <li>· 표본이 <strong>5건 미만</strong>이면 "표본 N건(참고용)"으로 표시하고, 경기도교육청 전체 분포를 함께 보여줍니다. 표본이 적을수록 우연에 흔들리니 그대로 믿지 마세요.</li>
+          </ul>
+          <p class="mt-3 text-[11px] text-slate-500">※ 집계 원본: 한국입찰(hkbid.co.kr) 경기도교육청 개찰 결과 569건(2026-01-02~2026-11-27). 유찰 7건은 사정률이 없어 제외했습니다.</p>
+        </div>
+
+        <div class="bg-white border border-rose-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-rose-900">🎲 동가 회피 미세 분산</h3>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            같은 사정률로 계산하면 여러 업체의 투찰가가 <strong class="text-slate-900">원단위까지 똑같아지는 동가</strong>가 생깁니다.
+            실제 개찰 569건 가운데 1순위금액이 계산상 낙찰하한가와 0.001% 이내로 붙은 경우가 <strong>121건(21.3%)</strong>이었습니다.
+            같은 공식을 쓰는 업체끼리는 금액이 겹치기 쉬우므로, 소수점 셋째 자리만 살짝 비틀어 내 금액을 유일하게 만드는 것이 안전합니다.
+          </p>
+          <ul class="mt-3 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <li>· <strong>투찰가 계산기</strong>의 <span class="font-mono">🎲 동가 회피 (+0.003~0.017%)</span> 버튼 — 누를 때마다 사정률을 3자리까지 비틀어 제안하고 투찰가를 바로 다시 계산합니다(누를 때마다 새 값, 기준값은 유지).</li>
+            <li>· <strong>각 공고 카드</strong>의 <span class="font-mono">🎲 동가 회피</span> 버튼 — 표준안 100.05%에 +0.003~0.017%p를 더한 네 번째 안을 만들어 복사할 수 있습니다. <span class="font-mono">다시</span>를 누르면 재추첨합니다.</li>
+          </ul>
+          <div class="mt-3 rounded-xl border border-rose-100 bg-rose-50 p-3 text-[11px] sm:text-xs text-rose-900 leading-relaxed">
+            <p class="font-semibold">기초금액 1억 원 예시 (A값 0)</p>
+            <p class="mt-1 font-mono">표준안 100.050% → 89,789,873원</p>
+            <p class="font-mono">동가 회피 100.057% → 89,796,155원 (+6,282원)</p>
+            <p class="mt-1 text-rose-700">금액은 거의 그대로 두고 끝자리만 달라지므로 낙찰 순위에 미치는 영향은 미미합니다. 다만 상한(100.5%)을 넘지 않도록 과하게 올리지는 마세요.</p>
+          </div>
+        </div>
       </div>
     </section>
 
