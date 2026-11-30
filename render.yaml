@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: goe-mech-bid-hub
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATA_GO_KR_API_KEY
+        sync: false
+      - key: MY_CITY
+        value: 파주시
+      - key: NEIGHBOR_CITIES
+        value: 고양시,김포시
