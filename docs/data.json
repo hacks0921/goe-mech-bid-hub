@@ -11,74 +11,6 @@
   "items": [
     {
       "source_system": "G2B",
-      "bid_key": "G2B-R26BK01844323-000",
-      "title": "문산제일고 체육관 전면보수 기계설비공사 2인이상 견적제출 공고",
-      "agency": "경기도교육청 경기도파주교육지원청",
-      "region": "경기도",
-      "close_dt": "2026-11-26 10:00:00",
-      "bssamt": 142653000,
-      "presmpt_prce": 129684546,
-      "a_value": 5939667,
-      "lwlt_rate": 89.745,
-      "priority": 1,
-      "priority_label": "1순위 (파주시 관내·소액)",
-      "is_revised": 0,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01844323&bidPbancOrd=000",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 128184964
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 128697060
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 129209155
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
-      "bid_key": "G2B-R26BK01844576-000",
-      "title": "배곧초 노후 냉난방기 개선 기계설비공사 2인이상 견적제출 안내공고",
-      "agency": "경기도교육청 경기도시흥교육지원청",
-      "region": "경기도",
-      "close_dt": "2026-11-26 10:00:00",
-      "bssamt": 94651000,
-      "presmpt_prce": 86046365,
-      "a_value": 6689776,
-      "lwlt_rate": 89.745,
-      "priority": 2,
-      "priority_label": "2순위 (도내 소액)",
-      "is_revised": 0,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01844576&bidPbancOrd=000",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 85333272
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 85673050
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 86012828
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
       "bid_key": "G2B-R26BK01855688-000",
       "title": "경기도교육청미래과학교육원 북부과학교육관 미래형 과학실 구축 기계설비공사",
       "agency": "경기도교육청 경기도교육청미래과학교육원",
@@ -109,7 +41,8 @@
           "price": 24713286
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -143,7 +76,8 @@
           "price": 38940014
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -177,7 +111,8 @@
           "price": 147616009
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -211,7 +146,8 @@
           "price": 20983858
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -229,7 +165,8 @@
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -263,7 +200,8 @@
           "price": 35378847
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -297,7 +235,8 @@
           "price": 91927304
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -331,7 +270,8 @@
           "price": 24097536
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -365,7 +305,8 @@
           "price": 50418604
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -399,7 +340,8 @@
           "price": 133411001
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -417,7 +359,8 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -435,7 +378,8 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=002",
       "options": [],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -453,7 +397,8 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=003",
       "options": [],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -487,7 +432,8 @@
           "price": 85716385
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -521,7 +467,8 @@
           "price": 67098327
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -539,279 +486,8 @@
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861357&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
-      "bid_key": "G2B-R26BK01836798-000",
-      "title": "이동초 급식실 환기설비 개선 기계설비공사",
-      "agency": "경기도교육청 경기도포천교육지원청",
-      "region": "경기도",
-      "close_dt": "2026-11-26 10:00:00",
-      "bssamt": 374043000,
-      "presmpt_prce": 340039091,
-      "a_value": 13998412,
-      "lwlt_rate": 89.745,
-      "priority": 3,
-      "priority_label": "3순위 (2억 초과·광역)",
-      "is_revised": 0,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01836798&bidPbancOrd=000",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 335945531
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 337288271
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 338631010
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
-      "bid_key": "G2B-R26BK01840936-000",
-      "title": "[긴급] 2026학년도 대신고등학교 급식소 환기설비개선 기계설비공사 입찰 공고",
-      "agency": "경기도교육청 대신고등학교",
-      "region": "경기도",
-      "close_dt": "2026-11-26 10:00:00",
-      "bssamt": 346737000,
-      "presmpt_prce": 315215455,
-      "a_value": 12747046,
-      "lwlt_rate": 89.745,
-      "priority": 3,
-      "priority_label": "3순위 (2억 초과·광역)",
-      "is_revised": 0,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01840936&bidPbancOrd=000",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 311397203
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 312641920
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 313886636
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
-      "bid_key": "G2B-R26BK01844985-000",
-      "title": "상일고 급식실 현대화 기계설비공사",
-      "agency": "경기도교육청 경기도부천교육지원청",
-      "region": "경기도",
-      "close_dt": "2026-11-26 10:00:00",
-      "bssamt": 530224000,
-      "presmpt_prce": 482021818,
-      "a_value": 23143464,
-      "lwlt_rate": 89.745,
-      "priority": 3,
-      "priority_label": "3순위 (2억 초과·광역)",
-      "is_revised": 0,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01844985&bidPbancOrd=000",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 476557418
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 478460816
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 480364214
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
-      "bid_key": "G2B-R26BK01845983-000",
-      "title": "부인초 조리실 환기설비개선 기계설비공사",
-      "agency": "경기도교육청 경기도부천교육지원청",
-      "region": "경기도",
-      "close_dt": "2026-11-26 10:00:00",
-      "bssamt": 496316000,
-      "presmpt_prce": 451196364,
-      "a_value": 18140822,
-      "lwlt_rate": 89.745,
-      "priority": 3,
-      "priority_label": "3순위 (2억 초과·광역)",
-      "is_revised": 0,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01845983&bidPbancOrd=000",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 445720170
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 447501845
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 449283521
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
-      "bid_key": "G2B-R26BK01846140-000",
-      "title": "성주초 조리실 환기설비개선 기계설비공사",
-      "agency": "경기도교육청 경기도부천교육지원청",
-      "region": "경기도",
-      "close_dt": "2026-11-26 10:00:00",
-      "bssamt": 550530000,
-      "presmpt_prce": 500481819,
-      "a_value": 20694778,
-      "lwlt_rate": 89.745,
-      "priority": 3,
-      "priority_label": "3순위 (2억 초과·광역)",
-      "is_revised": 0,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01846140&bidPbancOrd=000",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 494466142
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 496442435
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 498418728
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
-      "bid_key": "G2B-R26BK01837783-000",
-      "title": "일동초 급식실 환기설비 개선 기계설비공사",
-      "agency": "경기도교육청 경기도포천교육지원청",
-      "region": "경기도",
-      "close_dt": "2026-11-26 14:00:00",
-      "bssamt": 376837000,
-      "presmpt_prce": 342579091,
-      "a_value": 14100017,
-      "lwlt_rate": 89.745,
-      "priority": 3,
-      "priority_label": "3순위 (2억 초과·광역)",
-      "is_revised": 0,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01837783&bidPbancOrd=000",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 338454649
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 339807419
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 341160188
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
-      "bid_key": "G2B-R26BK01850217-000",
-      "title": "경기체고 다이빙장 리모델링 기계설비공사[장기계속계약]",
-      "agency": "경기도교육청 경기도수원교육지원청",
-      "region": "경기도",
-      "close_dt": "2026-11-30 10:00:00",
-      "bssamt": 1102539000,
-      "presmpt_prce": 1002308182,
-      "a_value": 42013048,
-      "lwlt_rate": 88.745,
-      "priority": 3,
-      "priority_label": "3순위 (2억 초과·광역)",
-      "is_revised": 0,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850217&bidPbancOrd=000",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 979752236
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 983666029
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 987579822
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
-    },
-    {
-      "source_system": "G2B",
-      "bid_key": "G2B-R26BK01850217-001",
-      "title": "경기체고 다이빙장 리모델링 기계설비공사[장기계속계약]",
-      "agency": "경기도교육청 경기도수원교육지원청",
-      "region": "경기도",
-      "close_dt": "2026-11-30 10:00:00",
-      "bssamt": 1102539000,
-      "presmpt_prce": 1002308182,
-      "a_value": 42013048,
-      "lwlt_rate": 88.745,
-      "priority": 3,
-      "priority_label": "3순위 (2억 초과·광역)",
-      "is_revised": 1,
-      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850217&bidPbancOrd=001",
-      "options": [
-        {
-          "label": "보수안",
-          "rate": 99.65,
-          "price": 979752236
-        },
-        {
-          "label": "표준안",
-          "rate": 100.05,
-          "price": 983666029
-        },
-        {
-          "label": "상단안",
-          "rate": 100.45,
-          "price": 987579822
-        }
-      ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -845,7 +521,8 @@
           "price": 267078726
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -879,7 +556,8 @@
           "price": 548595292
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -913,7 +591,8 @@
           "price": 346211287
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -947,7 +626,8 @@
           "price": 236832134
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -981,7 +661,8 @@
           "price": 415982742
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1015,7 +696,8 @@
           "price": 353716983
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1033,7 +715,8 @@
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856737&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1051,7 +734,8 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856737&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1069,7 +753,8 @@
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856883&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1087,7 +772,8 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856883&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1121,7 +807,8 @@
           "price": 357096152
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1155,7 +842,8 @@
           "price": 389686350
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1189,7 +877,8 @@
           "price": 244520654
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1223,7 +912,8 @@
           "price": 320596316
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1257,7 +947,8 @@
           "price": 503529399
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1291,7 +982,8 @@
           "price": 453811194
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1325,7 +1017,8 @@
           "price": 409408249
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1359,7 +1052,8 @@
           "price": 395805182
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1393,7 +1087,8 @@
           "price": 407412430
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1427,7 +1122,8 @@
           "price": 415266283
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1461,7 +1157,8 @@
           "price": 481315443
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1495,7 +1192,8 @@
           "price": 494424402
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1529,7 +1227,8 @@
           "price": 470868240
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1563,7 +1262,8 @@
           "price": 347303653
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1597,7 +1297,8 @@
           "price": 473893840
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1631,7 +1332,8 @@
           "price": 345157166
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1665,7 +1367,8 @@
           "price": 360976606
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1699,7 +1402,8 @@
           "price": 341281371
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1733,7 +1437,8 @@
           "price": 249156120
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1767,7 +1472,358 @@
           "price": 255904185
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST"
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01844323-000",
+      "title": "문산제일고 체육관 전면보수 기계설비공사 2인이상 견적제출 공고",
+      "agency": "경기도교육청 경기도파주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 142653000,
+      "presmpt_prce": 129684546,
+      "a_value": 5939667,
+      "lwlt_rate": 89.745,
+      "priority": 1,
+      "priority_label": "1순위 (파주시 관내·소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01844323&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 128184964
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 128697060
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 129209155
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01844576-000",
+      "title": "배곧초 노후 냉난방기 개선 기계설비공사 2인이상 견적제출 안내공고",
+      "agency": "경기도교육청 경기도시흥교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 94651000,
+      "presmpt_prce": 86046365,
+      "a_value": 6689776,
+      "lwlt_rate": 89.745,
+      "priority": 2,
+      "priority_label": "2순위 (도내 소액)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01844576&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 85333272
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 85673050
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 86012828
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01836798-000",
+      "title": "이동초 급식실 환기설비 개선 기계설비공사",
+      "agency": "경기도교육청 경기도포천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 374043000,
+      "presmpt_prce": 340039091,
+      "a_value": 13998412,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01836798&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 335945531
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 337288271
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 338631010
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01840936-000",
+      "title": "[긴급] 2026학년도 대신고등학교 급식소 환기설비개선 기계설비공사 입찰 공고",
+      "agency": "경기도교육청 대신고등학교",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 346737000,
+      "presmpt_prce": 315215455,
+      "a_value": 12747046,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01840936&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 311397203
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 312641920
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 313886636
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01844985-000",
+      "title": "상일고 급식실 현대화 기계설비공사",
+      "agency": "경기도교육청 경기도부천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 530224000,
+      "presmpt_prce": 482021818,
+      "a_value": 23143464,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01844985&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 476557418
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 478460816
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 480364214
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01845983-000",
+      "title": "부인초 조리실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도부천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 496316000,
+      "presmpt_prce": 451196364,
+      "a_value": 18140822,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01845983&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 445720170
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 447501845
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 449283521
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01846140-000",
+      "title": "성주초 조리실 환기설비개선 기계설비공사",
+      "agency": "경기도교육청 경기도부천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 10:00:00",
+      "bssamt": 550530000,
+      "presmpt_prce": 500481819,
+      "a_value": 20694778,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01846140&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 494466142
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 496442435
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 498418728
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01837783-000",
+      "title": "일동초 급식실 환기설비 개선 기계설비공사",
+      "agency": "경기도교육청 경기도포천교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-26 14:00:00",
+      "bssamt": 376837000,
+      "presmpt_prce": 342579091,
+      "a_value": 14100017,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01837783&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 338454649
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 339807419
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 341160188
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01850217-000",
+      "title": "경기체고 다이빙장 리모델링 기계설비공사[장기계속계약]",
+      "agency": "경기도교육청 경기도수원교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-30 10:00:00",
+      "bssamt": 1102539000,
+      "presmpt_prce": 1002308182,
+      "a_value": 42013048,
+      "lwlt_rate": 88.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850217&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 979752236
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 983666029
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 987579822
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01850217-001",
+      "title": "경기체고 다이빙장 리모델링 기계설비공사[장기계속계약]",
+      "agency": "경기도교육청 경기도수원교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-11-30 10:00:00",
+      "bssamt": 1102539000,
+      "presmpt_prce": 1002308182,
+      "a_value": 42013048,
+      "lwlt_rate": 88.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "is_revised": 1,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850217&bidPbancOrd=001",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 979752236
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 983666029
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 987579822
+        }
+      ],
+      "updated_at": "2026-11-30 21:56 KST",
+      "is_closed": 1
     }
   ]
 }

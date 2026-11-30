@@ -28,8 +28,8 @@
     <!-- 요약 카드 -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <div class="bg-white border border-slate-200 rounded-xl p-3">
-        <p class="text-xs text-slate-500">전체 공고</p>
-        <p id="stat-total" class="text-xl font-bold text-slate-900 mt-0.5">-</p>
+        <p class="text-xs text-slate-500">진행 중 공고</p>
+        <p id="stat-open" class="text-xl font-bold text-slate-900 mt-0.5">-</p>
       </div>
       <div class="bg-white border border-blue-200 rounded-xl p-3">
         <p class="text-xs text-blue-700 font-semibold">1순위 (관내·소액)</p>
@@ -69,27 +69,36 @@
     </section>
 
     <!-- 필터 바 -->
-    <section class="bg-white border border-slate-200 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-      <input id="q" type="text" placeholder="학교명, 교육지원청, 공고명 검색..." class="sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-slate-300" />
-      <select id="prio" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
-        <option value="">우선순위: 전체</option>
-        <option value="1">1순위 (관내 소액)</option>
-        <option value="2">2순위 (도내 소액)</option>
-        <option value="3">3순위 (2억 초과)</option>
-      </select>
-      <select id="st" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
-        <option value="">상태: 전체</option>
-        <option value="TODO">미투찰</option>
-        <option value="BIDDED">투찰완료</option>
-        <option value="SKIP">패스</option>
-      </select>
+    <section class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <input id="q" type="text" placeholder="학교명, 교육지원청, 공고명 검색..." class="sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-slate-300" />
+        <select id="prio" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+          <option value="">우선순위: 전체</option>
+          <option value="1">1순위 (관내 소액)</option>
+          <option value="2">2순위 (도내 소액)</option>
+          <option value="3">3순위 (2억 초과)</option>
+        </select>
+        <select id="st" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+          <option value="">상태: 전체</option>
+          <option value="TODO">미투찰</option>
+          <option value="BIDDED">투찰완료</option>
+          <option value="SKIP">패스</option>
+        </select>
+      </div>
+      <div class="flex items-center justify-between text-xs text-slate-600 pt-1">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="hide-closed" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
+          <span>마감된 공고 숨기기 (진행 중 공고만 보기)</span>
+        </label>
+        <span id="filter-count" class="text-slate-400"></span>
+      </div>
     </section>
 
     <!-- 공고 목록 -->
     <section id="list" class="space-y-3"></section>
 
     <footer class="text-center text-xs text-slate-400 py-6">
-      매일 오전 8:30 · 오후 1:30 자동 갱신 (GitHub Actions) · 투찰가는 통계 참고치이며 최종 투찰 전 나라장터 원문을 확인하세요.
+      매시간 정각 자동 점검 및 변동 시 갱신 (GitHub Actions) · 투찰가는 참고치이며 최종 투찰 전 반드시 나라장터 원문을 확인하세요.
     </footer>
   </main>
 
@@ -114,9 +123,9 @@
         <input id="a-region" value="경기도" placeholder="지역제한" class="px-3 py-2 text-sm border rounded-lg" />
       </div>
       <div class="grid grid-cols-3 gap-2.5">
-        <input id="a-bssamt" type="number" required placeholder="기초금액(원)" class="px-3 py-2 text-sm border rounded-lg" />
-        <input id="a-aval" type="number" value="0" placeholder="A값(원)" class="px-3 py-2 text-sm border rounded-lg" />
-        <input id="a-lwlt" type="number" step="0.001" value="89.745" placeholder="하한율(%)" class="px-3 py-2 text-sm border rounded-lg" />
+        <input id="a-bssamt" type="number" min="0" required placeholder="기초금액(원)" class="px-3 py-2 text-sm border rounded-lg" />
+        <input id="a-aval" type="number" min="0" value="0" placeholder="A값(원)" class="px-3 py-2 text-sm border rounded-lg" />
+        <input id="a-lwlt" type="number" step="0.001" min="50" max="100" value="89.745" placeholder="하한율(%)" class="px-3 py-2 text-sm border rounded-lg" />
       </div>
       <input id="a-close" placeholder="마감일시 (예: 2026-12-10 10:00)" class="w-full px-3 py-2 text-sm border rounded-lg" />
       <input id="a-url" placeholder="원문 링크 (https://...)" class="w-full px-3 py-2 text-sm border rounded-lg" />
@@ -131,20 +140,50 @@
 <script>
 const LS_STATE = 'goe_bid_state_v1';
 const LS_MANUAL = 'goe_bid_manual_v1';
+const SMALL_BID_LIMIT = 220000000;
 
-const toast = (m) => {
+const showToast = (msg) => {
   const el = document.getElementById('toast');
-  el.textContent = m; el.classList.remove('hidden');
+  el.textContent = msg;
+  el.classList.remove('hidden');
   setTimeout(() => el.classList.add('hidden'), 2400);
 };
-const won = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
-const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const formatWon = (num) => Number(num || 0).toLocaleString('ko-KR') + '원';
+
+// HTML 본문 및 속성 컨텍스트 XSS 방어 이스케이프
+const escapeHtml = (str) => String(str || '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
+// 안전한 http/https URL만 허용 (javascript: 스킴 차단)
+const sanitizeUrl = (rawUrl) => {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed, window.location.origin);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '';
+  } catch {
+    return '';
+  }
+};
 
 function loadLocal(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key) || '') || fallback; } catch { return fallback; }
+  try {
+    return JSON.parse(localStorage.getItem(key) || '') || fallback;
+  } catch {
+    return fallback;
+  }
 }
+
 function saveLocal(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {
+    showToast('브라우저 저장소 접근에 실패했습니다.');
+  }
 }
 
 function calcPrice(bssamt, aVal, lwlt, rate) {
@@ -161,7 +200,36 @@ function calcOptions(bssamt, aVal, lwlt) {
   ];
 }
 
-let serverData = { updated_at: '아직 수집 전', my_city: '파주시', items: [] };
+function isClosedByNow(closeDt) {
+  const cleaned = String(closeDt || '').trim();
+  if (!cleaned) return false;
+  const isoCandidate = cleaned.length === 10
+    ? `${cleaned}T23:59:59+09:00`
+    : `${cleaned.replace(' ', 'T')}${cleaned.length === 16 ? ':00' : ''}+09:00`;
+  const parsedMs = Date.parse(isoCandidate);
+  if (!Number.isNaN(parsedMs)) {
+    return parsedMs < Date.now();
+  }
+  return false;
+}
+
+function classifyManualPriority(bssamt, region, agency, title, myCity, neighborCities) {
+  const norm = (c) => String(c || '').replace(/시|군/g, '').trim();
+  const hay = `${region} ${agency} ${title}`;
+  const isSmall = bssamt > 0 && bssamt <= SMALL_BID_LIMIT;
+  if (isSmall && norm(myCity) && hay.includes(norm(myCity))) {
+    return { priority: 1, priorityLabel: `1순위 (${myCity} 관내·소액)` };
+  }
+  if (isSmall && (neighborCities || []).some((c) => norm(c) && hay.includes(norm(c)))) {
+    return { priority: 2, priorityLabel: '2순위 (인접 시·군 소액)' };
+  }
+  if (isSmall) {
+    return { priority: 2, priorityLabel: '2순위 (도내 소액)' };
+  }
+  return { priority: 3, priorityLabel: '3순위 (2억 초과·광역)' };
+}
+
+let serverData = { updated_at: '아직 수집 전', my_city: '파주시', neighbor_cities: ['고양시', '김포시'], items: [] };
 
 function renderCalc() {
   const bss = Number(document.getElementById('c-bssamt').value) || 0;
@@ -170,37 +238,55 @@ function renderCalc() {
   const customRate = Number(document.getElementById('c-rate').value) || 100.05;
   const rows = [
     ...calcOptions(bss, aval, lwlt),
-    { label: '직접입력', rate: customRate, price: calcPrice(bss, aval, lwlt, customRate) }
+    { label: '직접입력', rate: customRate, price: calcPrice(bss, aval, lwlt, customRate) },
   ];
-  document.getElementById('calc-result').innerHTML = rows.map(r => `
+  document.getElementById('calc-result').innerHTML = rows.map((r) => `
     <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-center justify-between">
       <div>
-        <div class="text-xs text-slate-500">${r.label} (${r.rate}%)</div>
-        <div class="font-mono font-bold text-sm text-blue-800">${won(r.price)}</div>
+        <div class="text-xs text-slate-500">${escapeHtml(r.label)} (${escapeHtml(r.rate)}%)</div>
+        <div class="font-mono font-bold text-sm text-blue-800">${formatWon(r.price)}</div>
       </div>
-      <button type="button" onclick="copyPrice('${r.price}')" class="px-2 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-100">복사</button>
+      <button type="button" data-copy-price="${escapeHtml(r.price)}" class="px-2 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-100">복사</button>
     </div>
   `).join('');
 }
 
 function renderList() {
   const stateMap = loadLocal(LS_STATE, {});
-  const manualItems = loadLocal(LS_MANUAL, []);
-  const allItems = [...manualItems, ...(serverData.items || [])].map(it => {
+  const manualItems = loadLocal(LS_MANUAL, []).map((it) => ({ ...it, is_manual_local: true }));
+  const allItems = [...manualItems, ...(serverData.items || [])].map((it) => {
     const st = stateMap[it.bid_key] || {};
-    return { ...it, bid_status: st.status || 'TODO', memo: st.memo || it.memo || '' };
+    const closed = isClosedByNow(it.close_dt);
+    return {
+      ...it,
+      is_closed_now: closed,
+      bid_status: st.status || 'TODO',
+      memo: st.memo !== undefined ? st.memo : (it.memo || ''),
+    };
   });
 
-  document.getElementById('stat-total').textContent = allItems.length + '건';
-  document.getElementById('stat-p1').textContent = allItems.filter(x => x.priority === 1).length + '건';
-  document.getElementById('stat-p2').textContent = allItems.filter(x => x.priority === 2).length + '건';
-  document.getElementById('stat-bidded').textContent = allItems.filter(x => x.bid_status === 'BIDDED').length + '건';
+  // 진행 중 공고 상단 -> 우선순위 -> 마감임박 순 정렬
+  allItems.sort((a, b) => {
+    if (a.is_closed_now !== b.is_closed_now) return a.is_closed_now ? 1 : -1;
+    if ((a.priority || 9) !== (b.priority || 9)) return (a.priority || 9) - (b.priority || 9);
+    const ca = a.close_dt || '9999-99-99';
+    const cb = b.close_dt || '9999-99-99';
+    return ca.localeCompare(cb);
+  });
+
+  const openItems = allItems.filter((x) => !x.is_closed_now);
+  document.getElementById('stat-open').textContent = `${openItems.length}건`;
+  document.getElementById('stat-p1').textContent = `${openItems.filter((x) => x.priority === 1).length}건`;
+  document.getElementById('stat-p2').textContent = `${openItems.filter((x) => x.priority === 2).length}건`;
+  document.getElementById('stat-bidded').textContent = `${allItems.filter((x) => x.bid_status === 'BIDDED').length}건`;
 
   const q = document.getElementById('q').value.trim().toLowerCase();
   const prio = document.getElementById('prio').value;
   const stFilter = document.getElementById('st').value;
+  const hideClosed = document.getElementById('hide-closed').checked;
 
-  const filtered = allItems.filter(n => {
+  const filtered = allItems.filter((n) => {
+    if (hideClosed && n.is_closed_now) return false;
     if (prio && String(n.priority) !== prio) return false;
     if (stFilter && n.bid_status !== stFilter) return false;
     if (q) {
@@ -210,90 +296,123 @@ function renderList() {
     return true;
   });
 
+  document.getElementById('filter-count').textContent =
+    `전체 ${allItems.length}건 중 ${filtered.length}건 표시 (마감 ${allItems.length - openItems.length}건)`;
+
   const list = document.getElementById('list');
   if (!filtered.length) {
     list.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center text-sm text-slate-500">
-      표시할 공고가 없습니다. GitHub 저장소의 <strong>Actions → Sync GOE Mechanical Bids → Run workflow</strong>를 실행하면 최신 공고가 자동으로 채워집니다.
+      조건에 맞는 공고가 없습니다. 마감된 공고까지 보려면 <strong>마감된 공고 숨기기</strong> 체크를 해제하세요.
     </div>`;
     return;
   }
 
-  list.innerHTML = filtered.map(n => {
-    const pCls = n.priority === 1 ? 'bg-blue-700 text-white' : (n.priority === 2 ? 'bg-teal-700 text-white' : 'bg-slate-200 text-slate-700');
-    const opts = (n.options && n.options.length ? n.options : calcOptions(n.bssamt, n.a_value, n.lwlt_rate)).map(o => `
+  list.innerHTML = filtered.map((n) => {
+    const pCls = n.priority === 1
+      ? 'bg-blue-700 text-white'
+      : (n.priority === 2 ? 'bg-teal-700 text-white' : 'bg-slate-200 text-slate-700');
+    const cardOpacity = n.is_closed_now ? 'opacity-70 bg-slate-50/80' : 'bg-white';
+    const opts = (n.options && n.options.length ? n.options : calcOptions(n.bssamt, n.a_value, n.lwlt_rate)).map((o) => `
       <div class="flex items-center justify-between text-xs py-1 border-t border-slate-100">
-        <span class="text-slate-600">${o.label} (${o.rate}%)</span>
+        <span class="text-slate-600">${escapeHtml(o.label)} (${escapeHtml(o.rate)}%)</span>
         <div class="flex items-center gap-2">
-          <strong class="font-mono text-blue-800">${won(o.price)}</strong>
-          <button type="button" onclick="copyPrice('${o.price}')" class="px-2 py-0.5 rounded border border-slate-300 hover:bg-slate-100">복사</button>
+          <strong class="font-mono text-blue-800">${formatWon(o.price)}</strong>
+          <button type="button" data-copy-price="${escapeHtml(o.price)}" class="px-2 py-0.5 rounded border border-slate-300 hover:bg-slate-100">복사</button>
         </div>
       </div>`).join('');
-    const safeKey = esc(n.bid_key);
+    const safeKey = escapeHtml(n.bid_key);
+    const safeDetailUrl = sanitizeUrl(n.detail_url);
     return `
-      <article class="bg-white border border-slate-200 rounded-xl p-4 space-y-2 shadow-sm">
+      <article class="${cardOpacity} border border-slate-200 rounded-xl p-4 space-y-2 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="px-2 py-0.5 rounded text-xs font-bold ${pCls}">${esc(n.priority_label)}</span>
-            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">${esc(n.source_system)}</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold ${pCls}">${escapeHtml(n.priority_label)}</span>
+            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(n.source_system)}</span>
             ${n.is_revised ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-700">정정</span>' : ''}
+            ${n.is_closed_now ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-600 text-white">마감됨</span>' : ''}
             <span class="text-xs text-slate-400">${safeKey}</span>
           </div>
-          <select onchange="setBidStatus('${safeKey}', this.value)" class="text-xs border rounded-md px-2 py-1 bg-slate-50 font-semibold">
-            <option value="TODO" ${n.bid_status==='TODO'?'selected':''}>미투찰</option>
-            <option value="BIDDED" ${n.bid_status==='BIDDED'?'selected':''}>투찰완료</option>
-            <option value="SKIP" ${n.bid_status==='SKIP'?'selected':''}>패스</option>
-          </select>
+          <div class="flex items-center gap-1.5">
+            ${n.is_manual_local ? `<button type="button" data-delete-manual="${safeKey}" class="text-xs px-2 py-1 rounded border border-rose-200 text-rose-700 hover:bg-rose-50">삭제</button>` : ''}
+            <select data-status-key="${safeKey}" class="text-xs border rounded-md px-2 py-1 bg-slate-50 font-semibold">
+              <option value="TODO" ${n.bid_status === 'TODO' ? 'selected' : ''}>미투찰</option>
+              <option value="BIDDED" ${n.bid_status === 'BIDDED' ? 'selected' : ''}>투찰완료</option>
+              <option value="SKIP" ${n.bid_status === 'SKIP' ? 'selected' : ''}>패스</option>
+            </select>
+          </div>
         </div>
-        <h3 class="font-bold text-slate-900 text-base">${esc(n.title)}</h3>
+        <h3 class="font-bold text-slate-900 text-base">${escapeHtml(n.title)}</h3>
         <div class="text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
-          <span><strong>기관:</strong> ${esc(n.agency)}</span>
-          <span><strong>지역:</strong> ${esc(n.region)}</span>
-          <span><strong>마감:</strong> ${esc(n.close_dt || '-')}</span>
-          <span><strong>기초:</strong> ${won(n.bssamt)} (A값 ${won(n.a_value)} · 하한 ${n.lwlt_rate}%)</span>
+          <span><strong>기관:</strong> ${escapeHtml(n.agency)}</span>
+          <span><strong>지역:</strong> ${escapeHtml(n.region)}</span>
+          <span><strong>마감:</strong> ${escapeHtml(n.close_dt || '-')}</span>
+          <span><strong>기초:</strong> ${formatWon(n.bssamt)} (A값 ${formatWon(n.a_value)} · 하한 ${escapeHtml(n.lwlt_rate)}%)</span>
         </div>
         ${opts ? `<div class="pt-1">${opts}</div>` : '<p class="text-xs text-amber-700">기초금액 미발표 공고 (다음 자동 갱신 시 반영)</p>'}
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-          <input type="text" value="${esc(n.memo)}" placeholder="이 기기에 메모 남기기..." onchange="setBidMemo('${safeKey}', this.value)" class="flex-1 min-w-[180px] px-2 py-1 border border-slate-200 rounded text-xs" />
-          ${n.detail_url ? `<a href="${esc(n.detail_url)}" target="_blank" class="font-semibold text-blue-700 underline whitespace-nowrap">나라장터 원문 →</a>` : ''}
+          <input type="text" value="${escapeHtml(n.memo)}" placeholder="이 기기에 메모 남기기..." data-memo-key="${safeKey}" class="flex-1 min-w-[180px] px-2 py-1 border border-slate-200 rounded text-xs bg-white" />
+          ${safeDetailUrl ? `<a href="${escapeHtml(safeDetailUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 underline whitespace-nowrap">나라장터 원문 →</a>` : ''}
         </div>
       </article>`;
   }).join('');
 }
 
-window.copyPrice = (val) => {
-  if (navigator.clipboard) navigator.clipboard.writeText(val);
-  toast(won(val) + ' 복사됨');
-};
-window.setBidStatus = (key, status) => {
-  const m = loadLocal(LS_STATE, {});
-  m[key] = { ...(m[key] || {}), status };
-  saveLocal(LS_STATE, m);
-  renderList();
-  toast('상태가 저장되었습니다.');
-};
-window.setBidMemo = (key, memo) => {
-  const m = loadLocal(LS_STATE, {});
-  m[key] = { ...(m[key] || {}), memo };
-  saveLocal(LS_STATE, m);
-  toast('메모가 저장되었습니다.');
-};
+// 이벤트 위임으로 복사/상태변경/메모/삭제를 안전하게 처리
+document.addEventListener('click', (e) => {
+  const copyBtn = e.target.closest('[data-copy-price]');
+  if (copyBtn) {
+    const val = copyBtn.getAttribute('data-copy-price');
+    if (navigator.clipboard) navigator.clipboard.writeText(val);
+    showToast(`${formatWon(val)} 복사됨`);
+    return;
+  }
+  const delBtn = e.target.closest('[data-delete-manual]');
+  if (delBtn) {
+    const targetKey = delBtn.getAttribute('data-delete-manual');
+    const remain = loadLocal(LS_MANUAL, []).filter((x) => x.bid_key !== targetKey);
+    saveLocal(LS_MANUAL, remain);
+    renderList();
+    showToast('직접 등록 공고가 삭제되었습니다.');
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const statusSelect = e.target.closest('[data-status-key]');
+  if (statusSelect) {
+    const key = statusSelect.getAttribute('data-status-key');
+    const m = loadLocal(LS_STATE, {});
+    m[key] = { ...(m[key] || {}), status: statusSelect.value };
+    saveLocal(LS_STATE, m);
+    renderList();
+    showToast('상태가 저장되었습니다.');
+    return;
+  }
+  const memoInput = e.target.closest('[data-memo-key]');
+  if (memoInput) {
+    const key = memoInput.getAttribute('data-memo-key');
+    const m = loadLocal(LS_STATE, {});
+    m[key] = { ...(m[key] || {}), memo: memoInput.value };
+    saveLocal(LS_STATE, m);
+    showToast('메모가 저장되었습니다.');
+  }
+});
 
 async function init() {
   try {
     const res = await fetch('./data.json?t=' + Date.now());
     if (res.ok) serverData = await res.json();
-  } catch (e) {
-    console.warn('data.json 로드 실패:', e);
+  } catch (err) {
+    console.warn('data.json 로드 실패:', err);
   }
   document.getElementById('sub-status').textContent =
-    `기준 지역: ${serverData.my_city || '파주시'} · 최근 자동 수집: ${serverData.updated_at || '아직 없음'}`;
+    `기준 지역: ${serverData.my_city || '파주시'} · 최근 반영: ${serverData.updated_at || '아직 없음'}`;
   renderCalc();
   renderList();
 }
 
 document.getElementById('btn-calc').onclick = () => document.getElementById('calc-box').classList.toggle('hidden');
 document.getElementById('btn-close-calc').onclick = () => document.getElementById('calc-box').classList.add('hidden');
-['c-bssamt','c-aval','c-lwlt','c-rate'].forEach(id => document.getElementById(id).addEventListener('input', renderCalc));
+['c-bssamt', 'c-aval', 'c-lwlt', 'c-rate'].forEach((id) => document.getElementById(id).addEventListener('input', renderCalc));
 
 const modal = document.getElementById('add-modal');
 document.getElementById('btn-open-add').onclick = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
@@ -305,30 +424,51 @@ document.getElementById('add-form').addEventListener('submit', (e) => {
   const lwlt = Number(document.getElementById('a-lwlt').value) || 89.745;
   const src = document.getElementById('a-src').value;
   const no = document.getElementById('a-no').value.trim();
-  const manual = loadLocal(LS_MANUAL, []);
+  const title = document.getElementById('a-title').value.trim();
+  const agency = document.getElementById('a-agency').value.trim();
+  const region = document.getElementById('a-region').value.trim() || '경기도';
+  const rawUrl = document.getElementById('a-url').value.trim();
+  if (rawUrl && !sanitizeUrl(rawUrl)) {
+    showToast('원문 링크는 http:// 또는 https://로 시작해야 합니다.');
+    return;
+  }
+
+  const { priority, priorityLabel } = classifyManualPriority(
+    bssamt,
+    region,
+    agency,
+    title,
+    serverData.my_city || '파주시',
+    serverData.neighbor_cities || ['고양시', '김포시']
+  );
+
+  const manual = loadLocal(LS_MANUAL, []).filter((x) => x.bid_key !== `${src}-${no}`);
   manual.unshift({
     source_system: src,
     bid_key: `${src}-${no}`,
-    title: document.getElementById('a-title').value.trim(),
-    agency: document.getElementById('a-agency').value.trim(),
-    region: document.getElementById('a-region').value.trim() || '경기도',
+    title,
+    agency,
+    region,
     close_dt: document.getElementById('a-close').value.trim(),
     bssamt,
     a_value: aVal,
     lwlt_rate: lwlt,
-    priority: bssamt <= 220000000 ? 1 : 3,
-    priority_label: bssamt <= 220000000 ? '1순위 (직접등록·소액)' : '3순위 (직접등록)',
+    priority,
+    priority_label: priorityLabel,
     is_revised: 0,
-    detail_url: document.getElementById('a-url').value.trim(),
+    detail_url: sanitizeUrl(rawUrl),
     options: calcOptions(bssamt, aVal, lwlt),
   });
   saveLocal(LS_MANUAL, manual);
-  e.target.reset(); modal.classList.add('hidden'); modal.classList.remove('flex');
-  toast('이 기기에 공고가 추가되었습니다.');
+  e.target.reset();
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  showToast('이 기기에 공고가 저장되었습니다.');
   renderList();
 });
 
-['q','prio','st'].forEach(id => document.getElementById(id).addEventListener('input', renderList));
+['q', 'prio', 'st', 'hide-closed'].forEach((id) => document.getElementById(id).addEventListener('input', renderList));
+document.getElementById('hide-closed').addEventListener('change', renderList);
 init();
 </script>
 </body>
