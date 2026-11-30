@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-11-30 21:44 KST",
+  "updated_at": "2026-11-30 21:56 KST",
   "my_city": "파주시",
   "neighbor_cities": [
     "고양시",
     "김포시"
   ],
-  "fetched_raw": 6100,
+  "fetched_raw": 6102,
   "matched_now": 56,
   "total": 56,
   "items": [
@@ -41,7 +41,7 @@
           "price": 129209155
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -75,7 +75,7 @@
           "price": 86012828
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -109,7 +109,7 @@
           "price": 24713286
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -143,7 +143,7 @@
           "price": 38940014
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -177,7 +177,7 @@
           "price": 147616009
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -211,7 +211,7 @@
           "price": 20983858
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -229,7 +229,7 @@
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -263,7 +263,7 @@
           "price": 35378847
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -297,7 +297,7 @@
           "price": 91927304
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -331,7 +331,7 @@
           "price": 24097536
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -365,7 +365,7 @@
           "price": 50418604
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -399,7 +399,7 @@
           "price": 133411001
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -417,7 +417,7 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -435,7 +435,7 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=002",
       "options": [],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -453,7 +453,7 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=003",
       "options": [],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -487,7 +487,7 @@
           "price": 85716385
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -521,7 +521,7 @@
           "price": 67098327
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -539,7 +539,7 @@
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861357&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -573,7 +573,7 @@
           "price": 338631010
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -607,7 +607,7 @@
           "price": 313886636
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -641,7 +641,7 @@
           "price": 480364214
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -675,7 +675,7 @@
           "price": 449283521
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -709,7 +709,7 @@
           "price": 498418728
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -743,7 +743,7 @@
           "price": 341160188
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -777,7 +777,7 @@
           "price": 987579822
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -811,7 +811,7 @@
           "price": 987579822
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -845,7 +845,7 @@
           "price": 267078726
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -879,7 +879,7 @@
           "price": 548595292
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -913,7 +913,7 @@
           "price": 346211287
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -947,7 +947,7 @@
           "price": 236832134
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -981,7 +981,7 @@
           "price": 415982742
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1015,7 +1015,7 @@
           "price": 353716983
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1033,7 +1033,7 @@
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856737&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1051,7 +1051,7 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856737&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1069,7 +1069,7 @@
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856883&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1087,7 +1087,7 @@
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856883&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1121,7 +1121,7 @@
           "price": 357096152
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1155,7 +1155,7 @@
           "price": 389686350
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1189,7 +1189,7 @@
           "price": 244520654
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1223,7 +1223,7 @@
           "price": 320596316
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1257,7 +1257,7 @@
           "price": 503529399
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1291,7 +1291,7 @@
           "price": 453811194
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1325,7 +1325,7 @@
           "price": 409408249
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1359,7 +1359,7 @@
           "price": 395805182
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1393,7 +1393,7 @@
           "price": 407412430
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1427,7 +1427,7 @@
           "price": 415266283
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1461,7 +1461,7 @@
           "price": 481315443
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1495,7 +1495,7 @@
           "price": 494424402
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1529,7 +1529,7 @@
           "price": 470868240
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1563,7 +1563,7 @@
           "price": 347303653
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1597,7 +1597,7 @@
           "price": 473893840
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1631,7 +1631,7 @@
           "price": 345157166
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1665,7 +1665,7 @@
           "price": 360976606
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1699,7 +1699,7 @@
           "price": 341281371
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1733,7 +1733,7 @@
           "price": 249156120
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     },
     {
       "source_system": "G2B",
@@ -1767,7 +1767,7 @@
           "price": 255904185
         }
       ],
-      "updated_at": "2026-11-30 21:44 KST"
+      "updated_at": "2026-11-30 21:56 KST"
     }
   ]
 }
