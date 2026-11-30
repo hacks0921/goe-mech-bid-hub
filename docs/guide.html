@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>용어 · 산출 원리 가이드 | 경기도교육청 기계설비 입찰 비서</title>
+<meta name="description" content="기초금액·복수예비가격·사정률·예정가격·A값·낙찰하한율을 한눈에 이해하고, 이 사이트가 투찰가를 계산하는 4단계를 예시 숫자로 확인합니다.">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  html { scroll-behavior: smooth; }
+  @media print {
+    header { position: static !important; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <a href="./index.html"
+           class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">
+          <span aria-hidden="true">←</span> 입찰 공고 목록으로
+        </a>
+        <div class="text-right">
+          <p class="text-[11px] sm:text-xs text-slate-500">경기도교육청 기계설비 입찰 비서</p>
+          <h1 class="text-sm sm:text-lg font-bold text-slate-900 leading-tight">용어 · 산출 원리 가이드</h1>
+        </div>
+      </div>
+      <nav class="mt-2 flex gap-1.5 overflow-x-auto text-[11px] sm:text-xs no-print" aria-label="페이지 목차">
+        <a href="#principle" class="shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">1. 한눈에 보는 원리</a>
+        <a href="#glossary" class="shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">2. 핵심 용어 6가지</a>
+        <a href="#logic" class="shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">3. 투찰가 산출 4단계</a>
+        <a href="#example" class="shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">4. 예시 계산</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-5 sm:py-8 space-y-8 sm:space-y-12">
+
+    <!-- 인트로 -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+      <h2 class="text-lg sm:text-2xl font-bold text-slate-900">공공입찰, 이 다섯 단어만 알면 됩니다</h2>
+      <p class="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+        나라장터 입찰은 <strong class="text-slate-900">기초금액</strong>에서 출발해
+        <strong class="text-slate-900">예정가격</strong>과 <strong class="text-slate-900">낙찰하한가</strong>를 거쳐
+        최종 투찰가가 정해집니다. 이 페이지에서는 먼저 그림 두 장으로 전체 원리를 잡고,
+        이어서 용어 6가지와 이 사이트의 계산 4단계를 실제 숫자로 확인합니다.
+      </p>
+      <div class="mt-3 flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200">기초금액 → 예정가격(사정률)</span>
+        <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">예정가격 → 낙찰하한가</span>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">A값 반영 → 내 투찰가</span>
+      </div>
+    </section>
+
+    <!-- 1. 한눈에 보는 입찰 원리 -->
+    <section id="principle" class="scroll-mt-28 space-y-4">
+      <div class="flex items-baseline gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-700 text-white text-sm font-bold">1</span>
+        <h2 class="text-lg sm:text-2xl font-bold text-slate-900">한눈에 보는 입찰 원리</h2>
+      </div>
+      <p class="text-sm sm:text-base text-slate-600">그림의 흐름만 따라가도 "왜 내 투찰가가 하한가보다 높아야 하는지"가 잡힙니다. 이미지를 누르면 원본 크기로 볼 수 있습니다.</p>
+
+      <figure class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <a href="./assets/bid-principle-1.jpg" target="_blank" rel="noopener">
+          <img src="./assets/bid-principle-1.jpg"
+               alt="한눈에 보는 사정률 대 낙찰률: 기초금액 1억 원에 사정률 100.5%를 적용해 예정가격 1억 50만 원을 구하고, 낙찰률 90.15%를 적용해 1등 낙찰금액 9,060만 원이 되는 흐름"
+               class="w-full h-auto block" loading="lazy" />
+        </a>
+        <figcaption class="px-4 py-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600">
+          <strong class="text-slate-900">그림 1. 사정률 vs 낙찰률 (1억 원 예시)</strong> —
+          사정률은 <span class="font-mono">예정가격 ÷ 기초금액 × 100</span>, 낙찰률은 <span class="font-mono">낙찰금액 ÷ 예정가격 × 100</span>입니다.
+          두 비율의 기준이 서로 다르다는 점이 핵심입니다.
+        </figcaption>
+      </figure>
+
+      <figure class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <a href="./assets/bid-principle-2.jpg" target="_blank" rel="noopener">
+          <img src="./assets/bid-principle-2.jpg"
+               alt="공공입찰 가격 결정 원리: 기초금액 10억 원에서 복수예비가격 15개 중 4개를 추첨해 예정가격 10억 500만 원을 정하고, 낙찰하한가 9억 650만 원 위로 투찰한 업체 중 최저가가 1등이 되는 과정"
+               class="w-full h-auto block" loading="lazy" />
+        </a>
+        <figcaption class="px-4 py-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600">
+          <strong class="text-slate-900">그림 2. 공공입찰 가격 결정 원리 (10억 원 예시)</strong> —
+          복수예비가격 15개 중 개찰 때 추첨된 4개의 평균이 예정가격을 만들고, 그 아래로는 낙찰하한가라는 보이지 않는 커트라인이 있습니다.
+          하한가 미만은 <strong class="text-rose-700">실격</strong>, 하한가 위 최저가가 <strong class="text-emerald-700">1등 낙찰</strong>입니다.
+        </figcaption>
+      </figure>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-amber-900">
+        <p class="font-semibold">그림 속 숫자는 이해를 돕기 위한 예시입니다</p>
+        <p class="mt-1 leading-relaxed">
+          그림 2의 <span class="font-mono">예정가격 10억 500만 원 → 낙찰하한가 9억 650만 원(약 90.2%)</span> 같은 값은 개념 설명용 근사치입니다.
+          실제 계산은 아래 3장의 정본 공식 <span class="font-mono font-bold">(기초금액 × 예상 사정률 − A값) × 낙찰하한율 + A값</span>을 그대로 따르며,
+          이 사이트도 같은 식으로 계산합니다. 사정률·A값이 조금만 달라져도 결과가 달라지므로, 실제 투찰 전에는 공고문의 최신 값을 확인하세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 핵심 용어 6가지 -->
+    <section id="glossary" class="scroll-mt-28 space-y-4">
+      <div class="flex items-baseline gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-teal-700 text-white text-sm font-bold">2</span>
+        <h2 class="text-lg sm:text-2xl font-bold text-slate-900">핵심 용어 6가지</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+
+        <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">1</span>
+            <h3 class="font-bold text-slate-900">기초금액</h3>
+          </div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            발주기관이 공고문에 <strong class="text-slate-900">공개하는 기준 금액</strong>. 보통 추정가격에 부가세를 더한 값입니다.
+            모든 계산의 출발점이지만, 실제 낙찰 기준은 아니라는 점이 중요합니다.
+          </p>
+          <p class="mt-2 text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-100 rounded px-2 py-1">추정가격 ≈ 기초금액 ÷ 1.1</p>
+        </article>
+
+        <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">2</span>
+            <h3 class="font-bold text-slate-900">복수예비가격 (±3% · 15개 중 4개 추첨)</h3>
+          </div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            기초금액의 <strong class="text-slate-900">±3% 범위</strong>에서 15개의 예비가격을 만들고, 개찰 때 무작위로 <strong class="text-slate-900">4개를 추첨해 평균</strong>을 냅니다.
+            그 결과가 예정가격(사정률)이 되므로 <strong class="text-slate-900">개찰 전에는 아무도 정확한 값을 알 수 없습니다</strong>.
+          </p>
+          <p class="mt-2 text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-100 rounded px-2 py-1">기초금액 × (1 − 3%) ~ (1 + 3%)</p>
+        </article>
+
+        <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">3</span>
+            <h3 class="font-bold text-slate-900">사정률</h3>
+          </div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            예정가격이 기초금액보다 몇 %인지를 나타내는 비율. 실제 개찰 결과를 보면 평균 100% 근처에 몰리지만,
+            편차가 작아 <strong class="text-slate-900">정확히 맞히는 것은 사실상 불가능</strong>합니다. 그래서 이 사이트는 사정률을 3가지 시나리오(보수·표준·상단)로 나눠 제시합니다.
+          </p>
+          <p class="mt-2 text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-100 rounded px-2 py-1">사정률(%) = 예정가격 ÷ 기초금액 × 100</p>
+        </article>
+
+        <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">4</span>
+            <h3 class="font-bold text-slate-900">예정가격</h3>
+          </div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            개찰과 함께 확정되는 <strong class="text-slate-900">진짜 기준가격</strong>. 낙찰하한가 산정과 투찰 유효성 판정의 기준이 됩니다.
+            공고 단계에서는 알 수 없고, 위의 복수예비가격 추첨으로만 정해집니다.
+          </p>
+          <p class="mt-2 text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-100 rounded px-2 py-1">예정가격 = 기초금액 × 사정률</p>
+        </article>
+
+        <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">5</span>
+            <h3 class="font-bold text-slate-900">A값</h3>
+          </div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            국민연금·건강보험·노인장기요양보험·퇴직공제부금·안전관리비·품질관리비 등 <strong class="text-slate-900">7개 법정 비용의 합</strong>입니다.
+            업체가 마음대로 깎을 수 없는 <strong class="text-slate-900">비경쟁 고정비용</strong>이라, 낙찰하한가 계산에서는 잠시 빼 두었다가 마지막에 다시 더합니다.
+          </p>
+          <p class="mt-2 text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-100 rounded px-2 py-1">A값 = 국민연금 + 건강보험 + … + 품질관리비</p>
+        </article>
+
+        <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">6</span>
+            <h3 class="font-bold text-slate-900">낙찰하한율 · 낙찰하한가</h3>
+          </div>
+          <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            예정가격 대비 <strong class="text-slate-900">투찰을 허용하는 최저선(%)</strong>이 낙찰하한율, 그 금액이 낙찰하한가입니다.
+            이보다 낮게 쓰면 순위와 무관하게 <strong class="text-rose-700">무효(실격)</strong>입니다. 하한가를 살짝 넘긴 최저가가 1등이 되는 구조입니다.
+          </p>
+          <p class="mt-2 text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-100 rounded px-2 py-1">낙찰하한가 = (예정가격 − A값) × 하한율 + A값</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 3. 투찰가 산출 로직 4단계 -->
+    <section id="logic" class="scroll-mt-28 space-y-4">
+      <div class="flex items-baseline gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-700 text-white text-sm font-bold">3</span>
+        <h2 class="text-lg sm:text-2xl font-bold text-slate-900">이 사이트의 투찰가 산출 로직 4단계</h2>
+      </div>
+      <p class="text-sm sm:text-base text-slate-600">공고 카드의 <strong class="text-slate-900">보수안 · 표준안 · 상단안</strong> 금액은 아래 순서로 계산됩니다.</p>
+
+      <ol class="space-y-3">
+
+        <!-- 1단계 -->
+        <li class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-800 font-bold text-sm">①</span>
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900">추정가격으로 낙찰하한율 구간을 정한다</h3>
+              <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                기초금액을 1.1로 나눈 <strong class="text-slate-900">추정가격</strong>이 어느 구간에 속하는지로 기본 낙찰하한율을 고릅니다.
+                공고문에 낙찰하한율이 따로 적혀 있으면 그 값을 우선 사용합니다.
+              </p>
+              <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm border-collapse">
+                  <caption class="sr-only">추정가격 구간별 기본 낙찰하한율</caption>
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-700">
+                      <th scope="col" class="text-left font-semibold px-3 py-2 border border-slate-200">추정가격 구간</th>
+                      <th scope="col" class="text-right font-semibold px-3 py-2 border border-slate-200 whitespace-nowrap">기본 낙찰하한율</th>
+                    </tr>
+                  </thead>
+                  <tbody class="text-slate-700">
+                    <tr><td class="px-3 py-2 border border-slate-200">10억 원 미만</td><td class="px-3 py-2 border border-slate-200 text-right font-mono font-semibold text-blue-800">89.745%</td></tr>
+                    <tr class="bg-slate-50/50"><td class="px-3 py-2 border border-slate-200">10억 ~ 50억 원</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">88.745%</td></tr>
+                    <tr><td class="px-3 py-2 border border-slate-200">50억 ~ 100억 원</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">87.495%</td></tr>
+                    <tr class="bg-slate-50/50"><td class="px-3 py-2 border border-slate-200">100억 ~ 300억 원</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">81.995%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- 2단계 -->
+        <li class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-800 font-bold text-sm">②</span>
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900">예상 사정률로 예상 예정가격을 구한다</h3>
+              <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                사정률은 개찰 전에는 알 수 없으므로, <strong class="text-slate-900">세 가지 시나리오</strong>로 예상 예정가격을 만듭니다.
+                기초금액에 사정률을 곱하고 원 단위에서 반올림합니다.
+              </p>
+              <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <p class="text-xs font-semibold text-slate-700">보수안</p>
+                  <p class="text-lg font-bold font-mono text-slate-900">99.65%</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">예정가격이 기초금액보다 낮게 형성될 때</p>
+                </div>
+                <div class="rounded-xl border border-blue-300 bg-blue-50 p-3">
+                  <p class="text-xs font-semibold text-blue-800">표준안</p>
+                  <p class="text-lg font-bold font-mono text-blue-900">100.05%</p>
+                  <p class="text-[11px] text-blue-700 mt-0.5">평균적인 개찰 결과에 가까운 기본값</p>
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <p class="text-xs font-semibold text-slate-700">상단안</p>
+                  <p class="text-lg font-bold font-mono text-slate-900">100.45%</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">예정가격이 높게 형성될 때</p>
+                </div>
+              </div>
+              <p class="mt-3 text-[11px] font-mono text-slate-500 bg-slate-50 border border-slate-100 rounded px-2 py-1">예상 예정가격 = round(기초금액 × 예상 사정률)</p>
+            </div>
+          </div>
+        </li>
+
+        <!-- 3단계 -->
+        <li class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-800 font-bold text-sm">③</span>
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900">정본 공식에 넣고 원 단위로 올린다</h3>
+              <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                예상 예정가격에서 A값을 빼고, 낙찰하한율을 곱한 뒤, A값을 다시 더합니다. 마지막에
+                <strong class="text-slate-900">원 단위 올림(ceil)</strong>을 적용해 실제 투찰 가능한 금액으로 만듭니다.
+              </p>
+              <p class="mt-3 text-sm sm:text-base font-mono font-bold text-slate-900 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5 break-words">
+                투찰가 = ⌈(기초금액 × 예상 사정률 − A값) × 낙찰하한율 + A값⌉
+              </p>
+            </div>
+          </div>
+        </li>
+
+        <!-- 4단계 -->
+        <li class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-800 font-bold text-sm">④</span>
+            <div class="min-w-0">
+              <h3 class="font-bold text-slate-900">세 가지 안을 비교해 실제 투찰가를 정한다</h3>
+              <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                같은 공고라도 사정률 시나리오에 따라 투찰가가 달라집니다. 아래 예시(4장)처럼 세 안을 나란히 놓고,
+                하한가 미만 탈락 위험과 1등 가능성을 저울질해 최종 금액을 고릅니다.
+              </p>
+              <p class="mt-3 text-[11px] text-slate-500">
+                ※ 이 사이트는 참고용 계산 결과를 제공합니다. 최종 투찰가는 반드시 나라장터 공고문과 발주기관 안내를 확인한 뒤 결정하세요.
+              </p>
+            </div>
+          </div>
+        </li>
+
+      </ol>
+    </section>
+
+    <!-- 4. 예시 계산 -->
+    <section id="example" class="scroll-mt-28 space-y-4">
+      <div class="flex items-baseline gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-800 text-white text-sm font-bold">4</span>
+        <h2 class="text-lg sm:text-2xl font-bold text-slate-900">예시로 따라가는 계산 (기초금액 1억 원 · A값 250만 원)</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-white border border-slate-200 rounded-xl p-3">
+          <p class="text-xs text-slate-500">기초금액</p>
+          <p class="text-sm sm:text-base font-bold font-mono text-slate-900 mt-0.5">100,000,000원</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3">
+          <p class="text-xs text-slate-500">A값</p>
+          <p class="text-sm sm:text-base font-bold font-mono text-slate-900 mt-0.5">2,500,000원</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3">
+          <p class="text-xs text-slate-500">추정가격 (÷1.1)</p>
+          <p class="text-sm sm:text-base font-bold font-mono text-slate-900 mt-0.5">90,909,091원</p>
+        </div>
+        <div class="bg-white border border-blue-200 rounded-xl p-3">
+          <p class="text-xs text-blue-700 font-semibold">낙찰하한율 (10억 미만)</p>
+          <p class="text-sm sm:text-base font-bold font-mono text-blue-900 mt-0.5">89.745%</p>
+        </div>
+      </div>
+
+      <!-- 단계별 계산 -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h3 class="font-bold text-slate-900">표준안(100.05%) 기준 단계별 계산</h3>
+        <ol class="space-y-2 text-xs sm:text-sm">
+          <li class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 rounded-lg bg-slate-50 px-3 py-2">
+            <span class="text-slate-500 shrink-0 sm:w-28">① 추정가격</span>
+            <span class="font-mono text-slate-900">100,000,000 ÷ 1.1 = 90,909,091원</span>
+            <span class="text-[11px] text-slate-500 sm:ml-auto">→ 10억 미만 구간, 하한율 89.745%</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 rounded-lg bg-slate-50 px-3 py-2">
+            <span class="text-slate-500 shrink-0 sm:w-28">② 예상 예정가격</span>
+            <span class="font-mono text-slate-900">100,000,000 × 1.0005 = 100,050,000원</span>
+            <span class="text-[11px] text-slate-500 sm:ml-auto">표준안 사정률 100.05%</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 rounded-lg bg-slate-50 px-3 py-2">
+            <span class="text-slate-500 shrink-0 sm:w-28">③ A값 차감</span>
+            <span class="font-mono text-slate-900">100,050,000 − 2,500,000 = 97,550,000원</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 rounded-lg bg-slate-50 px-3 py-2">
+            <span class="text-slate-500 shrink-0 sm:w-28">④ 하한율 적용</span>
+            <span class="font-mono text-slate-900">97,550,000 × 0.89745 = 87,546,247.5원</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 rounded-lg bg-slate-50 px-3 py-2">
+            <span class="text-slate-500 shrink-0 sm:w-28">⑤ A값 재가산</span>
+            <span class="font-mono text-slate-900">87,546,247.5 + 2,500,000 = 90,046,247.5원</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2">
+            <span class="text-emerald-700 font-semibold shrink-0 sm:w-28">⑥ 원 단위 올림</span>
+            <span class="font-mono font-bold text-emerald-900">⌈90,046,247.5⌉ = 90,046,248원</span>
+            <span class="text-[11px] text-emerald-700 sm:ml-auto">표준안 투찰가</span>
+          </li>
+        </ol>
+      </div>
+
+      <!-- 세 안 비교 -->
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-4 sm:px-5 py-3 border-b border-slate-100">
+          <h3 class="font-bold text-slate-900">같은 공고, 세 가지 사정률 시나리오 비교</h3>
+          <p class="text-xs text-slate-500 mt-0.5">기초금액 1억 원 · A값 250만 원 · 낙찰하한율 89.745% 기준</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <caption class="sr-only">보수안·표준안·상단안 투찰가 비교</caption>
+            <thead>
+              <tr class="bg-slate-50 text-slate-700">
+                <th scope="col" class="text-left font-semibold px-3 py-2 border-b border-slate-200 whitespace-nowrap">구분</th>
+                <th scope="col" class="text-right font-semibold px-3 py-2 border-b border-slate-200 whitespace-nowrap">예상 사정률</th>
+                <th scope="col" class="text-right font-semibold px-3 py-2 border-b border-slate-200 whitespace-nowrap">예상 예정가격</th>
+                <th scope="col" class="text-right font-semibold px-3 py-2 border-b border-slate-200 whitespace-nowrap">투찰가</th>
+              </tr>
+            </thead>
+            <tbody class="text-slate-700">
+              <tr>
+                <td class="px-3 py-2 border-b border-slate-100 font-semibold">보수안</td>
+                <td class="px-3 py-2 border-b border-slate-100 text-right font-mono">99.65%</td>
+                <td class="px-3 py-2 border-b border-slate-100 text-right font-mono">99,650,000원</td>
+                <td class="px-3 py-2 border-b border-slate-100 text-right font-mono">89,687,268원</td>
+              </tr>
+              <tr class="bg-blue-50/60">
+                <td class="px-3 py-2 border-b border-slate-100 font-semibold text-blue-900">표준안</td>
+                <td class="px-3 py-2 border-b border-slate-100 text-right font-mono text-blue-900">100.05%</td>
+                <td class="px-3 py-2 border-b border-slate-100 text-right font-mono text-blue-900">100,050,000원</td>
+                <td class="px-3 py-2 border-b border-slate-100 text-right font-mono font-bold text-blue-900">90,046,248원</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 border-b border-slate-100 font-semibold">상단안</td>
+                <td class="px-3 py-2 border-b border-slate-100 text-right font-mono">100.45%</td>
+                <td class="px-3 py-2 border-b border-slate-100 text-right font-mono">100,450,000원</td>
+                <td class="px-3 py-2 border-b border-slate-100 text-right font-mono">90,405,228원</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="px-4 sm:px-5 py-3 text-[11px] sm:text-xs text-slate-500 leading-relaxed">
+          세 안의 차이는 약 72만 원입니다. 사정률이 1%p만 어긋나도 투찰가가 90만 원 가까이 움직이므로,
+          하한가 미만 탈락을 피하면서 최대한 낮게 쓰는 균형점을 찾는 것이 핵심입니다.
+        </p>
+      </div>
+
+      <!-- A값을 빼고 더하는 이유 -->
+      <div class="bg-white border border-blue-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h3 class="font-bold text-blue-900">왜 A값을 빼고 곱한 뒤 다시 더할까?</h3>
+        <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+          A값은 국민연금·건강보험처럼 <strong class="text-slate-900">업체가 줄일 수 없는 고정비용</strong>입니다.
+          하한율은 "경쟁으로 낮출 수 있는 부분"에만 적용해야 하므로, A값을 먼저 떼어내고 남은 금액에 하한율을 곱한 뒤 A값을 되돌려 놓습니다.
+          이렇게 해야 하한가가 실제 원가 구조와 맞아떨어집니다.
+        </p>
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3">
+            <p class="font-semibold text-rose-800">A값을 빼지 않고 계산하면</p>
+            <p class="mt-1 font-mono text-rose-900">100,050,000 × 0.89745 + 2,500,000<br>= 92,289,873원</p>
+            <p class="mt-1 text-[11px] text-rose-700">정답보다 약 224만 원 높게 써서 1등 가능성이 크게 떨어집니다.</p>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3">
+            <p class="font-semibold text-rose-800">A값을 아예 0으로 두면</p>
+            <p class="mt-1 font-mono text-rose-900">100,050,000 × 0.89745<br>= 89,789,873원</p>
+            <p class="mt-1 text-[11px] text-rose-700">하한가보다 256,375원 낮아 <strong>무효 처리</strong>될 수 있습니다.</p>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+            <p class="font-semibold text-emerald-800">정본 공식 (빼고 → 곱하고 → 더하기)</p>
+            <p class="mt-1 font-mono text-emerald-900">(100,050,000 − 2,500,000)<br>× 0.89745 + 2,500,000<br>= 90,046,248원</p>
+            <p class="mt-1 text-[11px] text-emerald-700">하한가를 살짝 넘는 가장 낮은 금액 = 1등 노림수.</p>
+          </div>
+        </div>
+        <p class="mt-3 text-[11px] sm:text-xs text-slate-500 leading-relaxed">
+          ※ 위 세 계산은 모두 같은 예상 예정가격(100,050,000원)과 하한율(89.745%)을 기준으로 한 비교입니다.
+          실제 개찰 결과에 따라 예정가격이 달라지면 세 안의 순위도 달라질 수 있습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="no-print bg-gradient-to-br from-blue-800 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+      <h2 class="text-base sm:text-xl font-bold">이제 실제 공고에 적용해 보세요</h2>
+      <p class="mt-1.5 text-xs sm:text-sm text-blue-100 leading-relaxed">
+        입찰 비서 목록에서 공고를 고르면 기초금액·A값·우선순위와 함께 보수안·표준안·상단안 투찰가가 바로 표시됩니다.
+        기초금액이나 A값을 직접 넣어보고 싶다면 화면 위 <strong>투찰가 계산기</strong>를 사용하세요.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a href="./index.html" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white text-blue-900 text-sm font-bold hover:bg-blue-50 transition">
+          📋 입찰 공고 목록 보기
+        </a>
+        <a href="#principle" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-white/40 text-white text-sm font-semibold hover:bg-white/10 transition">
+          ↑ 처음부터 다시 보기
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 pb-10 pt-2 text-[11px] sm:text-xs text-slate-500">
+    <p>경기도교육청 기계설비 입찰 비서 · 용어·산출 원리 가이드</p>
+    <p class="mt-1">계산 결과는 참고용입니다. 투찰 전 나라장터 공고문의 최신 기초금액·A값·낙찰하한율을 반드시 확인하세요.</p>
+  </footer>
+
+</body>
+</html>
