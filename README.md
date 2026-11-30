@@ -1,0 +1,42 @@
+# 경기도교육청 기계설비 입찰 비서 (GOE Mech Bid Hub)
+경기도교육청 및 산하 25개 교육지원청에서 발주하는 기계설비·가스공사 입찰공고를 조달청 나라장터(G2B) API로 자동 수집하고, 관내·소액 우선순위 분류 및 A값 반영 ±3% 투찰가(보수안·표준안·상단안)를 즉시 계산하는 입찰 지원 시스템입니다.
+
+## 주요 기능
+- 경기도교육청 및 25개 교육지원청 기계설비·가스·냉난방·환기 설비 공고 자동 필터링
+- 기초금액 및 A값(국민연금·건강보험·안전관리비 등 7개 법정비용 합산) 자동 보완 조회
+- 관내 시·군(`MY_CITY`) 및 인접 시·군(`NEIGHBOR_CITIES`) 기준 1~3순위 자동 분류
+- 진행 중 공고 상단 배치 및 마감된 공고 자동 숨김/구분 표시
+- 학교장터(S2B) 및 교육청 자체 공고 수동 등록 및 투찰 상태·메모 관리
+- 두 가지 배포 모드 지원: GitHub Pages 정적 배포(`docs/` + GitHub Actions) 및 FastAPI 사내 웹 서버(`app.py` + SQLite)
+
+## 프로젝트 구조
+- `bid_core.py`: 공고 필터링, 우선순위 분류, 투찰가 산식, 나라장터 API 재시도 및 인증 오류 검증 공통 모듈
+- `fetch_bids.py`: GitHub Actions 정적 배포용 수집기 (`docs/data.json` 생성, 무변동 시 빈 커밋 방지)
+- `docs/`: GitHub Pages 정적 웹 대시보드 (`index.html`, `data.json`)
+- `app.py`: 사내 공유용 FastAPI + SQLite 단일 웹 서버 애플리케이션
+- `tests/`: 핵심 도메인 로직, 수집기 및 FastAPI 엔드포인트 단위 테스트
+
+## 로컬 실행 방법
+### 환경변수 설정
+`.env.example` 파일을 복사하여 `.env` 파일을 생성하고 공공데이터포털 일반인증키를 입력합니다.
+```powershell
+Copy-Item .env.example .env
+```
+
+### 패키지 설치 및 서버 기동
+```powershell
+pip install -r requirements.txt
+uvicorn app:app --host 0.0.0.0 --port 8000
+```
+
+### 단위 테스트 실행
+```powershell
+pip install -r requirements-dev.txt
+pytest tests/ -v
+```
+
+## GitHub Actions + GitHub Pages 배포 가이드
+- 저장소 `Settings > Secrets and variables > Actions`에서 `DATA_GO_KR_API_KEY` 시크릿에 공공데이터포털 일반인증키를 등록합니다.
+- 기준 지역을 변경하려면 `Actions > Variables`에 `MY_CITY`(기본값 `파주시`), `NEIGHBOR_CITIES`(기본값 `고양시,김포시`)를 등록합니다.
+- `Settings > Pages`에서 `Deploy from a branch` 선택 후 `main` 브랜치의 `/docs` 폴더를 지정합니다.
+- 매시 정각 GitHub Actions(`sync-bids.yml`)가 공고를 점검하며, 신규·정정·마감 전환 등 실제 변동이 있을 때만 `docs/data.json`을 커밋·갱신합니다.
