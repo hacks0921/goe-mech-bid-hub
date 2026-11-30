@@ -1,0 +1,12 @@
+{
+  "updated_at": "아직 수집 전 (Actions에서 Run workflow 클릭)",
+  "my_city": "파주시",
+  "neighbor_cities": [
+    "고양시",
+    "김포시"
+  ],
+  "fetched_raw": 0,
+  "matched_now": 0,
+  "total": 0,
+  "items": []
+}
