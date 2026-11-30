@@ -1,294 +1,251 @@
 #!/usr/bin/env python3
 """
-경기도교육청 기계설비·가스공사 나라장터 자동 수집기 (GitHub Actions + GitHub Pages용)
-- 조달청 나라장터 입찰공고정보서비스 v1.3 (BidPublicInfoService02) 사용
-- 7일 조회 제한 회피를 위해 6일 단위 2구간(최근 12일) 분할 수집
-- 결과를 docs/data.json으로 저장해 GitHub Pages 정적 웹에서 즉시 표시
+경기도교육청 기계설비·가스공사 나라장터 자동 수집기 (GitHub Actions + GitHub Pages용).
+
+주요 동작:
+- 조달청 나라장터 입찰공고정보서비스(BidPublicInfoService02) 호출
+- 7일 조회 제한 회피를 위해 구간 분할(최근 12일) 수집
+- 실질적인 공고 변동(신규·정정·기초금액 발표·마감 상태 전환·보관 기한 만료) 시에만
+  docs/data.json을 갱신하여 불필요한 빈 Git 커밋 생성을 방지
 """
 
 from __future__ import annotations
 
 import json
-import math
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import requests
 
-KST = timezone(timedelta(hours=9))
-API_KEY = os.environ.get("DATA_GO_KR_API_KEY", "").strip()
-MY_CITY = os.environ.get("MY_CITY", "파주시").strip()
-NEIGHBOR_CITIES = [
-    c.strip() for c in os.environ.get("NEIGHBOR_CITIES", "고양시,김포시").split(",") if c.strip()
-]
-
-BID_NOTICE_BASE = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02"
-OP_CNSTWK = "getBidPblancListInfoCnstwk02"
-OP_BSIS = "getBidPblancListInfoCnstwkBsisAmount02"
-
-LWLT_UNDER_10EOK = 89.745
-LWLT_10_TO_50EOK = 88.745
-LWLT_50_TO_100EOK = 87.495
-LWLT_100_TO_300EOK = 81.995
-
-GOE_KEYWORDS = (
-    "경기도교육청", "수원교육지원청", "성남교육지원청", "의정부교육지원청", "안양과천교육지원청",
-    "부천교육지원청", "광명교육지원청", "동두천양주교육지원청", "안산교육지원청", "고양교육지원청",
-    "구리남양주교육지원청", "여주교육지원청", "화성오산교육지원청", "광주하남교육지원청", "양평교육지원청",
-    "이천교육지원청", "용인교육지원청", "안성교육지원청", "김포교육지원청", "시흥교육지원청",
-    "파주교육지원청", "연천교육지원청", "포천교육지원청", "가평교육지원청", "평택교육지원청", "군포의왕교육지원청",
+from bid_core import (
+    DEFAULT_SYNC_DAYS,
+    G2BApiError,
+    KST,
+    RETENTION_DAYS,
+    build_time_windows,
+    configure_logger,
+    enrich_bsis_amount,
+    fetch_cnstwk_window,
+    is_goe_mech,
+    is_notice_closed,
+    load_dotenv_file,
+    normalize_g2b_notice,
+    notice_sort_key,
+    parse_int,
 )
-INCLUDE_MECH = (
-    "기계설비", "기계가스", "기계공사", "가스설비", "가스배관",
-    "급식실 환기", "조리실 환기", "환기설비", "냉난방", "보일러", "급수배관", "공조",
-)
-EXCLUDE_OTHER = (
-    "전기공사", "전기 공사", "소방공사", "소방설비공사", "통신공사",
-    "건축공사", "철거공사", "철거 및", "부대공사",
-)
+
+load_dotenv_file()
+logger = configure_logger("goe_bid_collector")
 
 DATA_PATH = Path("docs/data.json")
+COMPARE_KEYS: tuple[str, ...] = (
+    "source_system",
+    "bid_key",
+    "title",
+    "agency",
+    "region",
+    "close_dt",
+    "bssamt",
+    "presmpt_prce",
+    "a_value",
+    "lwlt_rate",
+    "priority",
+    "priority_label",
+    "is_revised",
+    "is_closed",
+    "detail_url",
+    "options",
+)
 
 
-def _parse_int(v: Any) -> int:
-    if v in (None, "", "-"):
-        return 0
+def load_existing_payload(data_path: Path = DATA_PATH) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """기존 docs/data.json 파일에서 전체 페이로드와 bid_key 인덱스 맵을 읽어온다."""
+    if not data_path.exists():
+        return {}, {}
     try:
-        return int(float(str(v).replace(",", "").strip()))
-    except ValueError:
-        return 0
+        obj = json.loads(data_path.read_text(encoding="utf-8"))
+        indexed = {it["bid_key"]: it for it in obj.get("items", []) if it.get("bid_key")}
+        return obj, indexed
+    except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+        logger.warning("기존 데이터 파일 로드 실패로 빈 상태에서 재구축합니다 [%s]: %s", type(exc).__name__, exc)
+        return {}, {}
 
 
-def _parse_float(v: Any) -> float | None:
-    if v in (None, "", "-"):
-        return None
-    try:
-        return float(str(v).replace(",", "").strip())
-    except ValueError:
-        return None
+def has_substantive_item_change(old_item: dict[str, Any] | None, new_item: dict[str, Any]) -> bool:
+    """기존 공고와 신규 수집 공고 간에 실질적인 필드 변경이 있는지 비교한다."""
+    if old_item is None:
+        return True
+    return any(old_item.get(key) != new_item.get(key) for key in COMPARE_KEYS)
 
 
-def is_goe_mech(item: dict[str, Any]) -> bool:
-    agency = f"{item.get('ntceInsttNm') or ''} {item.get('dminsttNm') or ''}"
-    if not any(kw in agency for kw in GOE_KEYWORDS):
-        return False
-    title = str(item.get("bidNtceNm") or "")
-    if not any(kw in title for kw in INCLUDE_MECH):
-        return False
-    if any(ex in title for ex in EXCLUDE_OTHER):
-        return ("기계설비" in title) or ("가스배관" in title)
-    return True
+def collect_and_save(
+    api_key: str,
+    my_city: str = "파주시",
+    neighbor_cities: list[str] | None = None,
+    data_path: Path = DATA_PATH,
+    sync_days: int = DEFAULT_SYNC_DAYS,
+    force_write: bool = False,
+) -> dict[str, Any]:
+    """나라장터 공고를 수집·정규화하고 변동 사항이 있으면 JSON 파일로 저장한다."""
+    resolved_neighbors = neighbor_cities if neighbor_cities is not None else ["고양시", "김포시"]
+    now_kst = datetime.now(KST).replace(second=0, microsecond=0)
+    now_iso = now_kst.strftime("%Y-%m-%d %H:%M KST")
 
+    windows = build_time_windows(now_kst=now_kst, total_days=sync_days)
+    raw_items: list[dict[str, Any]] = []
 
-def classify_priority(bssamt: int, region: str, agency: str, title: str) -> tuple[int, str]:
-    def norm(c: str) -> str:
-        return c.replace("시", "").replace("군", "").strip()
-
-    hay = f"{region} {agency} {title}"
-    is_small = 0 < bssamt <= 220_000_000
-    if is_small and norm(MY_CITY) and norm(MY_CITY) in hay:
-        return 1, f"1순위 ({MY_CITY} 관내·소액)"
-    if is_small and any(norm(c) in hay for c in NEIGHBOR_CITIES if norm(c)):
-        return 2, "2순위 (인접 시·군 소액)"
-    if is_small:
-        return 2, "2순위 (도내 소액)"
-    return 3, "3순위 (2억 초과·광역)"
-
-
-def default_lwlt(est_price: int) -> float:
-    if est_price >= 10_000_000_000:
-        return LWLT_100_TO_300EOK
-    if est_price >= 5_000_000_000:
-        return LWLT_50_TO_100EOK
-    if est_price >= 1_000_000_000:
-        return LWLT_10_TO_50EOK
-    return LWLT_UNDER_10EOK
-
-
-def calc_bid_options(bssamt: int, a_value: int, lwlt_rate: float) -> list[dict[str, Any]]:
-    if bssamt <= 0:
-        return []
-    out = []
-    for label, rate in (("보수안", 99.65), ("표준안", 100.05), ("상단안", 100.45)):
-        plnprc = round(bssamt * (rate / 100.0))
-        price = math.ceil((plnprc - a_value) * (lwlt_rate / 100.0) + a_value)
-        out.append({"label": label, "rate": rate, "price": price})
-    return out
-
-
-def fetch_window(session: requests.Session, start_dt: datetime, end_dt: datetime) -> list[dict[str, Any]]:
-    bgn_str = start_dt.strftime("%Y%m%d%H%M")
-    end_str = end_dt.strftime("%Y%m%d%H%M")
-    rows: list[dict[str, Any]] = []
-    page = 1
-    while True:
-        resp = session.get(
-            f"{BID_NOTICE_BASE}/{OP_CNSTWK}",
-            params={
-                "serviceKey": API_KEY,
-                "numOfRows": 900,
-                "pageNo": page,
-                "inqryDiv": "1",
-                "inqryBgnDt": bgn_str,
-                "inqryEndDt": end_str,
-                "type": "json",
-            },
-            timeout=25,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        if "response" not in data:
-            raise RuntimeError(f"G2B API 응답 오류: {resp.text[:300]}")
-        body = data["response"].get("body") or {}
-        items = body.get("items") or []
-        if isinstance(items, dict):
-            items = items.get("item", [items])
-            if isinstance(items, dict):
-                items = [items]
-        if not items:
-            break
-        rows.extend(items)
-        total = int(body.get("totalCount") or 0)
-        if len(rows) >= total or len(items) < 900:
-            break
-        page += 1
-    return rows
-
-
-def enrich_bsis(session: requests.Session, ntce_no: str, bssamt: int, a_val: int) -> tuple[int, int]:
-    if bssamt > 0 and a_val > 0:
-        return bssamt, a_val
-    try:
-        r2 = session.get(
-            f"{BID_NOTICE_BASE}/{OP_BSIS}",
-            params={
-                "serviceKey": API_KEY,
-                "numOfRows": 10,
-                "pageNo": 1,
-                "inqryDiv": "2",
-                "bidNtceNo": ntce_no,
-                "type": "json",
-            },
-            timeout=15,
-        )
-        if r2.status_code == 200:
-            d2 = r2.json()
-            b_items = (d2.get("response", {}).get("body") or {}).get("items") or []
-            if isinstance(b_items, dict):
-                b_items = [b_items]
-            if b_items:
-                b0 = b_items[0]
-                bssamt = bssamt or _parse_int(b0.get("bssamt"))
-                a_sum = sum(
-                    _parse_int(b0.get(f))
-                    for f in (
-                        "npnInsrprm", "mrfnHealthInsrprm", "odsnLngtrmrcprInsrprm",
-                        "rtrfundNon", "sftyMngcst", "sftyChckMngcst", "qltyMngcst",
-                    )
+    with requests.Session() as session:
+        for start_dt, end_dt in windows:
+            logger.info(
+                "나라장터 조회 구간 수집 시작: %s ~ %s",
+                start_dt.strftime("%Y-%m-%d %H:%M"),
+                end_dt.strftime("%Y-%m-%d %H:%M"),
+            )
+            raw_items.extend(
+                fetch_cnstwk_window(
+                    session=session,
+                    api_key=api_key,
+                    start_dt=start_dt,
+                    end_dt=end_dt,
+                    logger=logger,
                 )
-                if a_sum > 0:
-                    a_val = a_sum
-    except Exception:
-        pass
-    return bssamt, a_val
+            )
 
+        matched = [item for item in raw_items if is_goe_mech(item)]
+        old_payload, merged = load_existing_payload(data_path=data_path)
 
-def load_existing() -> dict[str, dict[str, Any]]:
-    if not DATA_PATH.exists():
-        return {}
-    try:
-        obj = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-        return {it["bid_key"]: it for it in obj.get("items", []) if it.get("bid_key")}
-    except Exception:
-        return {}
+        for item in matched:
+            ntce_no = str(item.get("bidNtceNo") or "").strip()
+            if not ntce_no:
+                continue
+            ntce_ord = str(item.get("bidNtceOrd") or "000").strip().zfill(3)
+            bid_key = f"G2B-{ntce_no}-{ntce_ord}"
+            existing = merged.get(bid_key)
+
+            bssamt = parse_int(item.get("bssamt")) or parse_int((existing or {}).get("bssamt"))
+            a_val = parse_int(item.get("bidPrceCalclAYnAmt")) or parse_int((existing or {}).get("a_value"))
+            bssamt, a_val = enrich_bsis_amount(
+                session=session,
+                api_key=api_key,
+                ntce_no=ntce_no,
+                ntce_ord=ntce_ord,
+                bssamt=bssamt,
+                a_val=a_val,
+                logger=logger,
+            )
+
+            normalized = normalize_g2b_notice(
+                item=item,
+                bssamt=bssamt,
+                a_val=a_val,
+                my_city=my_city,
+                neighbor_cities=resolved_neighbors,
+                updated_at=now_iso,
+            )
+            if normalized is None:
+                continue
+
+            normalized["is_closed"] = 1 if is_notice_closed(normalized["close_dt"], now_kst=now_kst) else 0
+            if existing and not has_substantive_item_change(existing, normalized):
+                normalized["updated_at"] = existing.get("updated_at", now_iso)
+            merged[bid_key] = normalized
+
+    # 마감 후 RETENTION_DAYS(14일) 초과된 오래된 공고 정리 및 마감 상태 최신화
+    cutoff_date = (now_kst - timedelta(days=RETENTION_DAYS)).strftime("%Y-%m-%d")
+    cleaned_items: list[dict[str, Any]] = []
+    for entry in merged.values():
+        close_dt_str = str(entry.get("close_dt") or "")
+        if close_dt_str and close_dt_str[:10] < cutoff_date:
+            continue
+        updated_entry = dict(entry)
+        updated_entry["is_closed"] = 1 if is_notice_closed(close_dt_str, now_kst=now_kst) else 0
+        cleaned_items.append(updated_entry)
+
+    cleaned_items.sort(key=lambda x: notice_sort_key(x, now_kst=now_kst))
+
+    old_items = old_payload.get("items") or []
+    is_unchanged = (
+        not force_write
+        and data_path.exists()
+        and old_payload.get("my_city") == my_city
+        and old_payload.get("neighbor_cities") == resolved_neighbors
+        and old_items == cleaned_items
+    )
+
+    if is_unchanged:
+        logger.info(
+            "수집 완료 (변동 없음): 원본 %d건 / 매칭 %d건 / 유지 %d건 - 불필요한 커밋 방지를 위해 파일 갱신을 생략합니다.",
+            len(raw_items),
+            len(matched),
+            len(cleaned_items),
+        )
+        return old_payload
+
+    payload = {
+        "updated_at": now_iso,
+        "my_city": my_city,
+        "neighbor_cities": resolved_neighbors,
+        "fetched_raw": len(raw_items),
+        "matched_now": len(matched),
+        "total": len(cleaned_items),
+        "items": cleaned_items,
+    }
+    data_path.parent.mkdir(parents=True, exist_ok=True)
+    data_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    logger.info(
+        "수집 및 저장 완료: 전체 %d건 중 경기도교육청 기계설비 %d건 매칭 / 총 %d건 저장 (%s)",
+        len(raw_items),
+        len(matched),
+        len(cleaned_items),
+        data_path,
+    )
+    return payload
 
 
 def main() -> None:
-    if not API_KEY:
-        print("ERROR: DATA_GO_KR_API_KEY 환경변수(GitHub Secret)가 설정되지 않았습니다.", file=sys.stderr)
+    """CLI 진입점: 환경변수를 검증하고 자동 수집을 실행한다."""
+    api_key = os.environ.get("DATA_GO_KR_API_KEY", "").strip()
+    if not api_key:
+        logger.critical(
+            "치명적 오류 [MissingApiKey]: DATA_GO_KR_API_KEY 환경변수가 설정되지 않았습니다. "
+            "복구 방법: 로컬 실행 시 .env 파일에 인증키를 입력하거나, "
+            "GitHub Actions 실행 시 Settings > Secrets and variables > Actions에 DATA_GO_KR_API_KEY를 등록해 주세요."
+        )
         sys.exit(1)
 
-    now_kst = datetime.now(KST).replace(second=0, microsecond=0)
-    # 7일 제한 회피: 6일 단위 2구간 (최근 12일)
-    w2_end = now_kst
-    w2_start = (now_kst - timedelta(days=5)).replace(hour=0, minute=0)
-    w1_end = w2_start - timedelta(minutes=1)
-    w1_start = (w1_end - timedelta(days=5)).replace(hour=0, minute=0)
-
-    session = requests.Session()
-    raw_items: list[dict[str, Any]] = []
-    for s_dt, e_dt in ((w1_start, w1_end), (w2_start, w2_end)):
-        print(f"조회 구간: {s_dt.strftime('%Y-%m-%d %H:%M')} ~ {e_dt.strftime('%Y-%m-%d %H:%M')}")
-        raw_items.extend(fetch_window(session, s_dt, e_dt))
-
-    matched = [it for it in raw_items if is_goe_mech(it)]
-    merged = load_existing()
-    now_iso = now_kst.strftime("%Y-%m-%d %H:%M KST")
-
-    for it in matched:
-        ntce_no = str(it.get("bidNtceNo") or "").strip()
-        ntce_ord = str(it.get("bidNtceOrd") or "000").strip().zfill(3)
-        if not ntce_no:
-            continue
-        bid_key = f"G2B-{ntce_no}-{ntce_ord}"
-        bssamt = _parse_int(it.get("bssamt"))
-        presmpt = _parse_int(it.get("presmptPrce"))
-        a_val = _parse_int(it.get("bidPrceCalclAYnAmt"))
-        bssamt, a_val = enrich_bsis(session, ntce_no, bssamt, a_val)
-
-        lwlt = _parse_float(it.get("sucsfbidLwltRate"))
-        if lwlt is None:
-            est = presmpt or round(bssamt / 1.1)
-            lwlt = default_lwlt(est)
-
-        title = str(it.get("bidNtceNm") or "").strip()
-        agency = str(it.get("dminsttNm") or it.get("ntceInsttNm") or "").strip()
-        region = str(it.get("prtcptLmtRgnNm") or "경기도").strip()
-        prio, prio_label = classify_priority(bssamt or presmpt, region, agency, title)
-        is_rev = 1 if (ntce_ord != "000" or "변경" in str(it.get("ntceKindNm") or "")) else 0
-
-        merged[bid_key] = {
-            "source_system": "G2B",
-            "bid_key": bid_key,
-            "title": title,
-            "agency": agency,
-            "region": region,
-            "close_dt": str(it.get("bidClseDt") or "").strip(),
-            "bssamt": bssamt,
-            "presmpt_prce": presmpt,
-            "a_value": a_val,
-            "lwlt_rate": lwlt,
-            "priority": prio,
-            "priority_label": prio_label,
-            "is_revised": is_rev,
-            "detail_url": str(it.get("bidNtceDtlUrl") or "").strip(),
-            "options": calc_bid_options(bssamt, a_val, lwlt),
-            "updated_at": now_iso,
-        }
-
-    # 마감 지난 지 14일 초과된 오래된 항목 자동 정리
-    cutoff = (now_kst - timedelta(days=14)).strftime("%Y-%m-%d")
-    items = [
-        v for v in merged.values()
-        if not v.get("close_dt") or v["close_dt"][:10] >= cutoff
+    my_city = os.environ.get("MY_CITY", "파주시").strip() or "파주시"
+    neighbor_cities = [
+        city.strip()
+        for city in os.environ.get("NEIGHBOR_CITIES", "고양시,김포시").split(",")
+        if city.strip()
     ]
-    items.sort(key=lambda x: (x.get("priority", 9), x.get("close_dt") or "9999-99-99", x.get("bid_key", "")))
+    force_write = "--force" in sys.argv
 
-    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "updated_at": now_iso,
-        "my_city": MY_CITY,
-        "neighbor_cities": NEIGHBOR_CITIES,
-        "fetched_raw": len(raw_items),
-        "matched_now": len(matched),
-        "total": len(items),
-        "items": items,
-    }
-    DATA_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"완료: 전체 {len(raw_items)}건 중 경기도교육청 기계설비 {len(matched)}건 수집 / 누적 {len(items)}건 저장")
+    try:
+        collect_and_save(
+            api_key=api_key,
+            my_city=my_city,
+            neighbor_cities=neighbor_cities,
+            force_write=force_write,
+        )
+    except G2BApiError as api_err:
+        logger.critical(
+            "치명적 오류 [%s]: %s | 복구 방법: 공공데이터포털 인증키 상태와 네트워크 연결을 점검한 뒤 재실행해 주세요.",
+            type(api_err).__name__,
+            api_err,
+        )
+        sys.exit(1)
+    except Exception as exc:
+        logger.critical(
+            "예기치 못한 수집 중단 [%s]: %s | 복구 방법: 상세 로그를 확인하고 재실행해 주세요.",
+            type(exc).__name__,
+            exc,
+            exc_info=True,
+        )
+        sys.exit(1)
 
 
 if __name__ == "__main__":
