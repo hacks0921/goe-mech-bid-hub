@@ -56,7 +56,7 @@ pytest tests/test_agency_stats.py -v
 채널 알림(`notify_telegram.py`)에 더해, 봇에게 말을 걸면 바로 답하는 웹훅을 Vercel 서버리스 함수(`api/telegram.js`)로 돌립니다. Node.js 런타임 기본 모듈만 쓰므로 별도 의존성이 없습니다.
 
 - 데이터: `https://hacks0921.github.io/goe-mech-bid-hub/data.json` 을 요청 시점에 fetch (인스턴스별 60초 캐시, 실패 시 `raw.githubusercontent.com` 폴백)
-- 지원 질문
+- 지원 질문 (봇 1:1 채팅 또는 봇이 관리자인 알림 채널 `@goe_mech_bid` 에서 그대로 물어보면 답합니다)
   - `/start`, `/help`, `도움말` — 봇 소개 + 질문 예시 + `🔍 입찰 비서 열기` / `📢 알림 채널` 버튼
   - `/today`, `오늘 공고`, `신규 공고`, `최근 공고` — 마감 전 공고 최대 5건 (제목·발주처·기초금액·마감일시·공고 링크)
   - `파주 공고`, `수원`, `냉난방`, `급식실` 등 — 제목·발주처·지역 키워드 검색(마감 전 우선, 최대 5건)
@@ -75,6 +75,6 @@ curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
   -d "url=https://<프로젝트>.vercel.app/api/telegram" \
   -d "secret_token=$TELEGRAM_WEBHOOK_SECRET" \
   -d "drop_pending_updates=true" \
-  -d 'allowed_updates=["message","edited_message"]'
+  -d 'allowed_updates=["message","channel_post","edited_message"]'
 curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"
 ```

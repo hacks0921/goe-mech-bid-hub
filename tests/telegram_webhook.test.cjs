@@ -184,10 +184,20 @@ test('HTTP 핸들러: 시크릿 불일치 403, 시크릿 일치 시 200', async 
   await bot.handler({
     method: 'POST',
     headers: { 'x-telegram-bot-api-secret-token': 'test-secret' },
-    body: { update_id: 1, edited_channel_post: { chat: { id: -100 } } },
+    body: { update_id: 1, callback_query: { id: '1', data: 'x' } },
   }, skipped);
   assert.equal(skipped.statusCode, 200);
   assert.equal(skipped.body.skipped, 'no message');
+
+  // 글 없는 채널 게시물(채널 개설 알림·사진)은 채널에 잔소리하지 않고 건너뛴다
+  const channelPhoto = makeRes();
+  await bot.handler({
+    method: 'POST',
+    headers: { 'x-telegram-bot-api-secret-token': 'test-secret' },
+    body: { update_id: 2, channel_post: { message_id: 5, chat: { id: -1006065738798, type: 'channel' }, new_chat_photo: [] } },
+  }, channelPhoto);
+  assert.equal(channelPhoto.statusCode, 200);
+  assert.equal(channelPhoto.body.skipped, 'channel post without text');
 
   const health = makeRes();
   await bot.handler({ method: 'GET', headers: {} }, health);

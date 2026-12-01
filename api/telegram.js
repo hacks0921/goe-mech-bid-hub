@@ -3,6 +3,7 @@
  *
  * 동작:
  * - 텔레그램이 보내는 update(JSON)를 받아 질문에 맞는 답장을 sendMessage로 전송
+ *   (1:1 채팅과 봇과 함께 쓰는 채널 @goe_mech_bid 의 글 모두 처리, 글 없는 채널 게시물은 무시)
  * - 공고 데이터는 GitHub Pages의 docs/data.json을 실시간 fetch (인스턴스별 60초 캐시, CDN 캐시 우회용 쿼리 파라미터)
  * - 봇 토큰은 process.env.TELEGRAM_BOT_TOKEN, 웹훅 시크릿은 process.env.TELEGRAM_WEBHOOK_SECRET 에서만 읽는다.
  * - TELEGRAM_WEBHOOK_SECRET이 설정돼 있으면 x-telegram-bot-api-secret-token 헤더가 일치해야 처리한다.
@@ -13,7 +14,6 @@
  * - /closing, 마감 임박 : 마감이 가까운 순 최대 5건
  * - /stats, 통계, 요약 : 전체·진행 중·마감 건수, 기준 도시, 마지막 업데이트
  * - 그 외 : 지역/키워드 검색 (예: 파주 공고, 고양, 냉난방, 급식실)
- *
  * 로컬 검증: node --test tests/telegram_webhook.test.cjs
  */
 
@@ -460,13 +460,19 @@ async function handler(req, res) {
     return res.status(200).json({ ok: true, skipped: 'invalid body' });
   }
 
-  const message = update.message || update.edited_message;
+  const message = update.message || update.edited_message || update.channel_post;
   if (!message || !message.chat || message.chat.id == null) {
-    // 채널 게시물·콜백쿼리 등 답장이 필요 없는 update
+    // 콜백쿼리 등 답장이 필요 없는 update
     return res.status(200).json({ ok: true, skipped: 'no message' });
   }
   if (message.from && message.from.is_bot) {
     return res.status(200).json({ ok: true, skipped: 'from bot' });
+  }
+  // 알림 채널(@goe_mech_bid)에 올라온 글: 글이 있는 경우에만 채널에서 답한다.
+  // (봇이 직접 올린 공고 알림은 텔레그램이 자기 자신에게 update로 보내지 않으므로 되풀이되지 않는다.)
+  const isChannel = message.chat.type === 'channel';
+  if (isChannel && !String(message.text || '').trim()) {
+    return res.status(200).json({ ok: true, skipped: 'channel post without text' });
   }
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
