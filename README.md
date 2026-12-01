@@ -68,11 +68,11 @@ pytest tests/test_agency_stats.py -v
 ### Vercel 설정
 1. Vercel에서 `hacks0921/goe-mech-bid-hub` 저장소를 Import 하고 Framework Preset을 **Other** 로 지정합니다(루트의 `app.py` FastAPI 자동 감지를 막기 위해 `vercel.json` 에 `"framework": null` 을 둡니다).
 2. Project Settings → Environment Variables 에 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` 을 등록합니다.
-3. 배포 후 엔드포인트: `https://<프로젝트>.vercel.app/api/telegram` (GET으로 상태 확인 가능)
+3. 배포 후 엔드포인트: `https://goe-mech-bid-hub.vercel.app/api/telegram` (GET으로 상태 확인 가능, 프로젝트: https://vercel.com/hacks0921-s-projects/goe-mech-bid-hub)
 4. 웹훅 등록:
 ```bash
 curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
-  -d "url=https://<프로젝트>.vercel.app/api/telegram" \
+  -d "url=https://goe-mech-bid-hub.vercel.app/api/telegram" \
   -d "secret_token=$TELEGRAM_WEBHOOK_SECRET" \
   -d "drop_pending_updates=true" \
   -d 'allowed_updates=["message","channel_post","edited_message"]'
