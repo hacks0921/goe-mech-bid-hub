@@ -54,6 +54,24 @@
         <h2 class="font-bold text-sm text-blue-900">A값 반영 ±3% 투찰가 즉석 계산기</h2>
         <button id="btn-close-calc" type="button" class="text-xs text-slate-500 hover:text-slate-800">닫기 ✕</button>
       </div>
+      <div class="rounded-lg border border-blue-100 bg-blue-50/60 px-3 py-2 space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+          <label class="text-xs text-slate-600 sm:col-span-2">낙찰하한율 프리셋 (2026년 개정 기준)
+            <select id="c-lwlt-preset" class="mt-1 w-full px-3 py-2 text-sm border border-blue-200 rounded-lg bg-white font-semibold text-blue-900">
+              <option value="under10" selected>공사 10억 미만 (89.745%)</option>
+              <option value="10to50">공사 10~50억 (88.745%)</option>
+              <option value="50to100">공사 50~100억 (87.495%)</option>
+              <option value="over100">공사 100억 이상 (81.995%)</option>
+              <option value="goods-small">물품·용역 소액 (90.0%)</option>
+              <option value="goods-general">물품·용역 일반 (88.0%)</option>
+              <option value="svc-sisul">조달청 시설용역 (89.995%)</option>
+              <option value="custom">직접 입력</option>
+            </select>
+          </label>
+          <p id="c-lwlt-hint" class="text-[11px] text-slate-600 leading-snug"></p>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-snug">공고문에 적힌 낙찰하한율이 있으면 그 값을 우선하세요. 프리셋은 금액 구간·업종별 일반값입니다.</p>
+      </div>
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
         <label class="text-xs text-slate-600">기초금액(원)
           <input id="c-bssamt" type="number" value="100000000" class="mt-1 w-full px-3 py-2 text-sm border rounded-lg font-mono" />
@@ -229,6 +247,56 @@ function calcOptions(bssamt, aVal, lwlt) {
     { label: '표준안', rate: 100.05, price: calcPrice(bssamt, aVal, lwlt, 100.05) },
     { label: '상단안', rate: 100.45, price: calcPrice(bssamt, aVal, lwlt, 100.45) },
   ];
+}
+
+// ---------- 낙찰하한율 프리셋 (2026년 개정 기준) ----------
+const LWLT_PRESETS = [
+  { id: 'under10', label: '공사 10억 미만 (89.745%)', value: 89.745 },
+  { id: '10to50', label: '공사 10~50억 (88.745%)', value: 88.745 },
+  { id: '50to100', label: '공사 50~100억 (87.495%)', value: 87.495 },
+  { id: 'over100', label: '공사 100억 이상 (81.995%)', value: 81.995 },
+  { id: 'goods-small', label: '물품·용역 소액 (90.0%)', value: 90.0 },
+  { id: 'goods-general', label: '물품·용역 일반 (88.0%)', value: 88.0 },
+  { id: 'svc-sisul', label: '조달청 시설용역 (89.995%)', value: 89.995 },
+  { id: 'custom', label: '직접 입력', value: null },
+];
+
+const formatLwlt = (v) => (Number.isInteger(Number(v)) ? Number(v).toFixed(1) : String(Number(v)));
+
+// 추정가격(기초금액 ÷ 1.1)으로 공사 금액 구간을 안내한다.
+function lwltHintText(bssamt) {
+  const est = Number(bssamt) > 0 ? Math.round(Number(bssamt) / 1.1) : 0;
+  if (!est) return '기초금액을 넣으면 추정가격 구간의 공사 하한율을 함께 안내합니다.';
+  let guide = '공사 10억 미만 89.745%';
+  if (est >= 10000000000) guide = '공사 100억 이상 81.995%';
+  else if (est >= 5000000000) guide = '공사 50~100억 87.495%';
+  else if (est >= 1000000000) guide = '공사 10~50억 88.745%';
+  return `추정가격(기초 ÷ 1.1) ${est.toLocaleString('ko-KR')}원 → ${guide}`;
+}
+
+function syncLwltPreset(value) {
+  const select = document.getElementById('c-lwlt-preset');
+  if (!select) return;
+  const num = Number(value);
+  const match = LWLT_PRESETS.find((p) => p.value !== null && Math.abs(p.value - num) < 1e-9);
+  select.value = match ? match.id : 'custom';
+}
+
+function renderLwltHint() {
+  const hint = document.getElementById('c-lwlt-hint');
+  if (hint) hint.textContent = lwltHintText(document.getElementById('c-bssamt').value);
+}
+
+// 프리셋을 고르면 하한율 입력칸이 바뀌고 결과가 즉시 다시 계산된다.
+function applyLwltPreset(id) {
+  const preset = LWLT_PRESETS.find((p) => p.id === id);
+  if (!preset || preset.value === null) {
+    renderCalc();
+    return;
+  }
+  document.getElementById('c-lwlt').value = formatLwlt(preset.value);
+  renderLwltHint();
+  renderCalc();
 }
 
 // ---------- 발주기관(교육지원청)별 실제 사정률 분포 ----------
@@ -622,6 +690,8 @@ async function init() {
     ? ` · 기관 사정률 통계 ${agencyStats.overall.count}건` : '';
   document.getElementById('sub-status').textContent =
     `기준 지역: ${serverData.my_city || '파주시'} · 최근 반영: ${serverData.updated_at || '아직 없음'}${statsLabel}${modeLabel}`;
+  syncLwltPreset(document.getElementById('c-lwlt').value);
+  renderLwltHint();
   renderCalc();
   renderList();
 }
@@ -629,6 +699,10 @@ async function init() {
 document.getElementById('btn-calc').onclick = () => document.getElementById('calc-box').classList.toggle('hidden');
 document.getElementById('btn-close-calc').onclick = () => document.getElementById('calc-box').classList.add('hidden');
 ['c-bssamt', 'c-aval', 'c-lwlt', 'c-rate'].forEach((id) => document.getElementById(id).addEventListener('input', renderCalc));
+document.getElementById('c-lwlt-preset').addEventListener('change', (e) => applyLwltPreset(e.target.value));
+document.getElementById('c-lwlt').addEventListener('input', (e) => syncLwltPreset(e.target.value));
+document.getElementById('c-bssamt').addEventListener('input', renderLwltHint);
+document.getElementById('c-lwlt').addEventListener('input', renderLwltHint);
 // 직접 사정률을 손으로 고치면 동가 회피 기준값을 다시 잡는다.
 document.getElementById('c-rate').addEventListener('input', (e) => { delete e.target.dataset.baseRate; });
 

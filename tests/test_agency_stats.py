@@ -80,6 +80,61 @@ def test_build_payload_from_synthetic_csv(tmp_path):
     assert sum(a["count"] for a in payload["agencies"]) == payload["overall"]["count"]
 
 
+def test_load_rows_applies_default_from_date(tmp_path):
+    """기본값(2026-01-30) 이전 개찰건은 집계에서 빠지고, 제외 내역이 기록되는지 확인."""
+    csv_path = _write_sample_csv(tmp_path)
+    rows = bas.load_rows(csv_path)
+    assert all(r["date"] >= bas.DEFAULT_FROM_DATE for r in rows)
+    assert len(rows) == 3
+
+    all_rows = bas.load_rows(csv_path, from_date=None)
+    assert len(all_rows) == 5
+    body = bas.exclusion_summary(all_rows, rows, bas.DEFAULT_FROM_DATE)
+    assert body is not None
+    assert body["excluded_rows"] == 2
+    assert body["excluded_by_biz"] == {"물품": 1, "시설": 1}
+    assert body["excluded_by_sector"] == {"건축": 1, "냉난방기물품": 1}
+    assert body["excluded_period"] == {"from": "2026-01-02", "to": "2026-01-29"}
+    assert body["kept_by_biz"] == {"시설": 2, "물품": 1}
+
+
+def test_load_rows_from_date_all_and_custom(tmp_path):
+    csv_path = _write_sample_csv(tmp_path)
+    assert len(bas.load_rows(csv_path, from_date="all")) == 5
+    assert len(bas.load_rows(csv_path, from_date="2026-11-03")) == 2
+    assert bas.exclusion_summary(bas.load_rows(csv_path, from_date=None),
+                                 bas.load_rows(csv_path, from_date=None), "all") is None
+
+
+def test_build_payload_records_period_filter(tmp_path):
+    csv_path = _write_sample_csv(tmp_path)
+    kept = bas.load_rows(csv_path)
+    exclusions = bas.exclusion_summary(bas.load_rows(csv_path, from_date=None), kept, bas.DEFAULT_FROM_DATE)
+    payload = bas.build_payload(kept, str(csv_path), exclusion=exclusions)
+    assert payload["source"]["filter"]["from_date"] == bas.DEFAULT_FROM_DATE
+    assert payload["source"]["filter"]["csv_rows_total"] == 5
+    assert payload["source"]["rows"] == 3
+    assert payload["source"]["period"]["from"] == "2026-11-01"
+
+
+def _write_sample_csv(tmp_path: Path) -> Path:
+    """개정일 전후가 섞인 소규모 개찰 결과 CSV를 만든다."""
+    csv_path = tmp_path / "period.csv"
+    header = ["개찰일", "사업구분", "발주기관", "기관유형", "업종군", "사정률", "1순위투찰률", "1순위여유율", "참여업체수", "유찰"]
+    rows = [
+        ["2026-01-02", "시설", "경기도교육청 경기도파주교육지원청", "교육지원청", "건축", "100.1", "89.75", "0.05", "120", ""],
+        ["2026-01-29", "물품", "경기도교육청 경기도파주교육지원청 파주송화초등학교", "교육지원청", "냉난방기물품", "99.4", "88.0", "0.02", "80", ""],
+        ["2026-11-01", "시설", "경기도교육청 경기도파주교육지원청", "교육지원청", "기계설비", "99.9", "88.745", "0.30", "60", ""],
+        ["2026-11-03", "시설", "경기도교육청 김포고등학교", "학교", "기계설비", "100.2", "89.745", "0.60", "300", ""],
+        ["2026-11-05", "물품", "경기도교육청 경기도파주교육지원청", "교육지원청", "냉난방기물품", "99.2", "88.0", "0.02", "40", ""],
+    ]
+    with csv_path.open("w", encoding="utf-8-sig", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(header)
+        writer.writerows(rows)
+    return csv_path
+
+
 def test_cli_writes_json_and_js(tmp_path):
     csv_path = tmp_path / "sample.csv"
     csv_path.write_text(
@@ -97,6 +152,35 @@ def test_cli_writes_json_and_js(tmp_path):
     payload = json.loads(out_json.read_text(encoding="utf-8"))
     assert payload["overall"]["count"] == 1
     assert out_js.read_text(encoding="utf-8").startswith("window.__AGENCY_STATS__ = ")
+
+
+def test_cli_from_date_all_keeps_every_row(tmp_path):
+    csv_path = _write_sample_csv(tmp_path)
+    out_json = tmp_path / "stats.json"
+    out_js = tmp_path / "stats.js"
+    subprocess.run(
+        [sys.executable, str(ROOT / "build_agency_stats.py"), "--csv", str(csv_path),
+         "--from-date", "all", "--out-json", str(out_json), "--out-js", str(out_js)],
+        check=True, cwd=ROOT, capture_output=True,
+    )
+    payload = json.loads(out_json.read_text(encoding="utf-8"))
+    assert payload["overall"]["count"] == 5
+    assert "filter" not in payload["source"]
+
+
+def test_cli_from_date_excludes_earlier_rows(tmp_path):
+    csv_path = _write_sample_csv(tmp_path)
+    out_json = tmp_path / "stats.json"
+    out_js = tmp_path / "stats.js"
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "build_agency_stats.py"), "--csv", str(csv_path),
+         "--out-json", str(out_json), "--out-js", str(out_js)],
+        check=True, cwd=ROOT, capture_output=True, text=True,
+    )
+    payload = json.loads(out_json.read_text(encoding="utf-8"))
+    assert payload["source"]["rows"] == 3
+    assert payload["source"]["filter"]["excluded_rows"] == 2
+    assert "2건 제외" in result.stdout
 
 
 def test_committed_stats_match_source_csv():

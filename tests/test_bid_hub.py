@@ -126,6 +126,20 @@ def test_낙찰하한율_추정가격구간별_정확한하한율반환() -> Non
     assert default_lwlt(12_000_000_000) == LWLT_100_TO_300EOK
 
 
+def test_낙찰하한율_2026개정_구간경계값정확() -> None:
+    """2026 개정 기준 구간 경계(10억·50억·100억)에서 상위 구간이 적용되어야 한다."""
+    assert (LWLT_UNDER_10EOK, LWLT_10_TO_50EOK, LWLT_50_TO_100EOK, LWLT_100_TO_300EOK) == (
+        89.745, 88.745, 87.495, 81.995,
+    )
+    assert default_lwlt(999_999_999) == 89.745
+    assert default_lwlt(1_000_000_000) == 88.745
+    assert default_lwlt(4_999_999_999) == 88.745
+    assert default_lwlt(5_000_000_000) == 87.495
+    assert default_lwlt(9_999_999_999) == 87.495
+    assert default_lwlt(10_000_000_000) == 81.995
+    assert default_lwlt(0) == 89.745
+
+
 def test_투찰가계산_기초금액과A값반영_3가지옵션산출() -> None:
     """기초금액과 A값, 낙찰하한율을 대입했을 때 보수·표준·상단 3개 투찰가가 정확히 계산되어야 한다."""
     options = calc_bid_options(bssamt=142_653_000, a_value=5_939_667, lwlt_rate=89.745)

@@ -7,7 +7,7 @@
 - 관내 시·군(`MY_CITY`) 및 인접 시·군(`NEIGHBOR_CITIES`) 기준 1~3순위 자동 분류
 - 진행 중 공고 상단 배치 및 마감된 공고 자동 숨김/구분 표시
 - 학교장터(S2B) 및 교육청 자체 공고 수동 등록 및 투찰 상태·메모 관리
-- 발주처(교육지원청)별 실제 사정률 분포 배지 — 개찰 결과 569건을 기관별로 집계한 구간 분포·중위·집중 구간·낙찰률·1순위 여유를 카드에서 바로 확인
+- 발주처(교육지원청)별 실제 사정률 분포 배지 — 2026-01-30(낙찰하한율 개정 시행일) 이후 개찰 결과 546건을 기관별로 집계한 구간 분포·중위·집중 구간·낙찰률·1순위 여유를 카드에서 바로 확인
 - 동가(같은 금액) 회피 미세 분산 — 표준안 100.05%에 +0.003~0.017%p만 더해 소수점 셋째 자리까지 비튼 투찰가 제안(즉석 계산기·공고 카드)
 - 두 가지 배포 모드 지원: GitHub Pages 정적 배포(`docs/` + GitHub Actions) 및 FastAPI 사내 웹 서버(`app.py` + SQLite)
 
@@ -16,7 +16,7 @@
 - `fetch_bids.py`: GitHub Actions 정적 배포용 수집기 (`docs/data.json` 생성, 무변동 시 빈 커밋 방지)
 - `docs/`: GitHub Pages 정적 웹 대시보드 (`index.html`, `data.json`, `agency_stats.json`, `guide.html`)
 - `build_agency_stats.py`: 개찰 결과 CSV → `docs/agency_stats.json`(HTTP) / `docs/agency_stats.js`(file:// 폴백) 기관별 사정률 통계 생성기
-- `data/`: 기관 통계 원본 개찰 결과 CSV (한국입찰 경기도교육청, 2026-01-02~2026-11-27 576건)
+- `data/`: 기관 통계 원본 개찰 결과 CSV (한국입찰 경기도교육청, 2026-01-02~2026-11-27 576건 중 2026-01-30 이후 546건 집계)
 - `app.py`: 사내 공유용 FastAPI + SQLite 단일 웹 서버 애플리케이션
 - `tests/`: 핵심 도메인 로직, 수집기 및 FastAPI 엔드포인트 단위 테스트
 
@@ -41,10 +41,13 @@ pytest tests/ -v
 
 ### 기관별 사정률 통계 갱신
 개찰 결과 CSV를 새로 받았다면 아래처럼 통계를 다시 만듭니다(테스트가 커밋된 통계와 CSV의 일치를 검증합니다).
+기본값은 조달청 시설공사 낙찰하한율 개정 시행일(`2026-01-30`) 이후 개찰건만 집계하며, 제외 건수는 `docs/agency_stats.json`의 `source.filter`에 기록됩니다.
 ```powershell
 python build_agency_stats.py --csv "data/hkbid-경기도교육청-입찰결과-백테스팅용.csv"
 pytest tests/test_agency_stats.py -v
 ```
+- 다른 기준일로 자르려면 `--from-date 2026-05-26`(물품·일반용역 개정 이후), 전체 기간은 `--from-date all`을 씁니다.
+- 낙찰하한율 프리셋(2026 개정): 공사 10억 미만 89.745% · 10~50억 88.745% · 50~100억 87.495% · 100억 이상 81.995%, 물품·용역 소액 90.0% · 일반 88.0%, 조달청 시설용역 89.995%. 즉석 계산기에서 바로 고를 수 있습니다.
 
 ## GitHub Actions + GitHub Pages 배포 가이드
 - 저장소 `Settings > Secrets and variables > Actions`에서 `DATA_GO_KR_API_KEY` 시크릿에 공공데이터포털 일반인증키를 등록합니다.

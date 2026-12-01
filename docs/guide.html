@@ -206,21 +206,36 @@
               </p>
               <div class="mt-3 overflow-x-auto">
                 <table class="w-full text-xs sm:text-sm border-collapse">
-                  <caption class="sr-only">추정가격 구간별 기본 낙찰하한율</caption>
+                  <caption class="sr-only">2026년 개정 기준 금액별·업종별 낙찰하한율</caption>
                   <thead>
                     <tr class="bg-slate-50 text-slate-700">
-                      <th scope="col" class="text-left font-semibold px-3 py-2 border border-slate-200">추정가격 구간</th>
-                      <th scope="col" class="text-right font-semibold px-3 py-2 border border-slate-200 whitespace-nowrap">기본 낙찰하한율</th>
+                      <th scope="col" class="text-left font-semibold px-3 py-2 border border-slate-200">구분 · 금액 구간</th>
+                      <th scope="col" class="text-right font-semibold px-3 py-2 border border-slate-200 whitespace-nowrap">낙찰하한율</th>
+                      <th scope="col" class="text-left font-semibold px-3 py-2 border border-slate-200 whitespace-nowrap">적용</th>
                     </tr>
                   </thead>
                   <tbody class="text-slate-700">
-                    <tr><td class="px-3 py-2 border border-slate-200">10억 원 미만</td><td class="px-3 py-2 border border-slate-200 text-right font-mono font-semibold text-blue-800">89.745%</td></tr>
-                    <tr class="bg-slate-50/50"><td class="px-3 py-2 border border-slate-200">10억 ~ 50억 원</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">88.745%</td></tr>
-                    <tr><td class="px-3 py-2 border border-slate-200">50억 ~ 100억 원</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">87.495%</td></tr>
-                    <tr class="bg-slate-50/50"><td class="px-3 py-2 border border-slate-200">100억 ~ 300억 원</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">81.995%</td></tr>
+                    <tr><td class="px-3 py-2 border border-slate-200">공사 · 10억 원 미만</td><td class="px-3 py-2 border border-slate-200 text-right font-mono font-semibold text-blue-800">89.745%</td><td class="px-3 py-2 border border-slate-200 text-xs text-slate-500">2026-01-30 시행</td></tr>
+                    <tr class="bg-slate-50/50"><td class="px-3 py-2 border border-slate-200">공사 · 10억 ~ 50억 원</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">88.745%</td><td class="px-3 py-2 border border-slate-200 text-xs text-slate-500">2026-01-30 시행</td></tr>
+                    <tr><td class="px-3 py-2 border border-slate-200">공사 · 50억 ~ 100억 원</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">87.495%</td><td class="px-3 py-2 border border-slate-200 text-xs text-slate-500">2026-01-30 시행</td></tr>
+                    <tr class="bg-slate-50/50"><td class="px-3 py-2 border border-slate-200">공사 · 100억 원 이상</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">81.995%</td><td class="px-3 py-2 border border-slate-200 text-xs text-slate-500">100억~300억 구간 기준</td></tr>
+                    <tr><td class="px-3 py-2 border border-slate-200">물품·용역 · 소액 견적</td><td class="px-3 py-2 border border-slate-200 text-right font-mono font-semibold text-emerald-800">90.0%</td><td class="px-3 py-2 border border-slate-200 text-xs text-slate-500">소액 수의·견적</td></tr>
+                    <tr class="bg-slate-50/50"><td class="px-3 py-2 border border-slate-200">물품·용역 · 일반</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">88.0%</td><td class="px-3 py-2 border border-slate-200 text-xs text-slate-500">물품 구매 적격심사 통상값</td></tr>
+                    <tr><td class="px-3 py-2 border border-slate-200">용역 · 조달청 시설용역(청소·경비·시설관리)</td><td class="px-3 py-2 border border-slate-200 text-right font-mono">89.995%</td><td class="px-3 py-2 border border-slate-200 text-xs text-slate-500">2026-05-26 공고분~</td></tr>
                   </tbody>
                 </table>
               </div>
+              <div class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] sm:text-xs text-amber-900 leading-relaxed">
+                <strong>2026년에 세 갈래가 순서대로 올랐습니다.</strong>
+                공사(국가계약 시설공사)는 <strong>2026-01-30</strong>부터 전 구간 +2%p,
+                일반 물품·일반용역은 <strong>2026-05-26 공고분</strong>부터 82.495~89.995%(기술용역 81.995~89.745%),
+                중소기업자간 경쟁 물품·용역은 <strong>2026-07-27 공고분</strong>부터 89.995%입니다.
+                물품·용역은 같은 업종이라도 금액·심사기준에 따라 값이 달라지므로, 위 표는 기준을 잡는 용도로만 쓰고 실제 값은 공고문에서 확인하세요.
+              </div>
+              <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">
+                즉석 투찰가 계산기의 <strong>낙찰하한율 프리셋</strong>에서 이 값들을 그대로 고를 수 있고,
+                기초금액을 넣으면 추정가격 구간의 공사 하한율을 안내합니다. 프리셋에 없는 값은 <strong>직접 입력</strong>을 골라 넣으면 됩니다.
+              </p>
             </div>
           </div>
         </li>
@@ -439,7 +454,7 @@
       </div>
       <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
         사정률은 복수예비가격 추첨으로 정해지지만, <strong class="text-slate-900">발주기관마다 실제로 떨어지는 구간이 다릅니다</strong>.
-        2026년 경기도교육청 개찰 결과를 발주기관별로 집계해 두면, "이 교육지원청은 어디에 몰리는지"를 보고 표준안을 조금 옮겨 잡을 수 있습니다.
+        2026년 1월 30일(낙찰하한율 개정 시행일) 이후 경기도교육청 개찰 결과를 발주기관별로 집계해 두면, "이 교육지원청은 어디에 몰리는지"를 보고 표준안을 조금 옮겨 잡을 수 있습니다.
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -455,15 +470,17 @@
             <li>· <strong>중위 99.89%</strong> — 표본을 늘어놓았을 때 한가운데 값</li>
             <li>· 배지를 누르면 0.5% 구간별 막대(99.5% 미만 / 99.5~100.0 / 100.0~100.5 / 100.5% 이상)와 낙찰률·1순위 여유 중위가 펼쳐집니다.</li>
             <li>· 표본이 <strong>5건 미만</strong>이면 "표본 N건(참고용)"으로 표시하고, 경기도교육청 전체 분포를 함께 보여줍니다. 표본이 적을수록 우연에 흔들리니 그대로 믿지 마세요.</li>
+            <li>· 집계는 <strong>2026-01-30 이후 개찰건</strong>만 씁니다. 낙찰하한율 개정 전(1월 초·중순) 30건은 사정률 분포에서도 빼 두었습니다.</li>
           </ul>
-          <p class="mt-3 text-[11px] text-slate-500">※ 집계 원본: 한국입찰(hkbid.co.kr) 경기도교육청 개찰 결과 569건(2026-01-02~2026-11-27). 유찰 7건은 사정률이 없어 제외했습니다.</p>
+          <p class="mt-3 text-[11px] text-slate-500">※ 집계 원본: 한국입찰(hkbid.co.kr) 경기도교육청 개찰 결과 중 <strong>2026-01-30(낙찰하한율 개정 시행일) 이후 개찰 546건</strong>(2026-02-03~2026-11-27). 유찰 5건은 사정률이 없어 제외했습니다.</p>
         </div>
 
         <div class="bg-white border border-rose-200 rounded-2xl p-4 sm:p-5 shadow-sm">
           <h3 class="font-bold text-rose-900">🎲 동가 회피 미세 분산</h3>
           <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
             같은 사정률로 계산하면 여러 업체의 투찰가가 <strong class="text-slate-900">원단위까지 똑같아지는 동가</strong>가 생깁니다.
-            실제 개찰 569건 가운데 1순위금액이 계산상 낙찰하한가와 0.001% 이내로 붙은 경우가 <strong>121건(21.3%)</strong>이었습니다.
+            실제 개찰 541건 가운데 1순위금액이 계산상 낙찰하한가보다 <strong>0.05% 이내</strong>로 붙은 경우가 <strong>141건(26.1%)</strong>,
+            0.01% 이내까지 좁혀도 <strong>87건(16.1%)</strong>이었습니다.
             같은 공식을 쓰는 업체끼리는 금액이 겹치기 쉬우므로, 소수점 셋째 자리만 살짝 비틀어 내 금액을 유일하게 만드는 것이 안전합니다.
           </p>
           <ul class="mt-3 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">

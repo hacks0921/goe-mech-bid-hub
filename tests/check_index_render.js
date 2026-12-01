@@ -46,7 +46,8 @@ global.navigator = { clipboard: null };
 const bundle = script.replace(/\ninit\(\);\s*$/, '\n') + `
 ;module.exports = { renderList, renderCalc, agencyBadgeHtml, resolveAgencyKey, agencyStatsFor,
   makeJitter, calcPrice, buildAgencyIndex, getAgencyStats: () => agencyStats, setAgencyStats: (s) => { agencyStats = s; },
-  setServerData: (d) => { serverData = d; } };
+  setServerData: (d) => { serverData = d; },
+  LWLT_PRESETS, applyLwltPreset, syncLwltPreset, lwltHintText, formatLwlt };
 `;
 const wrapper = new Function('module', 'exports', 'window', 'document', 'localStorage', 'navigator', 'fetch', 'setTimeout',
   `with (window) { ${bundle} }`);
@@ -132,4 +133,54 @@ if (lowSample) {
   assert.ok(h.includes('경기도교육청 전체'), '저표본 시 전체 분포 비교 누락');
   console.log(`[ok] 저표본 기관(${lowSample.key}, ${lowSample.count}건) 참고용+전체 분포 표기`);
 }
+// 7) 낙찰하한율 프리셋 (2026 개정): 옵션 목록·선택 시 하한율·재계산 확인
+const expectedPresets = [
+  ['89.745', '공사 10억 미만'],
+  ['88.745', '공사 10~50억'],
+  ['87.495', '공사 50~100억'],
+  ['81.995', '공사 100억 이상'],
+  ['90', '물품·용역 소액'],
+  ['88', '물품·용역 일반'],
+  ['89.995', '조달청 시설용역'],
+];
+const ordered = api.LWLT_PRESETS.filter((p) => p.value !== null);
+assert.strictEqual(ordered.length, expectedPresets.length, `프리셋 개수 ${ordered.length}`);
+expectedPresets.forEach(([value, labelPart], i) => {
+  assert.strictEqual(String(ordered[i].value), value, `프리셋 ${i} 값 ${ordered[i].value}`);
+  assert.ok(ordered[i].label.includes(labelPart), `프리셋 ${i} 라벨 ${ordered[i].label}`);
+});
+assert.ok(api.LWLT_PRESETS.some((p) => p.id === 'custom' && p.value === null), '직접 입력 프리셋 없음');
+const htmlPresets = (html.match(/id="c-lwlt-preset"[\s\S]*?<\/select>/) || [''])[0];
+assert.strictEqual((htmlPresets.match(/<option/g) || []).length, 8, '셀렉트 옵션 수');
+for (const [, labelPart] of expectedPresets) {
+  assert.ok(htmlPresets.includes(labelPart), `셀렉트 라벨에 "${labelPart}" 없음`);
+}
+console.log('[ok] 하한율 프리셋 8옵션(공사 4·물품용역 3·직접입력 1)');
+
+// 프리셋 선택 → 입력값 변경 + 결과 재계산
+const lwltEl = document.getElementById('c-lwlt');
+for (const preset of ordered) {
+  api.applyLwltPreset(preset.id);
+  assert.strictEqual(Number(lwltEl.value), preset.value, `${preset.id} 적용 후 하한율 ${lwltEl.value}`);
+  const resultHtml = document.getElementById('calc-result').innerHTML;
+  const bss = 100000000, aval = 0;
+  const expected = api.calcPrice(bss, aval, preset.value, 100.05);
+  assert.ok(resultHtml.includes(expected.toLocaleString('en-US')), `${preset.id} 재계산 미반영`);
+  api.syncLwltPreset(lwltEl.value);
+  assert.strictEqual(document.getElementById('c-lwlt-preset').value, preset.id, '프리셋 역동기화 실패');
+}
+api.syncLwltPreset('88.123');
+assert.strictEqual(document.getElementById('c-lwlt-preset').value, 'custom', '임의 값은 직접 입력으로 전환되어야 함');
+console.log('[ok] 프리셋 선택·역동기화·즉시 재계산 7건');
+
+// 추정가격 안내 문구와 표기 형식
+assert.ok(api.lwltHintText(100000000).includes('90,909,091원'), '추정가격 안내 실패');
+assert.ok(api.lwltHintText(100000000).includes('10억 미만'), '10억 미만 안내 실패');
+assert.ok(api.lwltHintText(2000000000).includes('10~50억'), '10~50억 안내 실패');
+assert.ok(api.lwltHintText(6600000000).includes('50~100억'), '50~100억 안내 실패');
+assert.ok(api.lwltHintText(12000000000).includes('100억 이상'), '100억 이상 안내 실패');
+assert.strictEqual(api.formatLwlt(90), '90.0');
+assert.strictEqual(api.formatLwlt(89.745), '89.745');
+console.log('[ok] 추정가격 구간 안내 4구간 · 표기 형식');
+
 console.log('ALL PASS');

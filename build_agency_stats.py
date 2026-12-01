@@ -6,6 +6,11 @@
 출력: docs/agency_stats.json  (HTTP 환경용 fetch)
       docs/agency_stats.js    (file:// 로컬 실행용 폴백, window.__AGENCY_STATS__)
 
+집계 기간
+  - 기본값으로 조달청 시설공사 낙찰하한율 개정 시행일(2026-01-30) 이후 개찰건만 집계한다.
+    (개정 전후 하한율이 섞이지 않도록 기간을 자른다. --from-date 로 바꾸거나 all 로 해제)
+  - 제외된 건수·기간·업종 구성은 결과 JSON 의 source.filter 에 기록한다.
+
 집계 지표
   - 사정률(예정가격 ÷ 기초금액 × 100) 건수·평균·중위·1/4분위·최소·최대
   - 0.5% 구간별 건수와 비율 (99.5% 미만 / 99.5~100.0 / 100.0~100.5 / 100.5% 이상)
@@ -14,8 +19,10 @@
   - 업종군(기계설비·냉난방기물품·건축 등)별 중위
 
 사용법
-  python build_agency_stats.py                  # 기본 경로로 생성
+  python build_agency_stats.py                          # 기본 경로·기본 기간(2026-01-30~)
   python build_agency_stats.py --csv 다른파일.csv
+  python build_agency_stats.py --from-date 2026-05-26   # 물품·용역 하한율 개정 이후만
+  python build_agency_stats.py --from-date all          # 전체 기간
 """
 from __future__ import annotations
 
@@ -37,6 +44,10 @@ OUT_JSON = Path("docs/agency_stats.json")
 OUT_JS = Path("docs/agency_stats.js")
 
 LOW_SAMPLE_THRESHOLD = 5
+
+# 조달청 국가계약 시설공사 낙찰하한율 개정 시행일 (10억 미만 89.745% 등 구간별 +2%p)
+DEFAULT_FROM_DATE = "2026-01-30"
+DATE_FILTER_REASON = "조달청 국가계약 시설공사 낙찰하한율 개정 시행일"
 
 # 0.5% 단위 사정률 구간 (상한 미포함)
 BANDS: list[dict[str, Any]] = [
@@ -198,7 +209,8 @@ def summary_block(rates: list[float], margins: list[float | None], winner_rates:
     }
 
 
-def load_rows(csv_path: Path) -> list[dict[str, Any]]:
+def load_rows(csv_path: Path, from_date: str | None = DEFAULT_FROM_DATE) -> list[dict[str, Any]]:
+    """개찰 결과 CSV를 읽어 정규화한다. from_date(YYYY-MM-DD) 이후 개찰건만 남긴다."""
     with csv_path.open(encoding="utf-8-sig", newline="") as fh:
         reader = csv.DictReader(fh)
         rows = []
@@ -206,6 +218,7 @@ def load_rows(csv_path: Path) -> list[dict[str, Any]]:
             rate = _num(raw.get("사정률"))
             rows.append({
                 "date": (raw.get("개찰일") or "").strip(),
+                "biz": (raw.get("사업구분") or "").strip() or "기타",
                 "agency": normalize_agency(raw.get("발주기관", ""), (raw.get("기관유형") or "").strip()),
                 "agency_raw": (raw.get("발주기관") or "").strip(),
                 "sector": (raw.get("업종군") or "").strip() or "기타",
@@ -215,7 +228,43 @@ def load_rows(csv_path: Path) -> list[dict[str, Any]]:
                 "participants": _num(raw.get("참여업체수")),
                 "failed": bool((raw.get("유찰") or "").strip()),
             })
-    return rows
+    return filter_rows(rows, from_date)
+
+
+def filter_rows(rows: Iterable[dict[str, Any]], from_date: str | None) -> list[dict[str, Any]]:
+    """개찰일이 from_date 이후인 행만 남긴다. from_date 가 None/빈 값/all 이면 전체를 유지한다."""
+    cleaned = str(from_date or "").strip()
+    if not cleaned or cleaned.lower() == "all":
+        return list(rows)
+    return [r for r in rows if r["date"] and r["date"] >= cleaned]
+
+
+def exclusion_summary(all_rows: list[dict[str, Any]], kept_rows: list[dict[str, Any]],
+                      from_date: str | None) -> dict[str, Any] | None:
+    """기간 필터로 빠진 건수를 기간·업종·업무구분별로 요약한다."""
+    cleaned = str(from_date or "").strip()
+    if not cleaned or cleaned.lower() == "all":
+        return None
+
+    dropped = [r for r in all_rows if not (r["date"] and r["date"] >= cleaned)]
+    by_sector = Counter(r["sector"] for r in dropped)
+    by_biz = Counter(r["biz"] for r in dropped)
+    kept_biz = Counter(r["biz"] for r in kept_rows)
+    dropped_dates = sorted(r["date"] for r in dropped if r["date"])
+    return {
+        "from_date": cleaned,
+        "reason": DATE_FILTER_REASON,
+        "csv_rows_total": len(all_rows),
+        "excluded_rows": len(dropped),
+        "excluded_with_rate": sum(1 for r in dropped if r["rate"] is not None),
+        "excluded_period": {
+            "from": dropped_dates[0], "to": dropped_dates[-1],
+        } if dropped_dates else None,
+        "excluded_by_sector": dict(by_sector.most_common()),
+        "excluded_by_biz": dict(by_biz.most_common()),
+        "kept_by_biz": dict(kept_biz.most_common()),
+        "all_by_biz": dict(Counter(r["biz"] for r in all_rows).most_common()),
+    }
 
 
 def group_summary(rows: Iterable[dict[str, Any]]) -> dict[str, Any]:
@@ -230,7 +279,8 @@ def group_summary(rows: Iterable[dict[str, Any]]) -> dict[str, Any]:
     )
 
 
-def build_payload(rows: list[dict[str, Any]], source_name: str) -> dict[str, Any]:
+def build_payload(rows: list[dict[str, Any]], source_name: str,
+                  exclusion: dict[str, Any] | None = None) -> dict[str, Any]:
     dated_rows = [r for r in rows if r["rate"] is not None and r["date"]]
     overall = group_summary(rows)
 
@@ -259,15 +309,18 @@ def build_payload(rows: list[dict[str, Any]], source_name: str) -> dict[str, Any
 
     total_rows = len(rows)
     failed = sum(1 for r in rows if r["failed"] or r["rate"] is None)
+    source: dict[str, Any] = {
+        "file": source_name,
+        "rows": total_rows,
+        "rows_with_rate": len(dated_rows),
+        "failed_bids": failed,
+        "period": overall.get("period"),
+    }
+    if exclusion:
+        source["filter"] = exclusion
     return {
         "generated_at": datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
-        "source": {
-            "file": source_name,
-            "rows": total_rows,
-            "rows_with_rate": len(dated_rows),
-            "failed_bids": failed,
-            "period": overall.get("period"),
-        },
+        "source": source,
         "bands": BANDS,
         "low_sample_threshold": LOW_SAMPLE_THRESHOLD,
         "overall": overall,
@@ -291,6 +344,10 @@ def sector_medians(group: list[dict[str, Any]]) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="교육지원청별 실제 사정률 분포 통계 생성")
     parser.add_argument("--csv", type=Path, default=None, help="개찰 결과 CSV 경로")
+    parser.add_argument(
+        "--from-date", default=DEFAULT_FROM_DATE,
+        help=f"이 날짜(YYYY-MM-DD) 이후 개찰건만 집계합니다. 기본 {DEFAULT_FROM_DATE}, all 이면 전체 기간",
+    )
     parser.add_argument("--out-json", type=Path, default=OUT_JSON)
     parser.add_argument("--out-js", type=Path, default=OUT_JS)
     args = parser.parse_args()
@@ -301,8 +358,10 @@ def main() -> int:
     if not csv_path.exists():
         parser.error(f"CSV 파일을 찾을 수 없습니다: {csv_path}")
 
-    rows = load_rows(csv_path)
-    payload = build_payload(rows, str(csv_path))
+    all_rows = load_rows(csv_path, from_date=None)
+    rows = filter_rows(all_rows, args.from_date)
+    exclusion = exclusion_summary(all_rows, rows, args.from_date)
+    payload = build_payload(rows, str(csv_path), exclusion=exclusion)
 
     args.out_json.parent.mkdir(parents=True, exist_ok=True)
     json_text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -313,6 +372,15 @@ def main() -> int:
     print(f"[ok] {csv_path} -> {args.out_json} / {args.out_js.name}")
     print(f"     개찰 {payload['source']['rows']}건 중 사정률 산출 {overall['count']}건 · "
           f"기관 {len(payload['agencies'])}개 · 전체 중위 {overall['median']}%")
+    print(f"     집계 기간: {(payload['source']['period'] or {}).get('from')} ~ "
+          f"{(payload['source']['period'] or {}).get('to')}", end="")
+    if exclusion:
+        print(f" · CSV 전체 {exclusion['csv_rows_total']}건 중 {exclusion['excluded_rows']}건 제외"
+              f" ({exclusion['from_date']} 이전, {DATE_FILTER_REASON})")
+        print(f"     제외 업무구분: {exclusion['excluded_by_biz']} / 제외 업종군: {exclusion['excluded_by_sector']}")
+        print(f"     집계 업무구분: {exclusion['kept_by_biz']}")
+    else:
+        print(" (기간 필터 없음)")
     for agency in payload["agencies"][:5]:
         conc = agency.get("concentration") or {}
         print(f"     - {agency['key']}: {agency['count']}건 중위 {agency['median']}% "
