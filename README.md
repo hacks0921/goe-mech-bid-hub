@@ -51,3 +51,30 @@ pytest tests/test_agency_stats.py -v
 - 기준 지역을 변경하려면 `Actions > Variables`에 `MY_CITY`(기본값 `파주시`), `NEIGHBOR_CITIES`(기본값 `고양시,김포시`)를 등록합니다.
 - `Settings > Pages`에서 `Deploy from a branch` 선택 후 `main` 브랜치의 `/docs` 폴더를 지정합니다.
 - 매시 정각 GitHub Actions(`sync-bids.yml`)가 공고를 점검하며, 신규·정정·마감 전환 등 실제 변동이 있을 때만 `docs/data.json`을 커밋·갱신합니다.
+
+## 텔레그램 봇 (`@goe_mech_bid_bot`) — Vercel 웹훅
+채널 알림(`notify_telegram.py`)에 더해, 봇에게 말을 걸면 바로 답하는 웹훅을 Vercel 서버리스 함수(`api/telegram.js`)로 돌립니다. Node.js 런타임 기본 모듈만 쓰므로 별도 의존성이 없습니다.
+
+- 데이터: `https://hacks0921.github.io/goe-mech-bid-hub/data.json` 을 요청 시점에 fetch (인스턴스별 60초 캐시, 실패 시 `raw.githubusercontent.com` 폴백)
+- 지원 질문
+  - `/start`, `/help`, `도움말` — 봇 소개 + 질문 예시 + `🔍 입찰 비서 열기` / `📢 알림 채널` 버튼
+  - `/today`, `오늘 공고`, `신규 공고`, `최근 공고` — 마감 전 공고 최대 5건 (제목·발주처·기초금액·마감일시·공고 링크)
+  - `파주 공고`, `수원`, `냉난방`, `급식실` 등 — 제목·발주처·지역 키워드 검색(마감 전 우선, 최대 5건)
+  - `/closing`, `마감 임박` — 마감이 가까운 순 5건
+  - `/stats`, `통계` — 전체·진행 중·마감 건수, 기준 도시, 마지막 수집 시각
+- 보안: 토큰은 코드에 넣지 않고 `TELEGRAM_BOT_TOKEN` 환경변수로만 읽습니다. `TELEGRAM_WEBHOOK_SECRET` 이 있으면 `x-telegram-bot-api-secret-token` 헤더가 일치하지 않는 요청은 403으로 거절합니다.
+- 로컬 테스트: `node --test tests/telegram_webhook.test.cjs`
+
+### Vercel 설정
+1. Vercel에서 `hacks0921/goe-mech-bid-hub` 저장소를 Import 하고 Framework Preset을 **Other** 로 지정합니다(루트의 `app.py` FastAPI 자동 감지를 막기 위해 `vercel.json` 에 `"framework": null` 을 둡니다).
+2. Project Settings → Environment Variables 에 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` 을 등록합니다.
+3. 배포 후 엔드포인트: `https://<프로젝트>.vercel.app/api/telegram` (GET으로 상태 확인 가능)
+4. 웹훅 등록:
+```bash
+curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+  -d "url=https://<프로젝트>.vercel.app/api/telegram" \
+  -d "secret_token=$TELEGRAM_WEBHOOK_SECRET" \
+  -d "drop_pending_updates=true" \
+  -d 'allowed_updates=["message","edited_message"]'
+curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"
+```

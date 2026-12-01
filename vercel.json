@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "functions": {
+    "api/telegram.js": {
+      "maxDuration": 20,
+      "memory": 256
+    }
+  }
+}
