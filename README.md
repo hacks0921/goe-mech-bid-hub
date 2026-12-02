@@ -9,6 +9,8 @@
 - 학교장터(S2B) 및 교육청 자체 공고 수동 등록 및 투찰 상태·메모 관리
 - 발주처(교육지원청)별 실제 사정률 분포 배지 — 2026-01-30(낙찰하한율 개정 시행일) 이후 개찰 결과 546건을 기관별로 집계한 구간 분포·중위·집중 구간·낙찰률·1순위 여유를 카드에서 바로 확인
 - 동가(같은 금액) 회피 미세 분산 — 표준안 100.05%에 +0.003~0.017%p만 더해 소수점 셋째 자리까지 비튼 투찰가 제안(즉석 계산기·공고 카드)
+- 순공사원가 98% 실격 방어선 — 공고문의 「기초금액 중 순공사원가」를 예정가격 기준으로 환산해 98% 기준선·실질 최저선(낙찰하한가와 비교)·안전 최저 사정률을 계산하고, 기준선 미만 투찰안에 경고 배지 표시
+- 내 투찰함 · 개찰 복기 — 내가 낸 투찰가·사정률을 공고별로 이 브라우저(localStorage)에 저장하고, 공고번호로 실제 개찰 결과(예정가격·낙찰하한가·1순위)와 대조해 사정률 오차·순위 차이·무효 여부를 카드로 복기
 - 두 가지 배포 모드 지원: GitHub Pages 정적 배포(`docs/` + GitHub Actions) 및 FastAPI 사내 웹 서버(`app.py` + SQLite)
 
 ## 프로젝트 구조
@@ -16,9 +18,11 @@
 - `fetch_bids.py`: GitHub Actions 정적 배포용 수집기 (`docs/data.json` 생성, 무변동 시 빈 커밋 방지)
 - `docs/`: GitHub Pages 정적 웹 대시보드 (`index.html`, `data.json`, `agency_stats.json`, `guide.html`)
 - `build_agency_stats.py`: 개찰 결과 CSV → `docs/agency_stats.json`(HTTP) / `docs/agency_stats.js`(file:// 폴백) 기관별 사정률 통계 생성기
+- `build_awards.py`: 개찰 결과 CSV → `docs/awards.json`(HTTP) / `docs/awards.js`(file:// 폴백) 내 투찰함 복기용 개찰 결과 데이터 생성기
 - `data/`: 기관 통계 원본 개찰 결과 CSV (한국입찰 경기도교육청, 2026-01-02~2026-11-27 576건 중 2026-01-30 이후 546건 집계)
 - `app.py`: 사내 공유용 FastAPI + SQLite 단일 웹 서버 애플리케이션
 - `tests/`: 핵심 도메인 로직, 수집기 및 FastAPI 엔드포인트 단위 테스트
+- `tests/check_hub_logic.py`: `docs/index.html` 렌더·계산 로직을 DOM 스텁 + QuickJS로 검증(Node.js 없이 실행)
 
 ## 로컬 실행 방법
 ### 환경변수 설정
@@ -45,8 +49,15 @@ pytest tests/ -v
 ```powershell
 python build_agency_stats.py --csv "data/hkbid-경기도교육청-입찰결과-백테스팅용.csv"
 pytest tests/test_agency_stats.py -v
+```- 다른 기준일로 자르려면 `--from-date 2026-05-26`(물품·일반용역 개정 이후), 전체 기간은 `--from-date all`을 씁니다.
+
+### 개찰 결과 복기 데이터 갱신
+「내 투찰함」의 개찰 복기는 `docs/awards.json`(file:// 실행은 `docs/awards.js`)을 씁니다. 개찰 결과 CSV를 새로 받았다면 아래처럼 다시 만듭니다.
+유찰(예정가격·1순위 금액 없음) 건은 제외하고, 공고번호·기초금액·예정가격·낙찰하한가·1순위 금액/업체·사정률·낙찰하한율·참여업체수를 담습니다.
+```powershell
+python build_awards.py --csv "data/hkbid-경기도교육청-입찰결과-백테스팅용.csv"
+pytest tests/test_awards.py -v
 ```
-- 다른 기준일로 자르려면 `--from-date 2026-05-26`(물품·일반용역 개정 이후), 전체 기간은 `--from-date all`을 씁니다.
 - 낙찰하한율 프리셋(2026 개정): 공사 10억 미만 89.745% · 10~50억 88.745% · 50~100억 87.495% · 100억 이상 81.995%, 물품·용역 소액 90.0% · 일반 88.0%, 조달청 시설용역 89.995%. 즉석 계산기에서 바로 고를 수 있습니다.
 
 ## GitHub Actions + GitHub Pages 배포 가이드

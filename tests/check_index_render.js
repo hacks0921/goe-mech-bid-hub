@@ -25,8 +25,9 @@ function makeEl(id) {
 }
 const document = {
   getElementById(id) { return elements.get(id) || makeEl(id); },
+  querySelectorAll() { return []; },
   addEventListener() {},
-  createElement() { return { style: {}, select() {}, appendChild() {}, removeChild() {} }; },
+  createElement() { return { style: {}, select() {}, appendChild() {}, removeChild() {}, click() {} }; },
   body: { appendChild() {}, removeChild() {} },
   execCommand() { return true; },
 };
@@ -39,15 +40,18 @@ global.localStorage = {
 global.setTimeout = (fn) => 0;
 global.fetch = async () => { throw new Error('no network in test'); };
 
-const window = { location: { protocol: 'file:', origin: 'null' }, isSecureContext: false };
+const window = { location: { protocol: 'file:', origin: 'null', hash: '' }, isSecureContext: false, addEventListener() {}, scrollTo() {} };
 global.window = window;
 global.navigator = { clipboard: null };
+global.confirm = () => true;
+global.Blob = function () {};
 
 const bundle = script.replace(/\ninit\(\);\s*$/, '\n') + `
 ;module.exports = { renderList, renderCalc, agencyBadgeHtml, resolveAgencyKey, agencyStatsFor,
   makeJitter, calcPrice, buildAgencyIndex, getAgencyStats: () => agencyStats, setAgencyStats: (s) => { agencyStats = s; },
   setServerData: (d) => { serverData = d; },
-  LWLT_PRESETS, applyLwltPreset, syncLwltPreset, lwltHintText, formatLwlt };
+  LWLT_PRESETS, applyLwltPreset, syncLwltPreset, lwltHintText, formatLwlt,
+  sunganLine, minSafeRate, renderBids, loadMyBids, demoEntries };
 `;
 const wrapper = new Function('module', 'exports', 'window', 'document', 'localStorage', 'navigator', 'fetch', 'setTimeout',
   `with (window) { ${bundle} }`);
@@ -182,5 +186,22 @@ assert.ok(api.lwltHintText(12000000000).includes('100억 이상'), '100억 이�
 assert.strictEqual(api.formatLwlt(90), '90.0');
 assert.strictEqual(api.formatLwlt(89.745), '89.745');
 console.log('[ok] 추정가격 구간 안내 4구간 · 표기 형식');
+
+// 8) 순공사원가 98% 안전선: 기초금액 기준 환산·절상·역산
+assert.strictEqual(api.sunganLine(100000000, 100, 'base'), 98000000, '기초 1억·100% → 9,800만원');
+assert.strictEqual(api.sunganLine(100000007, 100, 'base'), 98000007, '원미만 절상');
+assert.strictEqual(api.sunganLine(100000000, 100, 'presumed'), 98000000, '예정가격 기준');
+const safeRate = api.minSafeRate(100000000, 2500000, 89.745, 90200000);
+assert.ok(safeRate !== null && api.calcPrice(100000000, 2500000, 89.745, safeRate) >= 90200000, '최저 안전 사정률 역산');
+assert.ok(api.calcPrice(100000000, 2500000, 89.745, Number((safeRate - 0.001).toFixed(3))) < 90200000, '한 칸 아래는 미달');
+console.log(`[ok] 순공사원가 98% 안전선 · 최저 안전 사정률 ${safeRate}%`);
+
+// 9) 공고 카드·투찰함 진입점이 렌더되는지
+assert.ok(out.includes('순공사원가 98% 방어선'), '카드 방어선 블록 없음');
+assert.ok(out.includes('data-save-bid-key='), '카드 투찰함 버튼 없음');
+api.renderBids();
+assert.ok(document.getElementById('bids-list').innerHTML.includes('아직 저장한 투찰이 없습니다'), '빈 투찰함 안내 없음');
+assert.strictEqual(api.loadMyBids().length, 0, '초기 투찰함은 비어 있어야 함');
+console.log('[ok] 공고 카드 방어선 · 내 투찰함 진입점');
 
 console.log('ALL PASS');

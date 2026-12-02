@@ -8,26 +8,37 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
   <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h1 class="text-base sm:text-lg font-bold text-slate-900">경기도교육청 기계설비 입찰 비서</h1>
-        <p id="sub-status" class="text-xs text-slate-500">데이터 불러오는 중...</p>
+    <div class="max-w-5xl mx-auto px-4 py-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900">경기도교육청 기계설비 입찰 비서</h1>
+          <p id="sub-status" class="text-xs text-slate-500">데이터 불러오는 중...</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="./guide.html" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
+            📖 용어 · 산출 원리
+          </a>
+          <button id="btn-calc" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100">
+            투찰가 계산기
+          </button>
+          <button id="btn-open-add" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-700 text-white hover:bg-blue-800">
+            + S2B/자체 추가
+          </button>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
-        <a href="./guide.html" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
-          📖 용어 · 산출 원리
-        </a>
-        <button id="btn-calc" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100">
-          투찰가 계산기
+      <nav class="flex items-center gap-1.5" aria-label="화면 전환">
+        <button id="tab-list" type="button" data-view="list" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-sm">
+          📋 공고 목록
         </button>
-        <button id="btn-open-add" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-700 text-white hover:bg-blue-800">
-          + S2B/자체 추가
+        <button id="tab-bids" type="button" data-view="bids" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
+          🎯 내 투찰함 <span id="tab-bids-count" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">0</span>
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-5 space-y-4">
+  <main class="max-w-5xl mx-auto px-4 py-5">
+   <div id="view-list" class="space-y-4">
     <!-- 요약 카드 -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <div class="bg-white border border-slate-200 rounded-xl p-3">
@@ -93,6 +104,29 @@
         <span id="c-rate-note" class="text-slate-500">누르면 사정률을 소수점 셋째 자리까지 미세 조정해 원단위 동가(같은 금액)를 피합니다.</span>
       </div>
       <div id="calc-result" class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1"></div>
+      <!-- 순공사원가 98% 방어선 -->
+      <div class="rounded-lg border border-rose-200 bg-rose-50/50 px-3 py-2.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <p class="text-xs font-bold text-rose-900">🔥 순공사원가 98% 방어선
+            <span class="font-normal text-rose-700">공사 · 예정가격 100억 원 미만</span>
+          </p>
+          <label class="text-[11px] text-rose-800 inline-flex items-center gap-1">기준
+            <select id="c-sungan-basis" class="px-2 py-1 text-[11px] border border-rose-200 rounded bg-white font-semibold text-rose-900">
+              <option value="base" selected>기초금액 중 순공사원가 (공고문)</option>
+              <option value="presumed">예정가격 중 순공사원가</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+          <label class="text-xs text-slate-600">순공사원가(원)
+            <input id="c-sungan" type="number" min="0" placeholder="공고문 금액(원)" class="mt-1 w-full px-3 py-2 text-sm border border-rose-200 rounded-lg font-mono" />
+          </label>
+          <p class="text-[11px] text-rose-800 leading-snug">
+            공고문의 <strong>“기초금액 중 순공사원가”</strong>를 넣으면 직접입력 사정률로 예정가격 기준으로 환산해 98% 실격선을 계산합니다. 물품·용역 공고에는 적용되지 않습니다.
+          </p>
+        </div>
+      </div>
+      <div id="sungan-result" class="pt-1"></div>
     </section>
 
     <!-- 필터 바 -->
@@ -123,6 +157,33 @@
 
     <!-- 공고 목록 -->
     <section id="list" class="space-y-3"></section>
+   </div>
+
+   <!-- 내 투찰함 · 개찰 복기 -->
+   <div id="view-bids" class="hidden space-y-4">
+    <section class="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">🎯 내 투찰함 · 개찰 복기</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">저장한 내 투찰가를 공고번호로 실제 개찰 결과와 맞춰 사정률·순위 차이를 복기합니다.</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-bids-demo" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100">예시로 보기</button>
+          <button id="btn-bids-export" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100">JSON 내보내기</button>
+        </div>
+      </div>
+      <div id="bids-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      <div id="bids-filter" class="flex flex-wrap gap-1.5"></div>
+      <p class="text-[11px] text-slate-400 leading-snug">
+        내 투찰함은 이 브라우저(localStorage)에만 저장되며 다른 기기와 공유되지 않습니다. 개찰 결과는 2026-01-02~11-27 수집분 569건 기준이고, 결과가 없는 공고는 직접 입력해 복기할 수 있습니다.
+      </p>
+    </section>
+    <div id="bids-demo-banner" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-2">
+      <span>예시 화면입니다. 실제 개찰 결과에 가상의 내 투찰가를 붙여 복기 카드 모양을 보여 줍니다. 저장되지 않습니다.</span>
+      <button id="btn-bids-demo-off" type="button" class="shrink-0 px-2 py-1 rounded border border-amber-300 bg-white font-semibold">닫기</button>
+    </div>
+    <div id="bids-list" class="space-y-3"></div>
+   </div>
 
     <footer class="text-center text-xs text-slate-400 py-6">
       매시간 정각 자동 점검 및 변동 시 갱신 (GitHub Actions) · 투찰가는 참고치이며 최종 투찰 전 반드시 나라장터 원문을 확인하세요.
@@ -162,15 +223,80 @@
     </form>
   </div>
 
+  <!-- 내 투찰함 저장 모달 -->
+  <div id="bid-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-900/50 p-4">
+    <form id="bid-form" class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h2 id="bid-modal-title" class="font-bold text-base">내 투찰함에 저장</h2>
+        <button type="button" id="btn-close-bid" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+      </div>
+      <label class="block text-xs text-slate-600">공고명
+        <input id="b-title" required placeholder="공고명" class="mt-1 w-full px-3 py-2 text-sm border rounded-lg" />
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="text-xs text-slate-600">수요기관
+          <input id="b-agency" placeholder="예: 파주교육지원청" class="mt-1 w-full px-3 py-2 text-sm border rounded-lg" />
+        </label>
+        <label class="text-xs text-slate-600">공고번호
+          <input id="b-key" readonly class="mt-1 w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50 font-mono text-slate-500" />
+        </label>
+      </div>
+      <p id="bid-modal-meta" class="text-[11px] text-slate-500 leading-snug"></p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <label class="text-xs text-slate-600">내 투찰금액(원)
+          <input id="b-price" type="number" min="0" required class="mt-1 w-full px-3 py-2 text-sm border-2 border-blue-300 rounded-lg font-mono font-bold text-blue-900" />
+        </label>
+        <label class="text-xs text-slate-600">사정률 가정(%)
+          <input id="b-rate" type="number" step="0.001" min="0" class="mt-1 w-full px-3 py-2 text-sm border rounded-lg font-mono" />
+        </label>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <label class="text-xs text-slate-600">상태
+          <select id="b-status" class="mt-1 w-full px-3 py-2 text-sm border rounded-lg bg-white font-semibold">
+            <option value="BIDDED">투찰완료</option>
+            <option value="PLANNED">투찰예정</option>
+          </select>
+        </label>
+        <label class="text-xs text-slate-600">순공사원가(원)
+          <input id="b-sungan" type="number" min="0" value="0" class="mt-1 w-full px-3 py-2 text-sm border border-rose-200 rounded-lg font-mono" />
+        </label>
+        <label class="text-xs text-slate-600">순공사원가 기준
+          <select id="b-basis" class="mt-1 w-full px-3 py-2 text-sm border border-rose-200 rounded-lg bg-white">
+            <option value="base">기초금액 기준</option>
+            <option value="presumed">예정가격 기준</option>
+          </select>
+        </label>
+      </div>
+      <div id="bid-modal-safety" class="text-[11px] leading-snug"></div>
+      <label class="block text-xs text-slate-600">메모
+        <input id="b-memo" placeholder="예: A값 확인, 동가 회피 적용..." class="mt-1 w-full px-3 py-2 text-sm border rounded-lg" />
+      </label>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <p class="text-[10px] text-slate-400">이 기기(localStorage)에만 저장됩니다.</p>
+        <div class="flex gap-2">
+          <button type="button" id="btn-cancel-bid" class="px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-100">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800">저장</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <div id="toast" class="fixed bottom-5 right-5 z-40 hidden bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg"></div>
 
 <!-- 로컬 file:// 직접 실행 시에도 CORS 차단 없이 데이터를 즉시 불러오기 위한 스크립트 -->
 <script src="./agency_stats.js"></script>
 <script src="./data.js"></script>
+<script src="./awards.js"></script>
 <script>
 const LS_STATE = 'goe_bid_state_v1';
 const LS_MANUAL = 'goe_bid_manual_v1';
+const LS_MY_BIDS = 'goe_my_bids_v1';
 const SMALL_BID_LIMIT = 220000000;
+const STANDARD_RATE = 100.05;
+// 순공사원가 98% 규정: 국가계약법 §10③ · 지방계약법 §13④ — 예정가격 100억 원 미만 공사
+// (재료비+노무비+경비+이에 대한 부가세)의 98% 미만 투찰은 낙찰자 결정에서 배제된다.
+const SUNGAN_RATIO = 0.98;
+const PRESUMPTIVE_LIMIT = 10000000000;
 
 const showToast = (msg) => {
   const el = document.getElementById('toast');
@@ -249,6 +375,44 @@ function calcOptions(bssamt, aVal, lwlt) {
   ];
 }
 
+// ---------- 순공사원가(재료비+노무비+경비+부가세) 98% 방어선 ----------
+const sunganApplicable = (est) => Number(est) > 0 && Number(est) < PRESUMPTIVE_LIMIT;
+
+// 공고문의 「기초금액 중 순공사원가」는 (예정가격/기초금액) 비율로 환산해 예정가격 중 순공사원가로 만들고,
+// 거기에 98%를 곱한다. 각 단계의 원미만은 절상한다(공고문 산정방식).
+function sunganLine(cost, assumedRate, basis) {
+  const base = Number(cost) || 0;
+  if (base <= 0) return 0;
+  if (basis === 'presumed') return Math.ceil(base * SUNGAN_RATIO);
+  const inEst = Math.ceil(base * (Number(assumedRate) || STANDARD_RATE) / 100);
+  return Math.ceil(inEst * SUNGAN_RATIO);
+}
+
+// 어떤 금액 이상을 만드는 가장 낮은 사정률(0.001% 단위). 없으면 null.
+function minSafeRate(bssamt, aVal, lwlt, target) {
+  const bss = Number(bssamt) || 0;
+  const floor = Number(target) || 0;
+  if (bss <= 0 || floor <= 0) return null;
+  let lo = 1;
+  let hi = 200000; // 200.000%
+  if (calcPrice(bss, aVal, lwlt, hi / 1000) < floor) return null;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (calcPrice(bss, aVal, lwlt, mid / 1000) >= floor) hi = mid;
+    else lo = mid + 1;
+  }
+  return Number((lo / 1000).toFixed(3));
+}
+
+// 투찰금액을 만든 사정률(역산). 저장된 가정 사정률이 없을 때 복기 기준으로 쓴다.
+function impliedRate(price, bssamt, aVal, lwlt) {
+  const bss = Number(bssamt) || 0;
+  const lw = Number(lwlt) || 0;
+  const p = Number(price) || 0;
+  if (bss <= 0 || lw <= 0 || p <= 0) return 0;
+  return 100 * ((((p - (Number(aVal) || 0)) * 100) / lw) + (Number(aVal) || 0)) / bss;
+}
+
 // ---------- 낙찰하한율 프리셋 (2026년 개정 기준) ----------
 const LWLT_PRESETS = [
   { id: 'under10', label: '공사 10억 미만 (89.745%)', value: 89.745 },
@@ -303,6 +467,28 @@ function applyLwltPreset(id) {
 let agencyStats = { bands: [], overall: null, agencies: [], aliases: {}, source: {} };
 let agencyMap = new Map();
 const openAgencyPanels = new Set();
+const openSunganPanels = new Set();
+
+// ---------- 내 투찰함(localStorage) ----------
+function loadMyBids() {
+  const list = loadLocal(LS_MY_BIDS, []);
+  return Array.isArray(list) ? list.filter((b) => b && b.my_price) : [];
+}
+
+function saveMyBids(list) {
+  saveLocal(LS_MY_BIDS, list);
+  updateBidsCount();
+}
+
+function findMyBid(bidKey) {
+  return loadMyBids().find((b) => b.bid_key === bidKey) || null;
+}
+
+function updateBidsCount() {
+  const n = loadMyBids().length;
+  const tab = document.getElementById('tab-bids-count');
+  if (tab) tab.textContent = String(n);
+}
 
 function buildAgencyIndex() {
   agencyMap = new Map();
@@ -446,6 +632,13 @@ function classifyManualPriority(bssamt, region, agency, title, myCity, neighborC
 
 let serverData = { updated_at: '아직 수집 전', my_city: '파주시', neighbor_cities: ['고양시', '김포시'], items: [] };
 
+function calcSafetyState() {
+  const cost = Number(document.getElementById('c-sungan').value) || 0;
+  const basis = document.getElementById('c-sungan-basis').value === 'presumed' ? 'presumed' : 'base';
+  const assumedRate = Number(document.getElementById('c-rate').value) || STANDARD_RATE;
+  return { cost, basis, assumedRate, line: sunganLine(cost, assumedRate, basis) };
+}
+
 function renderCalc() {
   const bss = Number(document.getElementById('c-bssamt').value) || 0;
   const aval = Number(document.getElementById('c-aval').value) || 0;
@@ -455,19 +648,75 @@ function renderCalc() {
     ...calcOptions(bss, aval, lwlt),
     { label: '직접입력', rate: customRate, price: calcPrice(bss, aval, lwlt, customRate) },
   ];
+  const safety = calcSafetyState();
+  const line = safety.line;
+  const below = (price) => line > 0 && price < line;
   document.getElementById('calc-result').innerHTML = rows.map((r) => `
-    <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-center justify-between">
-      <div>
+    <div class="bg-slate-50 border ${below(r.price) ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200'} rounded-lg p-2.5 space-y-1">
+      <div class="flex items-center justify-between gap-1">
         <div class="text-xs text-slate-500">${escapeHtml(r.label)} (${escapeHtml(r.rate)}%)</div>
-        <div class="font-mono font-bold text-sm text-blue-800">${formatWon(r.price)}</div>
+        ${below(r.price) ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold whitespace-nowrap">98% 미만</span>' : ''}
       </div>
-      <button type="button" data-copy-price="${escapeHtml(r.price)}" class="px-2 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-100">복사</button>
+      <div class="font-mono font-bold text-sm text-blue-800">${formatWon(r.price)}</div>
+      <div class="flex items-center gap-1">
+        <button type="button" data-save-calc-price="${escapeHtml(r.price)}" data-save-calc-rate="${escapeHtml(r.rate)}" class="px-2 py-1 text-xs rounded border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100">＋투찰함</button>
+        <button type="button" data-copy-price="${escapeHtml(r.price)}" class="px-2 py-1 text-xs rounded border border-slate-300 bg-white hover:bg-slate-100">복사</button>
+      </div>
     </div>
   `).join('');
+  renderSunganResult({ bss, aval, lwlt, customRate, safety });
+}
+
+// 계산기 아래 순공사원가 98% 안전선 요약 — 낙찰하한가와 둘 중 높은 금액이 실질 최저선이다.
+function renderSunganResult({ bss, aval, lwlt, customRate, safety }) {
+  const box = document.getElementById('sungan-result');
+  if (!box) return;
+  if (!(bss > 0)) { box.innerHTML = ''; return; }
+  if (!(safety.line > 0)) {
+    box.innerHTML = `<p class="text-[11px] text-slate-500 leading-snug rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2">
+      🔥 <strong class="text-slate-700">순공사원가 98% 방어선</strong> — 공고문에 <strong>“기초금액 중 순공사원가”</strong>가 적힌 <strong>공사</strong> 공고에서만 의미가 있습니다(예정가격 100억 원 미만). 위 칸에 금액을 넣으면 98% 실격선과 안전 최저 사정률을 계산합니다. 물품·용역 공고는 해당 없음.
+    </p>`;
+    return;
+  }
+  const est = Math.ceil(bss * safety.assumedRate / 100);
+  const floorPrice = calcPrice(bss, aval, lwlt, safety.assumedRate);
+  const eff = Math.max(safety.line, floorPrice);
+  const effLabel = safety.line > floorPrice ? '순공사원가 98% 선' : '낙찰하한가';
+  const mr = minSafeRate(bss, aval, lwlt, eff);
+  const mrPrice = mr === null ? null : calcPrice(bss, aval, lwlt, mr);
+  const myPrice = calcPrice(bss, aval, lwlt, customRate);
+  const gap = myPrice - eff;
+  const applicable = sunganApplicable(est);
+  const toneCls = gap >= 0 ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900';
+  box.innerHTML = `
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2">
+        <p class="text-[10px] font-semibold text-rose-800">🔥 순공사원가 98% 안전선</p>
+        <p class="font-mono font-bold text-sm text-rose-900 mt-0.5">${formatWon(safety.line)}</p>
+        <p class="text-[10px] text-rose-700/80 mt-0.5">예정가격 ${formatWon(est)} 가정 (사정률 ${escapeHtml(customRate)}%)</p>
+      </div>
+      <div class="rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-2">
+        <p class="text-[10px] font-semibold text-teal-800">낙찰하한가 (${escapeHtml(lwlt)}% · A값 반영)</p>
+        <p class="font-mono font-bold text-sm text-teal-900 mt-0.5">${formatWon(floorPrice)}</p>
+        <p class="text-[10px] text-teal-700/80 mt-0.5">같은 사정률 ${escapeHtml(customRate)}% 기준</p>
+      </div>
+      <div class="rounded-lg border border-slate-300 bg-white px-2.5 py-2">
+        <p class="text-[10px] font-semibold text-slate-700">실질 최저선 (둘 중 높은 금액)</p>
+        <p class="font-mono font-bold text-sm text-slate-900 mt-0.5">${formatWon(eff)}</p>
+        <p class="text-[10px] text-slate-500 mt-0.5">${effLabel}이 적용${mr !== null ? ` · 안전 최저 사정률 <strong class="font-mono">${mr.toFixed(3)}%</strong>` : ''}</p>
+      </div>
+    </div>
+    <div class="mt-2 rounded-lg border px-3 py-2 text-[11px] leading-snug ${toneCls}">
+      ${gap >= 0
+        ? `내 직접입력 <strong>${escapeHtml(customRate)}%</strong> 투찰가 <strong class="font-mono">${formatWon(myPrice)}</strong>는 실질 최저선보다 <strong>${formatWon(gap)}</strong> 위에 있습니다.`
+        : `내 직접입력 <strong>${escapeHtml(customRate)}%</strong> 투찰가 <strong class="font-mono">${formatWon(myPrice)}</strong>는 실질 최저선보다 <strong>${formatWon(-gap)}</strong> 낮아 <strong>낙찰 배제 대상</strong>입니다.${mr !== null ? ` 사정률 <strong class="font-mono">${mr.toFixed(3)}%</strong> 이상(투찰가 <strong class="font-mono">${formatWon(mrPrice)}</strong> 이상)으로 올리세요.` : ''}`}
+      ${applicable ? '' : '<br><strong>⚠ 예정가격이 100억 원 이상으로 보여 순공사원가 98% 규정 적용 대상이 아닐 수 있습니다(공고문 확인).</strong>'}
+    </div>`;
 }
 
 function renderList() {
   const stateMap = loadLocal(LS_STATE, {});
+  const myBidKeys = new Set(loadMyBids().map((b) => b.bid_key));
   const manualItems = loadLocal(LS_MANUAL, []).map((it) => ({ ...it, is_manual_local: true }));
   const allItems = [...manualItems, ...(serverData.items || [])].map((it) => {
     const st = stateMap[it.bid_key] || {};
@@ -477,6 +726,9 @@ function renderList() {
       is_closed_now: closed,
       bid_status: st.status || 'TODO',
       memo: st.memo !== undefined ? st.memo : (it.memo || ''),
+      sungan: st.sungan && Number(st.sungan.cost) > 0
+        ? { cost: Number(st.sungan.cost), basis: st.sungan.basis === 'presumed' ? 'presumed' : 'base' }
+        : null,
     };
   });
 
@@ -528,15 +780,24 @@ function renderList() {
       ? 'bg-blue-700 text-white'
       : (n.priority === 2 ? 'bg-teal-700 text-white' : 'bg-slate-200 text-slate-700');
     const cardOpacity = n.is_closed_now ? 'opacity-70 bg-slate-50/80' : 'bg-white';
-    const opts = (n.options && n.options.length ? n.options : calcOptions(n.bssamt, n.a_value, n.lwlt_rate)).map((o) => `
-      <div class="flex items-center justify-between text-xs py-1 border-t border-slate-100">
-        <span class="text-slate-600">${escapeHtml(o.label)} (${escapeHtml(o.rate)}%)</span>
+    const safeKey = escapeHtml(n.bid_key);
+    const optionList = (n.options && n.options.length ? n.options : calcOptions(n.bssamt, n.a_value, n.lwlt_rate));
+    const sunganState = n.sungan;
+    const sunganLineVal = sunganState ? sunganLine(sunganState.cost, STANDARD_RATE, sunganState.basis) : 0;
+    const jitterNow = jitterRates.get(n.bid_key);
+    const lowestPrice = optionList.reduce((min, o) => Math.min(min, o.price), jitterNow ? jitterNow.price : Infinity);
+    const sunganRisk = sunganLineVal > 0 && lowestPrice < sunganLineVal;
+    const floorPrice = calcPrice(n.bssamt, n.a_value, n.lwlt_rate, STANDARD_RATE);
+    const effFloor = Math.max(floorPrice, sunganLineVal);
+    const safeRate = sunganLineVal > 0 ? minSafeRate(n.bssamt, n.a_value, n.lwlt_rate, effFloor) : null;
+    const opts = optionList.map((o) => `
+      <div class="flex items-center justify-between text-xs py-1 border-t border-slate-100 ${sunganLineVal > 0 && o.price < sunganLineVal ? 'bg-rose-50/70' : ''}">
+        <span class="text-slate-600">${escapeHtml(o.label)} (${escapeHtml(o.rate)}%)${sunganLineVal > 0 && o.price < sunganLineVal ? ' <span class="ml-1 px-1 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold align-middle">98% 미만</span>' : ''}</span>
         <div class="flex items-center gap-2">
           <strong class="font-mono text-blue-800">${formatWon(o.price)}</strong>
           <button type="button" data-copy-price="${escapeHtml(o.price)}" class="px-2 py-0.5 rounded border border-slate-300 hover:bg-slate-100">복사</button>
         </div>
       </div>`).join('');
-    const safeKey = escapeHtml(n.bid_key);
     const safeDetailUrl = sanitizeUrl(n.detail_url);
     const jit = jitterRates.get(n.bid_key);
     const canJitter = Number(n.bssamt) > 0;
@@ -557,6 +818,27 @@ function renderList() {
           <button type="button" data-jitter-key="${safeKey}" data-jitter-reroll="1" class="px-2 py-0.5 rounded border border-rose-200 text-rose-700 hover:bg-rose-100">다시</button>
         </div>
       </div>` : '';
+    const sunganOpen = openSunganPanels.has(n.bid_key);
+    const sunganSummary = sunganLineVal > 0
+      ? `🔥 안전선 <strong class="font-mono">${formatWon(sunganLineVal)}</strong> · ${sunganRisk ? '<span class="text-rose-700 font-bold">최저안이 98% 미만</span>' : '<span class="text-emerald-700 font-semibold">세 안 모두 안전</span>'}`
+      : '🔥 순공사원가 98% 방어선';
+    const sunganPanel = `
+      <div class="rounded-lg border ${sunganRisk ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200 bg-slate-50'} px-2.5 py-1.5 space-y-1.5">
+        <button type="button" data-sungan-toggle="${safeKey}" class="w-full flex items-center justify-between gap-2 text-left text-[11px] font-semibold ${sunganRisk ? 'text-rose-900' : 'text-slate-700'}">
+          <span>${sunganSummary}</span>
+          <span class="text-slate-400 text-[10px] whitespace-nowrap">${sunganOpen ? '접기 ▴' : '입력/수정 ▾'}</span>
+        </button>
+        <div class="${sunganOpen ? '' : 'hidden '}space-y-1.5">
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-1.5">
+            <input type="number" min="0" value="${sunganState ? sunganState.cost : ''}" data-sungan-cost-key="${safeKey}" placeholder="공고문의 순공사원가(원)" class="px-2 py-1 text-xs border border-rose-200 rounded font-mono bg-white" />
+            <select data-sungan-basis-key="${safeKey}" class="px-2 py-1 text-xs border border-rose-200 rounded bg-white font-semibold text-rose-900">
+              <option value="base" ${!sunganState || sunganState.basis === 'base' ? 'selected' : ''}>기초금액 중 순공사원가</option>
+              <option value="presumed" ${sunganState && sunganState.basis === 'presumed' ? 'selected' : ''}>예정가격 중 순공사원가</option>
+            </select>
+          </div>
+          ${sunganLineVal > 0 ? `<p class="text-[11px] text-slate-600 leading-snug">안전선 <strong class="font-mono">${formatWon(sunganLineVal)}</strong> (사정률 ${STANDARD_RATE}% 환산) · 낙찰하한가 <strong class="font-mono">${formatWon(floorPrice)}</strong> → 실질 최저선 <strong class="font-mono text-slate-900">${formatWon(effFloor)}</strong>${safeRate !== null ? ` · 최저 안전 사정률 <strong class="font-mono text-rose-800">${safeRate.toFixed(3)}%</strong> (${formatWon(calcPrice(n.bssamt, n.a_value, n.lwlt_rate, safeRate))})` : ''}</p>` : '<p class="text-[10px] text-slate-500">금액을 넣고 바깥을 누르면 자동 저장됩니다. 공사·예정가격 100억 원 미만에 적용됩니다.</p>'}
+        </div>
+      </div>`;
     return `
       <article class="${cardOpacity} border border-slate-200 rounded-xl p-4 space-y-2 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -565,6 +847,8 @@ function renderList() {
             <span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(n.source_system)}</span>
             ${n.is_revised ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-700">정정</span>' : ''}
             ${n.is_closed_now ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-600 text-white">마감됨</span>' : ''}
+            ${sunganRisk ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-600 text-white">🔥 98% 미만</span>' : ''}
+            ${myBidKeys.has(n.bid_key) ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">🎯 투찰함</span>' : ''}
             <span class="text-xs text-slate-400">${safeKey}</span>
           </div>
           <div class="flex items-center gap-1.5">
@@ -585,8 +869,10 @@ function renderList() {
         </div>
         ${agencyBadgeHtml(n)}
         ${opts ? `<div class="pt-1">${jitterBar}${opts}${jitterRow}</div>` : '<p class="text-xs text-amber-700">기초금액 미발표 공고 (다음 자동 갱신 시 반영)</p>'}
+        ${sunganPanel}
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
           <input type="text" value="${escapeHtml(n.memo)}" placeholder="이 기기에 메모 남기기..." data-memo-key="${safeKey}" class="flex-1 min-w-[180px] px-2 py-1 border border-slate-200 rounded text-xs bg-white" />
+          <button type="button" data-save-bid-key="${safeKey}" class="px-2 py-1 rounded border border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 whitespace-nowrap">🎯 투찰함</button>
           ${safeDetailUrl ? `<a href="${escapeHtml(safeDetailUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 underline whitespace-nowrap">나라장터 원문 →</a>` : ''}
         </div>
       </article>`;
@@ -639,6 +925,83 @@ document.addEventListener('click', (e) => {
     jitterRates.set(key, jit);
     renderList();
     showToast(`🎲 ${jit.rate.toFixed(3)}% · ${formatWon(jit.price)}`);
+    return;
+  }
+  const sunganToggle = e.target.closest('[data-sungan-toggle]');
+  if (sunganToggle) {
+    const key = sunganToggle.getAttribute('data-sungan-toggle');
+    if (openSunganPanels.has(key)) openSunganPanels.delete(key);
+    else openSunganPanels.add(key);
+    renderList();
+    return;
+  }
+  const saveBidBtn = e.target.closest('[data-save-bid-key]');
+  if (saveBidBtn) {
+    const item = itemsByKey.get(saveBidBtn.getAttribute('data-save-bid-key'));
+    if (item) openBidModal(bidBaseFromItem(item));
+    return;
+  }
+  const saveCalcBtn = e.target.closest('[data-save-calc-price]');
+  if (saveCalcBtn) {
+    const price = Number(saveCalcBtn.getAttribute('data-save-calc-price')) || 0;
+    const rate = Number(saveCalcBtn.getAttribute('data-save-calc-rate')) || 0;
+    const bss = Number(document.getElementById('c-bssamt').value) || 0;
+    const aval = Number(document.getElementById('c-aval').value) || 0;
+    const lwlt = Number(document.getElementById('c-lwlt').value) || 89.745;
+    const safety = calcSafetyState();
+    openBidModal({
+      bid_key: '',
+      title: `계산기 · 기초금액 ${formatWon(bss)}`,
+      agency: '',
+      region: '',
+      source_system: '',
+      close_dt: '',
+      bssamt: bss,
+      a_value: aval,
+      lwlt_rate: lwlt,
+      sungan_cost: safety.cost,
+      sungan_basis: safety.basis,
+      existing: null,
+    }, { price, rate });
+    return;
+  }
+  const editBidBtn = e.target.closest('[data-edit-bid]');
+  if (editBidBtn) {
+    const entry = loadMyBids().find((b) => b.id === editBidBtn.getAttribute('data-edit-bid'));
+    if (entry) openBidModal(bidBaseFromEntry(entry));
+    return;
+  }
+  const deleteBidBtn = e.target.closest('[data-delete-bid]');
+  if (deleteBidBtn) {
+    deleteBidEntry(deleteBidBtn.getAttribute('data-delete-bid'));
+    return;
+  }
+  const resultSaveBtn = e.target.closest('[data-result-save]');
+  if (resultSaveBtn) {
+    saveResultEntry(resultSaveBtn.getAttribute('data-result-save'));
+    return;
+  }
+  const rateFitBtn = e.target.closest('[data-b-rate-fit]');
+  if (rateFitBtn) {
+    if (bidModalBase) {
+      const bss = Number(bidModalBase.bssamt) || 0;
+      const price = Number(document.getElementById('b-price').value) || 0;
+      if (bss > 0 && price > 0) {
+        document.getElementById('b-rate').value = impliedRate(price, bss, bidModalBase.a_value, bidModalBase.lwlt_rate).toFixed(3);
+        updateBidModalSafety();
+      }
+    }
+    return;
+  }
+  const filterBtn = e.target.closest('[data-bids-filter]');
+  if (filterBtn) {
+    bidsFilter = filterBtn.getAttribute('data-bids-filter');
+    renderBids();
+    return;
+  }
+  const viewBtn = e.target.closest('[data-view]');
+  if (viewBtn) {
+    switchView(viewBtn.getAttribute('data-view'));
   }
 });
 
@@ -660,8 +1023,538 @@ document.addEventListener('change', (e) => {
     m[key] = { ...(m[key] || {}), memo: memoInput.value };
     saveLocal(LS_STATE, m);
     showToast('메모가 저장되었습니다.');
+    return;
+  }
+  const sunganCostInput = e.target.closest('[data-sungan-cost-key]');
+  if (sunganCostInput) {
+    const key = sunganCostInput.getAttribute('data-sungan-cost-key');
+    const m = loadLocal(LS_STATE, {});
+    const prev = m[key] || {};
+    const cost = Math.max(0, Math.round(Number(sunganCostInput.value) || 0));
+    if (cost > 0) {
+      m[key] = { ...prev, sungan: { cost, basis: (prev.sungan && prev.sungan.basis) || 'base' } };
+      saveLocal(LS_STATE, m);
+      renderList();
+      showToast(`🔥 순공사원가 98% 안전선 ${formatWon(sunganLine(cost, STANDARD_RATE, (prev.sungan && prev.sungan.basis) || 'base'))}`);
+    } else {
+      delete prev.sungan;
+      m[key] = prev;
+      saveLocal(LS_STATE, m);
+      renderList();
+      showToast('순공사원가를 지웠습니다.');
+    }
+    return;
+  }
+  const sunganBasisSelect = e.target.closest('[data-sungan-basis-key]');
+  if (sunganBasisSelect) {
+    const key = sunganBasisSelect.getAttribute('data-sungan-basis-key');
+    const m = loadLocal(LS_STATE, {});
+    const prev = m[key] || {};
+    if (prev.sungan && Number(prev.sungan.cost) > 0) {
+      m[key] = { ...prev, sungan: { cost: Number(prev.sungan.cost), basis: sunganBasisSelect.value === 'presumed' ? 'presumed' : 'base' } };
+      saveLocal(LS_STATE, m);
+      showToast('순공사원가 기준을 바꿨습니다.');
+    }
+    renderList();
   }
 });
+
+// ---------- 개찰 결과 데이터 (내 투찰함 복기) ----------
+let awardsState = { source: {}, items: [] };
+let awardByNo = new Map();
+let bidsFilter = 'all';
+let demoMode = false;
+let demoCache = null;
+let bidModalBase = null;
+
+function buildAwardIndex() {
+  awardByNo = new Map();
+  (awardsState.items || []).forEach((a) => { if (a && a.no) awardByNo.set(String(a.no).toUpperCase(), a); });
+}
+
+function normalizeBidNo(key) {
+  return String(key || '').replace(/^G2B-/i, '').trim().toUpperCase();
+}
+
+function findAwardFor(entry) {
+  const res = entry.result;
+  if (res && Number(res.est) > 0 && Number(res.first) > 0) {
+    const bss = Number(entry.bssamt) || 0;
+    const est = Number(res.est) || 0;
+    return {
+      custom: true,
+      dt: res.dt || '',
+      tm: '',
+      est,
+      first: Number(res.first) || 0,
+      winner: res.winner || '',
+      bidders: Number(res.bidders) || null,
+      floor: Number(res.floor) || 0,
+      lwlt: Number(res.lwlt) || Number(entry.lwlt_rate) || 0,
+      rate: bss > 0 ? est / bss * 100 : 0,
+      bss,
+    };
+  }
+  return awardByNo.get(normalizeBidNo(entry.bid_key)) || null;
+}
+
+// 내 투찰가와 실제 개찰 결과를 비교해 복기 지표를 만든다.
+function reviewFor(entry, award) {
+  const bss = Number(entry.bssamt) || Number(award.bss) || 0;
+  const est = Number(award.est) || 0;
+  const actualRate = Number(award.rate) || (bss > 0 ? est / bss * 100 : 0);
+  const lwlt = Number(award.lwlt) || Number(entry.lwlt_rate) || 0;
+  const myPrice = Number(entry.my_price) || 0;
+  const myRate = Number(entry.my_rate) || impliedRate(myPrice, bss, entry.a_value || 0, Number(entry.lwlt_rate) || lwlt);
+  const floor = Number(award.floor) || (lwlt > 0 ? calcPrice(bss, entry.a_value || 0, lwlt, actualRate) : 0);
+  const first = Number(award.first) || 0;
+  const sunganCost = Number(entry.sungan_cost) || 0;
+  const line = sunganCost > 0 ? sunganLine(sunganCost, actualRate, entry.sungan_basis) : 0;
+  const effFloor = Math.max(floor, line);
+  const myRateToEst = est > 0 ? myPrice / est * 100 : 0;
+  const firstRate = Number(award.first_rate) || (est > 0 ? first / est * 100 : 0);
+  let verdict;
+  if (est > 0 && myPrice > est) verdict = { tone: 'rose', label: '예정가격 초과 · 무효' };
+  else if (floor > 0 && myPrice < floor) verdict = { tone: 'rose', label: '낙찰하한가 미달 · 무효' };
+  else if (line > 0 && myPrice < line) verdict = { tone: 'rose', label: '순공사원가 98% 미만 · 배제' };
+  else if (first > 0 && myPrice === first) verdict = { tone: 'amber', label: '1순위와 동일 금액(동가)' };
+  else if (first > 0 && myPrice > first) verdict = { tone: 'amber', label: '1순위보다 높음 · 차순위' };
+  else if (first > 0) verdict = { tone: 'emerald', label: '1순위보다 낮음 · 유효했다면 1순위 후보' };
+  else verdict = { tone: 'slate', label: '개찰 결과 대조' };
+  return {
+    bss, est, actualRate, lwlt, myPrice, myRate, floor, first, sunganCost, line, effFloor,
+    myRateToEst, firstRate,
+    rateDiff: actualRate > 0 ? myRate - actualRate : null,
+    floorGapP: lwlt > 0 ? myRateToEst - lwlt : null,
+    firstGap: first > 0 ? myPrice - first : null,
+    firstRateGapP: first > 0 ? myRateToEst - firstRate : null,
+    bidders: Number(award.bidders) || null,
+    winner: award.winner || '',
+    verdict,
+  };
+}
+
+const fmtSigned = (n, digits, suffix) => {
+  if (n === null || n === undefined || Number.isNaN(Number(n))) return '-';
+  const v = Number(n);
+  return `${v > 0 ? '+' : (v < 0 ? '' : '')}${v.toFixed(digits)}${suffix || ''}`;
+};
+const wonSigned = (n) => `${n >= 0 ? '+' : '-'}${formatWon(Math.abs(n))}`;
+
+function reviewComment(v) {
+  const out = [];
+  if (v.rateDiff !== null) {
+    out.push(`사정률은 실제 ${v.actualRate.toFixed(3)}%로 내 가정(${v.myRate.toFixed(3)}%)보다 ${Math.abs(v.rateDiff).toFixed(3)}%p ${v.rateDiff > 0 ? '낮았습니다' : '높았습니다'}.`);
+  }
+  if (v.firstGap !== null && v.firstGap > 0) out.push(`1순위보다 ${formatWon(v.firstGap)} 높게 써서 차순위로 밀렸습니다.`);
+  else if (v.firstGap !== null && v.firstGap < 0) out.push(`1순위보다 ${formatWon(-v.firstGap)} 낮게 썼습니다.`);
+  if (v.floorGapP !== null) out.push(`낙찰하한가 대비 ${v.floorGapP >= 0 ? '+' : ''}${v.floorGapP.toFixed(3)}%p.`);
+  if (v.verdict.tone === 'rose') out.push('이 금액은 유효하지 않아 순위와 무관하게 탈락입니다.');
+  return out.join(' ');
+}
+
+// 가격 위치를 같은 축에서 네 줄로 비교한다(금액 라벨이 겹치지 않게).
+function priceTrackRows(v) {
+  if (!(v.est > 0)) return '';
+  const values = [v.floor, v.myPrice, v.first].filter((x) => x > 0);
+  const lo = Math.min(...values, v.est);
+  const span = Math.max(v.est - lo, 1);
+  const pct = (x) => Math.min(100, Math.max(1, ((x - lo) / span) * 100));
+  const rows = [
+    { label: '예정가격', value: v.est, cls: 'bg-slate-400', text: 'text-slate-600' },
+    { label: '1순위', value: v.first, cls: 'bg-amber-500', text: 'text-amber-700' },
+    { label: '내 투찰', value: v.myPrice, cls: 'bg-blue-600', text: 'text-blue-700 font-bold' },
+    { label: '낙찰하한가', value: v.floor, cls: 'bg-teal-600', text: 'text-teal-700' },
+  ].filter((r) => r.value > 0);
+  return `<div class="space-y-1">${rows.map((r) => `
+    <div class="flex items-center gap-2 text-[11px]">
+      <span class="w-[62px] shrink-0 ${r.text}">${r.label}</span>
+      <div class="flex-1 h-2.5 bg-slate-100 rounded overflow-hidden">
+        <div class="h-2.5 rounded ${r.cls}" style="width:${pct(r.value).toFixed(1)}%"></div>
+      </div>
+      <span class="w-[96px] shrink-0 text-right font-mono ${r.text}">${formatWon(r.value)}</span>
+    </div>`).join('')}
+    <div class="flex justify-between text-[10px] text-slate-400 pt-0.5"><span>${formatWon(lo)}</span><span>${formatWon(v.est)}</span></div>
+  </div>`;
+}
+
+function reviewHtml(entry, award) {
+  const v = reviewFor(entry, award);
+  const toneCls = {
+    rose: 'border-rose-300 bg-rose-50 text-rose-900',
+    amber: 'border-amber-300 bg-amber-50 text-amber-900',
+    emerald: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+    slate: 'border-slate-300 bg-slate-50 text-slate-800',
+  }[v.verdict.tone];
+  return `
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div class="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-2">
+        <p class="text-[10px] text-blue-700 font-semibold">내 투찰</p>
+        <p class="font-mono font-bold text-sm text-blue-900">${formatWon(v.myPrice)}</p>
+        <p class="text-[10px] text-blue-700/80">사정률 가정 ${v.myRate.toFixed(3)}%</p>
+      </div>
+      <div class="rounded-lg border border-slate-200 bg-white px-2.5 py-2">
+        <p class="text-[10px] text-slate-500 font-semibold">실제 예정가격 · 사정률 ${v.actualRate.toFixed(3)}%</p>
+        <p class="font-mono font-bold text-sm text-slate-900">${formatWon(v.est)}</p>
+        <p class="text-[10px] ${v.rateDiff >= 0 ? 'text-rose-600' : 'text-emerald-600'}">가정 대비 ${fmtSigned(v.rateDiff, 3, '%p')}</p>
+      </div>
+      <div class="rounded-lg border border-teal-200 bg-teal-50/60 px-2.5 py-2">
+        <p class="text-[10px] text-teal-800 font-semibold">낙찰하한가 · ${escapeHtml(v.lwlt)}%</p>
+        <p class="font-mono font-bold text-sm text-teal-900">${formatWon(v.floor)}</p>
+        <p class="text-[10px] ${(v.floorGapP || 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}">내 투찰률 ${v.myRateToEst.toFixed(3)}% · 하한 ${fmtSigned(v.floorGapP, 3, '%p')}</p>
+      </div>
+      <div class="rounded-lg border border-amber-200 bg-amber-50/60 px-2.5 py-2">
+        <p class="text-[10px] text-amber-800 font-semibold">1순위 ${escapeHtml(String(v.winner || '').slice(0, 12))}</p>
+        <p class="font-mono font-bold text-sm text-amber-800">${formatWon(v.first)}</p>
+        <p class="text-[10px] text-slate-600">내 투찰 ${wonSigned(v.firstGap)} (${fmtSigned(v.firstRateGapP, 3, '%p')})</p>
+      </div>
+    </div>
+    <div class="rounded-lg border border-slate-200 p-2.5">${priceTrackRows(v)}</div>
+    <p class="text-[11px] leading-snug border rounded-lg px-2.5 py-2 ${toneCls}"><strong>${escapeHtml(v.verdict.label)}</strong> — ${escapeHtml(reviewComment(v))}</p>
+    <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-400">
+      <span>개찰 ${escapeHtml(award.dt || '-')} ${escapeHtml(award.tm || '')}</span>
+      ${v.bidders ? `<span>참여 ${v.bidders}개사</span>` : ''}
+      ${v.line > 0 ? `<span>순공사원가 98%선 ${formatWon(v.line)}</span>` : ''}
+      ${award.custom ? '<span>결과 직접 입력 기준(추정)</span>' : ''}
+    </div>`;
+}
+
+function noAwardHtml(entry) {
+  const id = escapeHtml(entry.id);
+  return `
+    <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 space-y-2">
+      <p class="text-[11px] text-slate-600 leading-snug">개찰 결과가 아직 없습니다. 마감 전이거나 수집 토본(2026-01-02~11-27)에 없는 공고입니다. 결과를 알면 직접 넣어 복기할 수 있습니다.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+        <input id="res-est-${id}" type="number" min="0" placeholder="예정가격(원)" class="px-2 py-1 text-xs border rounded font-mono bg-white" />
+        <input id="res-first-${id}" type="number" min="0" placeholder="1순위 금액(원)" class="px-2 py-1 text-xs border rounded font-mono bg-white" />
+        <input id="res-floor-${id}" type="number" min="0" placeholder="낙찰하한가(선택)" class="px-2 py-1 text-xs border rounded font-mono bg-white" />
+        <input id="res-winner-${id}" type="text" placeholder="1순위 업체(선택)" class="px-2 py-1 text-xs border rounded bg-white" />
+        <button type="button" data-result-save="${id}" class="px-2 py-1 text-xs rounded border border-blue-300 bg-blue-50 text-blue-800 font-semibold hover:bg-blue-100">결과 입력</button>
+      </div>
+    </div>`;
+}
+
+function bidCardHtml(row) {
+  const { entry, award, review } = row;
+  const statusLabel = entry.status === 'PLANNED' ? '투찰예정' : '투찰완료';
+  const statusCls = entry.status === 'PLANNED' ? 'bg-slate-200 text-slate-700' : 'bg-emerald-100 text-emerald-800';
+  const verdict = review ? review.verdict : null;
+  const verdictCls = verdict
+    ? { rose: 'bg-rose-600 text-white', amber: 'bg-amber-500 text-white', emerald: 'bg-emerald-600 text-white', slate: 'bg-slate-500 text-white' }[verdict.tone]
+    : 'bg-slate-100 text-slate-600';
+  const verdictLabel = verdict ? verdict.label : '개찰 전';
+  const id = escapeHtml(entry.id);
+  return `
+  <article class="bg-white border ${verdict && verdict.tone === 'rose' ? 'border-rose-200' : 'border-slate-200'} rounded-xl p-4 space-y-2.5 shadow-sm">
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2 py-0.5 rounded text-[11px] font-bold ${verdictCls}">${escapeHtml(verdictLabel)}</span>
+          <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${statusCls}">${statusLabel}</span>
+          ${entry.manual ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">계산기 저장</span>' : ''}
+          <span class="text-[11px] text-slate-400 font-mono">${escapeHtml(entry.bid_key)}</span>
+        </div>
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base mt-1">${escapeHtml(entry.title || '(공고명 없음)')}</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(entry.agency || '-')} · 마감 ${escapeHtml(entry.close_dt || '-')}${award ? ` · 개찰 ${escapeHtml(award.dt || '-')}` : ''}${entry.saved_at ? ` · 저장 ${escapeHtml(String(entry.saved_at).slice(0, 10))}` : ''}</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        ${demoMode
+          ? '<span class="text-[10px] font-semibold text-amber-700">예시</span>'
+          : `<button type="button" data-edit-bid="${id}" class="px-2 py-1 rounded border border-slate-300 bg-white text-xs text-slate-700 hover:bg-slate-100">수정</button>
+             <button type="button" data-delete-bid="${id}" class="px-2 py-1 rounded border border-rose-200 bg-white text-xs text-rose-700 hover:bg-rose-50">삭제</button>`}
+      </div>
+    </div>
+    ${entry.memo ? `<p class="text-[11px] text-slate-500">📝 ${escapeHtml(entry.memo)}</p>` : ''}
+    ${review ? reviewHtml(entry, award) : noAwardHtml(entry)}
+  </article>`;
+}
+
+function renderBids() {
+  const entries = demoMode ? demoEntries() : loadMyBids();
+  const rows = entries.map((entry) => {
+    const award = findAwardFor(entry);
+    return { entry, award, review: award ? reviewFor(entry, award) : null };
+  });
+  const matched = rows.filter((r) => r.review);
+  const invalid = matched.filter((r) => r.review.verdict.tone === 'rose');
+  const pending = rows.filter((r) => !r.review);
+  const rateDiffs = matched.map((r) => r.review.rateDiff).filter((v) => v !== null);
+  const avgDiff = rateDiffs.length ? rateDiffs.reduce((s, v) => s + v, 0) / rateDiffs.length : null;
+  const avgAbs = rateDiffs.length ? rateDiffs.reduce((s, v) => s + Math.abs(v), 0) / rateDiffs.length : null;
+  const firstGaps = matched.map((r) => r.review.firstGap).filter((v) => v !== null);
+  const avgFirst = firstGaps.length ? firstGaps.reduce((s, v) => s + v, 0) / firstGaps.length : null;
+
+  const stat = (label, value, sub, cls) => `<div class="rounded-xl border ${cls} px-3 py-2.5">
+      <p class="text-[10px] font-semibold opacity-80">${label}</p>
+      <p class="text-lg font-bold mt-0.5 leading-tight">${value}</p>
+      <p class="text-[10px] opacity-70">${sub}</p>
+    </div>`;
+  document.getElementById('bids-summary').innerHTML = [
+    stat('저장한 투찰', `${rows.length}건`, `투찰완료 ${rows.filter((r) => r.entry.status !== 'PLANNED').length} · 예정 ${rows.filter((r) => r.entry.status === 'PLANNED').length}`, 'border-slate-200 bg-slate-50 text-slate-800'),
+    stat('개찰 결과 매칭', `${matched.length}건`, `결과 없음 ${pending.length}건`, 'border-blue-200 bg-blue-50 text-blue-900'),
+    stat('사정률 오차 평균', avgAbs === null ? '-' : `±${avgAbs.toFixed(3)}%p`, avgDiff === null ? '매칭된 투찰 없음' : `평균 ${avgDiff >= 0 ? '+' : ''}${avgDiff.toFixed(3)}%p`, 'border-indigo-200 bg-indigo-50 text-indigo-900'),
+    stat('무효·실격', `${invalid.length}건`, avgFirst === null ? '하한·순공사원가 기준' : `1순위 대비 평균 ${wonSigned(Math.round(avgFirst))}`, invalid.length ? 'border-rose-200 bg-rose-50 text-rose-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'),
+  ].join('');
+
+  const chips = [
+    { key: 'all', label: `전체 ${rows.length}` },
+    { key: 'matched', label: `개찰 완료 ${matched.length}` },
+    { key: 'pending', label: `결과 없음 ${pending.length}` },
+    { key: 'risk', label: `무효·실격 ${invalid.length}` },
+  ];
+  document.getElementById('bids-filter').innerHTML = chips.map((c) => `
+    <button type="button" data-bids-filter="${c.key}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${bidsFilter === c.key ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">${c.label}</button>`).join('');
+
+  const filtered = rows.filter((r) => {
+    if (bidsFilter === 'matched') return !!r.review;
+    if (bidsFilter === 'pending') return !r.review;
+    if (bidsFilter === 'risk') return r.review && r.review.verdict.tone === 'rose';
+    return true;
+  });
+  const list = document.getElementById('bids-list');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center text-sm text-slate-500">
+      ${rows.length ? '조건에 맞는 투찰이 없습니다.' : '아직 저장한 투찰이 없습니다.<br><span class="text-xs">공고 카드의 <strong>🎯 투찰함</strong> 버튼이나 투찰가 계산기의 <strong>＋투찰함</strong>으로 저장하세요.</span>'}
+    </div>`;
+  } else {
+    list.innerHTML = filtered.map(bidCardHtml).join('');
+  }
+  document.getElementById('bids-demo-banner').classList[demoMode ? 'remove' : 'add']('hidden');
+  updateBidsCount();
+}
+
+// 실제 개찰 결과에 가상의 내 투찰가를 붙여 보여 주는 예시(저장되지 않음).
+function demoEntries() {
+  if (demoCache) return demoCache;
+  const picks = (awardsState.items || [])
+    .filter((a) => a.sector === '기계설비' && a.tp === '시설' && a.floor > 0 && a.first > 0)
+    .slice(0, 3);
+  const variants = [
+    (a) => ({ target: a.first + Math.round(a.bss * 0.0005), memo: '예시 · 1순위보다 높게 쓴 경우' }),
+    (a) => ({ target: Math.round((a.floor + a.first) / 2), memo: '예시 · 1순위보다 낮게 쓴 경우' }),
+    (a) => ({ target: a.floor - Math.round(a.bss * 0.0008), memo: '예시 · 낙찰하한가 미달(무효)' }),
+  ];
+  demoCache = picks.map((a, i) => {
+    const v = variants[i % variants.length](a);
+    // 그 금액이 나오도록 사정률을 가정했다고 보고, 가정 사정률을 함께 기록한다.
+    const rate = Number(impliedRate(v.target, a.bss, 0, a.lwlt).toFixed(3));
+    const price = calcPrice(a.bss, 0, a.lwlt, rate);
+    return {
+      id: `demo_${a.no}`,
+      bid_key: `G2B-${a.no}`,
+      title: String(a.title || '').replace(/^\[[^\]]*\]/g, '').trim() || a.no,
+      agency: a.org || '',
+      region: a.region || '',
+      source_system: 'G2B',
+      close_dt: '',
+      bssamt: a.bss,
+      a_value: 0,
+      lwlt_rate: a.lwlt,
+      sungan_cost: 0,
+      sungan_basis: 'base',
+      my_price: price,
+      my_rate: rate,
+      status: 'BIDDED',
+      memo: v.memo,
+      saved_at: '',
+      result: null,
+    };
+  });
+  return demoCache;
+}
+
+function bidBaseFromItem(item) {
+  const existing = findMyBid(item.bid_key);
+  return {
+    bid_key: item.bid_key,
+    title: existing ? existing.title : item.title,
+    agency: existing ? existing.agency : item.agency,
+    region: item.region || '',
+    source_system: item.source_system || '',
+    close_dt: item.close_dt || '',
+    detail_url: item.detail_url || '',
+    bssamt: Number(item.bssamt) || 0,
+    a_value: Number(item.a_value) || 0,
+    lwlt_rate: Number(item.lwlt_rate) || 89.745,
+    sungan_cost: existing ? existing.sungan_cost : (item.sungan ? item.sungan.cost : 0),
+    sungan_basis: existing ? existing.sungan_basis : (item.sungan ? item.sungan.basis : 'base'),
+    existing,
+  };
+}
+
+function bidBaseFromEntry(entry) {
+  return { ...entry, existing: entry };
+}
+
+function openBidModal(base, preset) {
+  bidModalBase = base;
+  const existing = base.existing;
+  const el = (id) => document.getElementById(id);
+  el('b-title').value = base.title || '';
+  el('b-agency').value = base.agency || '';
+  el('b-key').value = base.bid_key || '(저장 시 자동 생성)';
+  el('b-status').value = existing ? (existing.status || 'BIDDED') : 'BIDDED';
+  el('b-sungan').value = Number(base.sungan_cost) > 0 ? base.sungan_cost : 0;
+  el('b-basis').value = base.sungan_basis === 'presumed' ? 'presumed' : 'base';
+  el('b-memo').value = existing ? (existing.memo || '') : '';
+  const price = existing ? existing.my_price : (preset && preset.price ? preset.price : (base.bssamt > 0 ? calcPrice(base.bssamt, base.a_value, base.lwlt_rate, STANDARD_RATE) : 0));
+  const rate = existing ? existing.my_rate : (preset && preset.rate ? preset.rate : STANDARD_RATE);
+  el('b-price').value = price || '';
+  el('b-rate').value = rate;
+  const meta = [];
+  if (base.bssamt > 0) meta.push(`기초금액 ${formatWon(base.bssamt)}`);
+  if (base.a_value > 0) meta.push(`A값 ${formatWon(base.a_value)}`);
+  meta.push(`낙찰하한율 ${base.lwlt_rate}%`);
+  el('bid-modal-meta').textContent = meta.join(' · ');
+  el('bid-modal-title').textContent = existing ? '내 투찰함 수정' : '내 투찰함에 저장';
+  updateBidModalSafety();
+  const modal = el('bid-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeBidModal() {
+  const modal = document.getElementById('bid-modal');
+  if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+  bidModalBase = null;
+}
+
+function updateBidModalSafety() {
+  const box = document.getElementById('bid-modal-safety');
+  if (!box || !bidModalBase) return;
+  const bss = Number(bidModalBase.bssamt) || 0;
+  const aVal = Number(bidModalBase.a_value) || 0;
+  const lwlt = Number(bidModalBase.lwlt_rate) || 89.745;
+  const price = Number(document.getElementById('b-price').value) || 0;
+  const rate = Number(document.getElementById('b-rate').value) || STANDARD_RATE;
+  const cost = Number(document.getElementById('b-sungan').value) || 0;
+  const basis = document.getElementById('b-basis').value;
+  const floor = bss > 0 ? calcPrice(bss, aVal, lwlt, rate) : 0;
+  const line = sunganLine(cost, rate, basis);
+  const eff = Math.max(floor, line);
+  const below = price > 0 && eff > 0 && price < eff;
+  const cls = below ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-slate-200 bg-slate-50 text-slate-600';
+  const implied = price > 0 && bss > 0 ? impliedRate(price, bss, aVal, lwlt) : 0;
+  box.innerHTML = `<div class="rounded-lg border ${cls} px-2.5 py-2">
+    ${bss > 0 ? `낙찰하한가 <strong class="font-mono">${formatWon(floor)}</strong>` : '기초금액이 없어 하한가를 계산할 수 없습니다.'}
+    ${line > 0 ? ` · 순공사원가 98%선 <strong class="font-mono">${formatWon(line)}</strong>` : ''}
+    ${price > 0 && eff > 0 ? (below
+      ? `<br><strong>실질 최저선 ${formatWon(eff)}보다 ${formatWon(eff - price)} 낮습니다 — 실격 위험.</strong>`
+      : `<br>실질 최저선 ${formatWon(eff)}보다 ${formatWon(price - eff)} 위 · 안전.`) : ''}
+    ${implied > 0 ? `<br><span class="text-[10px]">이 금액의 사정률 <strong class="font-mono">${implied.toFixed(3)}%</strong> · 가정 <strong class="font-mono">${rate.toFixed(3)}%</strong></span> <button type="button" data-b-rate-fit class="ml-1 px-1.5 py-0.5 rounded border border-slate-300 bg-white text-[10px] font-semibold text-slate-700 hover:bg-slate-100">가정을 이 값으로</button>` : ''}
+  </div>`;
+}
+
+function saveBidEntry() {
+  const base = bidModalBase;
+  if (!base) return;
+  const price = Math.round(Number(document.getElementById('b-price').value) || 0);
+  if (price <= 0) { showToast('투찰금액을 입력하세요.'); return; }
+  const rate = Number(document.getElementById('b-rate').value) || (base.bssamt > 0 ? Number(impliedRate(price, base.bssamt, base.a_value, base.lwlt_rate).toFixed(3)) : 0);
+  const title = document.getElementById('b-title').value.trim() || base.title || '(공고명 없음)';
+  const agency = document.getElementById('b-agency').value.trim();
+  const entries = loadMyBids();
+  const existing = base.existing || entries.find((b) => b.bid_key === base.bid_key);
+  const entry = {
+    id: existing ? existing.id : `mb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    bid_key: base.bid_key || (existing && existing.bid_key) || `MANUAL-${Date.now()}`,
+    title,
+    agency,
+    region: base.region || '',
+    source_system: base.source_system || '',
+    close_dt: base.close_dt || '',
+    detail_url: base.detail_url || '',
+    bssamt: Number(base.bssamt) || 0,
+    a_value: Number(base.a_value) || 0,
+    lwlt_rate: Number(base.lwlt_rate) || 89.745,
+    sungan_cost: Number(document.getElementById('b-sungan').value) || 0,
+    sungan_basis: document.getElementById('b-basis').value === 'presumed' ? 'presumed' : 'base',
+    my_price: price,
+    my_rate: Number(rate.toFixed(3)),
+    status: document.getElementById('b-status').value === 'PLANNED' ? 'PLANNED' : 'BIDDED',
+    memo: document.getElementById('b-memo').value.trim(),
+    result: existing ? (existing.result || null) : null,
+    saved_at: existing ? existing.saved_at : new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    manual: !base.bid_key || String(base.bid_key).startsWith('MANUAL-'),
+  };
+  const next = entries.filter((b) => b.id !== entry.id && b.bid_key !== entry.bid_key);
+  next.unshift(entry);
+  saveMyBids(next);
+  if (base.bid_key && !entry.manual) {
+    const st = loadLocal(LS_STATE, {});
+    const cur = st[base.bid_key] || {};
+    st[base.bid_key] = { ...cur, status: entry.status === 'BIDDED' ? 'BIDDED' : (cur.status || 'TODO') };
+    saveLocal(LS_STATE, st);
+  }
+  closeBidModal();
+  renderList();
+  renderBids();
+  showToast(`🎯 내 투찰함에 저장했습니다 · ${formatWon(price)}`);
+}
+
+function saveResultEntry(id) {
+  const entries = loadMyBids();
+  const idx = entries.findIndex((b) => b.id === id);
+  if (idx < 0) return;
+  const val = (elId) => {
+    const el = document.getElementById(elId);
+    return el ? Number(el.value) || 0 : 0;
+  };
+  const est = Math.round(val(`res-est-${id}`));
+  const first = Math.round(val(`res-first-${id}`));
+  if (est <= 0 || first <= 0) { showToast('예정가격과 1순위 금액을 숫자로 입력하세요.'); return; }
+  const winnerEl = document.getElementById(`res-winner-${id}`);
+  entries[idx].result = {
+    est,
+    first,
+    floor: Math.round(val(`res-floor-${id}`)),
+    winner: winnerEl ? winnerEl.value.trim() : '',
+  };
+  entries[idx].updated_at = new Date().toISOString();
+  saveMyBids(entries);
+  renderBids();
+  showToast('개찰 결과를 저장하고 복기 카드에 반영했습니다.');
+}
+
+function deleteBidEntry(id) {
+  const entries = loadMyBids();
+  const target = entries.find((b) => b.id === id);
+  if (!target) return;
+  if (typeof confirm === 'function' && !confirm(`「${target.title || '이 투찰'}」을(를) 내 투찰함에서 삭제할까요?`)) return;
+  saveMyBids(entries.filter((b) => b.id !== id));
+  renderBids();
+  showToast('내 투찰함에서 삭제했습니다.');
+}
+
+function switchView(name) {
+  const isBids = name === 'bids';
+  document.getElementById('view-list').classList.toggle('hidden', isBids);
+  document.getElementById('view-bids').classList.toggle('hidden', !isBids);
+  const setTab = (el, active) => {
+    if (!el) return;
+    el.className = active
+      ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-sm'
+      : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100';
+  };
+  setTab(document.getElementById('tab-list'), !isBids);
+  setTab(document.getElementById('tab-bids'), isBids);
+  if (isBids) renderBids();
+  if (window && typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function exportBids() {
+  const payload = { exported_at: new Date().toISOString(), bids: loadMyBids() };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `내-투찰함-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  showToast('내 투찰함을 JSON 파일로 내보냈습니다.');
+}
 
 async function init() {
   if (window.__GOE_BID_DATA__ && typeof window.__GOE_BID_DATA__ === 'object') {
@@ -669,6 +1562,9 @@ async function init() {
   }
   if (window.__AGENCY_STATS__ && typeof window.__AGENCY_STATS__ === 'object') {
     agencyStats = window.__AGENCY_STATS__;
+  }
+  if (window.__BID_AWARDS__ && typeof window.__BID_AWARDS__ === 'object') {
+    awardsState = window.__BID_AWARDS__;
   }
   if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
     try {
@@ -683,22 +1579,38 @@ async function init() {
     } catch (err) {
       console.warn('agency_stats.json 로드 실패 (내장 agency_stats.js 폴백 사용):', err);
     }
+    try {
+      // awards.js 가 이미 내장 데이터를 넣었으면 290KB JSON을 중복으로 받지 않는다.
+      if (!(awardsState.items && awardsState.items.length)) {
+        const res = await fetch('./awards.json?t=' + Date.now());
+        if (res.ok) awardsState = await res.json();
+      }
+    } catch (err) {
+      console.warn('awards.json 로드 실패 (내장 awards.js 폴백 사용):', err);
+    }
   }
   buildAgencyIndex();
+  buildAwardIndex();
   const modeLabel = window.location.protocol === 'file:' ? ' · 로컬 파일 모드' : '';
   const statsLabel = agencyStats.overall && agencyStats.overall.count
     ? ` · 기관 사정률 통계 ${agencyStats.overall.count}건` : '';
+  const awardLabel = awardsState.source && awardsState.source.rows
+    ? ` · 개찰 결과 ${awardsState.source.rows}건` : '';
   document.getElementById('sub-status').textContent =
-    `기준 지역: ${serverData.my_city || '파주시'} · 최근 반영: ${serverData.updated_at || '아직 없음'}${statsLabel}${modeLabel}`;
+    `기준 지역: ${serverData.my_city || '파주시'} · 최근 반영: ${serverData.updated_at || '아직 없음'}${statsLabel}${awardLabel}${modeLabel}`;
   syncLwltPreset(document.getElementById('c-lwlt').value);
   renderLwltHint();
   renderCalc();
   renderList();
+  updateBidsCount();
+  renderBids();
+  if (window.location.hash === '#bids') switchView('bids');
 }
 
 document.getElementById('btn-calc').onclick = () => document.getElementById('calc-box').classList.toggle('hidden');
 document.getElementById('btn-close-calc').onclick = () => document.getElementById('calc-box').classList.add('hidden');
-['c-bssamt', 'c-aval', 'c-lwlt', 'c-rate'].forEach((id) => document.getElementById(id).addEventListener('input', renderCalc));
+['c-bssamt', 'c-aval', 'c-lwlt', 'c-rate', 'c-sungan'].forEach((id) => document.getElementById(id).addEventListener('input', renderCalc));
+document.getElementById('c-sungan-basis').addEventListener('change', renderCalc);
 document.getElementById('c-lwlt-preset').addEventListener('change', (e) => applyLwltPreset(e.target.value));
 document.getElementById('c-lwlt').addEventListener('input', (e) => syncLwltPreset(e.target.value));
 document.getElementById('c-bssamt').addEventListener('input', renderLwltHint);
@@ -774,6 +1686,54 @@ document.getElementById('add-form').addEventListener('submit', (e) => {
 
 ['q', 'prio', 'st', 'hide-closed'].forEach((id) => document.getElementById(id).addEventListener('input', renderList));
 document.getElementById('hide-closed').addEventListener('change', renderList);
+
+// ---------- 내 투찰함 UI 배선 ----------
+document.querySelectorAll('[data-view]').forEach((btn) => {
+  btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+});
+
+document.getElementById('btn-bids-demo').onclick = () => {
+  demoMode = true;
+  bidsFilter = 'all';
+  renderBids();
+  showToast('예시 투찰 3건을 실제 개찰 결과에 붙여 보여 줍니다.');
+};
+document.getElementById('btn-bids-demo-off').onclick = () => {
+  demoMode = false;
+  renderBids();
+};
+document.getElementById('btn-bids-export').onclick = exportBids;
+
+// 저장 모달
+document.getElementById('btn-close-bid').onclick = closeBidModal;
+document.getElementById('btn-cancel-bid').onclick = closeBidModal;
+document.getElementById('b-price').addEventListener('input', updateBidModalSafety);
+document.getElementById('b-rate').addEventListener('input', () => {
+  if (!bidModalBase) return;
+  const bss = Number(bidModalBase.bssamt) || 0;
+  const rate = Number(document.getElementById('b-rate').value) || 0;
+  if (bss > 0 && rate > 0) {
+    document.getElementById('b-price').value = calcPrice(bss, bidModalBase.a_value || 0, bidModalBase.lwlt_rate || 89.745, rate);
+  }
+  updateBidModalSafety();
+});
+document.getElementById('b-sungan').addEventListener('input', updateBidModalSafety);
+document.getElementById('b-basis').addEventListener('change', updateBidModalSafety);
+document.getElementById('bid-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  saveBidEntry();
+});
+[document.getElementById('bid-modal'), document.getElementById('add-modal')].forEach((el) => {
+  el.addEventListener('click', (e) => {
+    if (e.target !== el) return;
+    if (el.id === 'add-modal') { el.classList.add('hidden'); el.classList.remove('flex'); }
+    else closeBidModal();
+  });
+});
+if (window.addEventListener) {
+  window.addEventListener('hashchange', () => switchView(window.location.hash === '#bids' ? 'bids' : 'list'));
+}
+
 init();
 </script>
 </body>

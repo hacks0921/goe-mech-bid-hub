@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>용어 · 산출 원리 가이드 | 경기도교육청 기계설비 입찰 비서</title>
-<meta name="description" content="기초금액·복수예비가격·사정률·예정가격·A값·낙찰하한율을 한눈에 이해하고, 이 사이트가 투찰가를 계산하는 4단계를 예시 숫자로 확인합니다.">
+<meta name="description" content="기초금액·복수예비가격·사정률·예정가격·A값·낙찰하한율과 순공사원가 98% 실격선을 한눈에 이해하고, 이 사이트가 투찰가를 계산하는 4단계와 내 투찰함·개찰 복기 방법을 예시 숫자로 확인합니다.">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
   html { scroll-behavior: smooth; }
@@ -34,6 +34,8 @@
         <a href="#logic" class="shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">3. 투찰가 산출 4단계</a>
         <a href="#example" class="shrink-0 px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100">4. 예시 계산</a>
         <a href="#agency" class="shrink-0 px-2.5 py-1 rounded-full border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100">5. 발주처 분포 · 동가 회피</a>
+        <a href="#sungan" class="shrink-0 px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50 text-orange-800 hover:bg-orange-100">6. 순공사원가 98%</a>
+        <a href="#bids" class="shrink-0 px-2.5 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100">7. 내 투찰함 · 개찰 복기</a>
       </nav>
     </div>
   </header>
@@ -494,6 +496,108 @@
             <p class="mt-1 text-rose-700">금액은 거의 그대로 두고 끝자리만 달라지므로 낙찰 순위에 미치는 영향은 미미합니다. 다만 상한(100.5%)을 넘지 않도록 과하게 올리지는 마세요.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 6. 순공사원가 98% 방어선 -->
+    <section id="sungan" class="scroll-mt-28 space-y-4">
+      <div class="flex items-baseline gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-700 text-white text-sm font-bold">6</span>
+        <h2 class="text-lg sm:text-2xl font-bold text-slate-900">순공사원가 98% — 낙찰하한가보다 먼저 보는 실격선</h2>
+      </div>
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+        낙찰하한율을 넘겼는데도 낙찰자에서 빠지는 경우가 있습니다. <strong class="text-slate-900">공사 입찰에서 투찰가가 「순공사원가의 98%」보다 낮으면 낙찰자로 결정할 수 없기</strong> 때문입니다.
+        낙찰하한율과는 <strong>별개의 두 번째 하한선</strong>이라, 둘 다 넘어야 유효한 투찰이 됩니다.
+      </p>
+
+      <div class="bg-white border border-orange-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="rounded-xl bg-orange-50 border border-orange-100 px-3 py-2.5 text-xs sm:text-sm text-orange-900 leading-relaxed">
+          <p class="font-bold">근거</p>
+          <p class="mt-1">국가계약법 제10조③, 지방계약법 제13조④ — <strong>예정가격 100억 원 미만 공사</strong>의 경쟁입찰에서 재료비·노무비·경비와 이에 대한 부가가치세를 합한 금액(순공사원가)의 <strong>100분의 98 미만</strong>으로 입찰한 자는 낙찰자로 결정하지 않습니다. 물품·용역 입찰에는 적용되지 않습니다.</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">계산 순서 (공고문 산정방식)</h3>
+          <ol class="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed list-decimal list-inside">
+            <li>공고문에 적힌 <strong>「기초금액 중 순공사원가」</strong>를 확인합니다. 보통 공고문에 금액으로 표시됩니다.</li>
+            <li>예정가격 기준으로 환산합니다. <span class="font-mono text-[11px] bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5">예정가격 중 순공사원가 = ⌈기초금액 중 순공사원가 × (예정가격 ÷ 기초금액)⌉</span> (원미만 절상)</li>
+            <li>98%를 곱합니다. <span class="font-mono text-[11px] bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5">실격 기준선 = ⌈예정가격 중 순공사원가 × 0.98⌉</span> (원미만 절상)</li>
+            <li>투찰가가 이 기준선 <strong>미만이면 낙찰 배제</strong>입니다. 정확히 98%인 금액은 “미만”이 아니므로 안전합니다.</li>
+          </ol>
+          <p class="mt-2 text-[11px] sm:text-xs text-slate-500 leading-relaxed">예정가격은 개찰 때 정해지므로, 이 사이트는 <strong>내가 가정한 사정률</strong>로 예정가격을 환산해 기준선을 계산합니다. 계산기에서는 직접입력 사정률, 공고 카드에서는 표준안 100.05%를 씁니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] sm:text-xs text-slate-700 leading-relaxed">
+            <p class="font-semibold text-slate-900">예시 ① 낙찰하한가가 더 높은 경우 (흔함)</p>
+            <p class="mt-1">기초 5억 · 순공사원가(기초 기준) 4.4억 · A값 0 · 하한율 89.745%</p>
+            <p class="font-mono mt-1">순공사원가 98%선 = 4억 3,120만원</p>
+            <p class="font-mono">낙찰하한가 = 4억 4,870만원</p>
+            <p class="mt-1 text-slate-600">→ 실질 하한은 <strong>낙찰하한가</strong>. 순공사원가 규정은 걸리지 않습니다.</p>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-[11px] sm:text-xs text-rose-900 leading-relaxed">
+            <p class="font-semibold">예시 ② 순공사원가 선이 더 높은 경우 (함정)</p>
+            <p class="mt-1">같은 조건에서 순공사원가가 4.6억(기초의 92%)이라면</p>
+            <p class="font-mono mt-1">순공사원가 98%선 = 4억 5,080만원</p>
+            <p class="font-mono">낙찰하한가 = 4억 4,870만원</p>
+            <p class="mt-1">→ 하한가를 넘겼어도 <strong>4억 5,080만원 미만은 실격</strong>. 이런 공고가 순공사원가 방어선이 필요한 이유입니다.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">사이트에서 쓰는 법</h3>
+          <ul class="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <li>· <strong>투찰가 계산기</strong>의 <span class="font-mono text-[11px]">순공사원가(원)</span> 칸에 공고문 금액을 넣으면, 98% 안전선·낙찰하한가·<strong>실질 최저선</strong>과 <strong>안전 최저 사정률</strong>을 함께 보여 줍니다. 세 안 중 기준선 아래로 내려가는 안에는 붉은 <span class="text-rose-700 font-semibold">98% 미만</span> 배지가 붙습니다.</li>
+            <li>· <strong>공고 카드</strong>의 <span class="font-mono text-[11px]">🔥 순공사원가 98% 방어선</span>을 펼쳐 금액을 넣으면 이 기기에 저장되고, 그 공고의 세 안·동가 회피안까지 한 번에 검사합니다. 기준선 아래 안이 있으면 카드 제목에 <span class="text-rose-700 font-semibold">🔥 98% 미만</span> 배지가 뜹니다.</li>
+            <li>· 기준은 <strong>기초금액 중 순공사원가</strong>(공고문 표기)와 <strong>예정가격 중 순공사원가</strong> 중에서 고를 수 있습니다. 공고문이 “기초금액 중”으로 적었다면 그대로 두세요.</li>
+          </ul>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">※ 순공사원가는 공고문·입찰유의서에 표시된 값을 그대로 넣어야 합니다. 공고에 없거나 예정가격이 100억 원 이상이면 이 규정은 적용되지 않을 수 있으니, 최종 판단은 공고문을 따르세요.</p>
+      </div>
+    </section>
+
+    <!-- 7. 내 투찰함 · 개찰 복기 -->
+    <section id="bids" class="scroll-mt-28 space-y-4">
+      <div class="flex items-baseline gap-2">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-700 text-white text-sm font-bold">7</span>
+        <h2 class="text-lg sm:text-2xl font-bold text-slate-900">내 투찰함과 개찰 복기 — 다음 투찰을 고치는 기록</h2>
+      </div>
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+        투찰은 한 번 던지고 끝이지만, <strong class="text-slate-900">결과를 내 기록과 나란히 놓고 보면 다음 판단이 달라집니다</strong>.
+        내가 낸 금액을 저장해 두면 개찰 뒤에 예정가격·낙찰하한가·1순위 금액과 자동으로 맞춰 사정률 오차와 순위 차이를 보여 줍니다.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-emerald-900">저장하는 두 가지 길</h3>
+          <ul class="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <li>· <strong>공고 카드</strong> 아래 <span class="font-mono text-[11px]">🎯 투찰함</span> — 공고명·기관·기초금액·A값·하한율이 자동으로 채워집니다. 금액을 넣으면 사정률이 따라 바뀌고, 반대로 사정률을 고치면 금액이 다시 계산됩니다.</li>
+            <li>· <strong>투찰가 계산기</strong>의 각 안에 붙은 <span class="font-mono text-[11px]">＋투찰함</span> — 계산한 금액을 그대로 저장합니다.</li>
+            <li>· 저장할 때 <strong>순공사원가</strong>와 <strong>메모</strong>, <strong>투찰완료/예정</strong> 상태를 함께 남길 수 있습니다.</li>
+            <li>· 저장하면 공고 카드의 상태도 <strong>투찰완료</strong>로 바뀝니다.</li>
+          </ul>
+          <p class="mt-3 text-[11px] text-slate-500 leading-relaxed">내 투찰함은 <strong>이 브라우저의 localStorage</strong>에만 저장됩니다. 서버로 보내지 않으므로 다른 사람·다른 기기와 공유되지 않고, 브라우저 데이터를 지우면 사라집니다. 필요하면 <span class="font-mono">JSON 내보내기</span>로 파일을 받아 두세요.</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h3 class="font-bold text-slate-900">개찰 복기 카드가 보여 주는 것</h3>
+          <ul class="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <li>· <strong>사정률 오차</strong> — 내가 가정한 사정률과 실제 사정률의 차이(%p)</li>
+            <li>· <strong>낙찰하한가 대비 투찰률</strong> — 내 금액이 하한에서 얼마나 위였는지(%p)</li>
+            <li>· <strong>1순위와의 차이</strong> — 금액(원)과 투찰률(%p)</li>
+            <li>· <strong>가격 위치 4줄</strong> — 예정가격·1순위·내 투찰·낙찰하한가를 같은 축에 놓고 비교</li>
+            <li>· <strong>판정</strong> — 예정가격 초과, 낙찰하한가 미달, 순공사원가 98% 미만은 <span class="text-rose-700 font-semibold">무효·배제</span>, 하한 이상이면 1순위보다 높음/낮음으로 차순위 여부</li>
+          </ul>
+          <p class="mt-3 text-[11px] text-slate-500 leading-relaxed">개찰 결과는 공고번호로 자동 매칭합니다(2026-01-02~11-27 수집 569건). 표본에 없는 공고는 <strong>예정가격·1순위 금액을 직접 입력</strong>해 같은 방식으로 복기할 수 있습니다. 저장한 투찰이 없을 때는 <span class="font-mono">예시로 보기</span>로 실제 개찰 결과에 가상 금액을 붙인 카드를 미리 볼 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5 text-xs sm:text-sm text-emerald-900 leading-relaxed">
+        <p class="font-bold">복기에서 읽는 세 가지 신호</p>
+        <ul class="mt-2 space-y-1">
+          <li>· <strong>사정률 오차가 한쪽으로 쏠린다</strong> — 평균이 계속 +라면 예정가격을 높게 잡고 있습니다. 마크업을 조금 낮추는 쪽이 낫습니다.</li>
+          <li>· <strong>낙찰하한가 미달이 나온다</strong> — 금액 자체가 무효입니다. 순위를 논하기 전에 하한·순공사원가 방어선을 먼저 넘기세요.</li>
+          <li>· <strong>1순위보다 늘 조금 높다</strong> — 사정률을 맞히는 문제가 아니라 마크업이 큰 경우가 많습니다. 하한 +0.3% 안팎에서 다시 잡아 보세요.</li>
+        </ul>
       </div>
     </section>
 
