@@ -111,7 +111,7 @@ ok(sunganHtml.includes(formatWon(lineVal)), '안전선 금액 표기 일치');
 document.getElementById('c-sungan').value = '10000000';
 renderCalc();
 ok(!document.getElementById('calc-result').innerHTML.includes('98% 미만'), '안전선이 낮으면 경고 없음');
-ok(document.getElementById('sungan-result').innerHTML.includes('위에 있습니다'), '안전 시 여유 금액 안내');
+ok(document.getElementById('sungan-result').innerHTML.includes('실질 하한입니다'), '안전 시 낙찰하한가가 실질 하한이라는 안내');
 
 // ---------- 4. 공고 카드: 순공사원가 방어선 + 투찰함 버튼 ----------
 buildAgencyIndex();
