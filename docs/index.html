@@ -708,7 +708,9 @@ function renderSunganResult({ bss, aval, lwlt, customRate, safety }) {
     </div>
     <div class="mt-2 rounded-lg border px-3 py-2 text-[11px] leading-snug ${toneCls}">
       ${gap >= 0
-        ? `내 직접입력 <strong>${escapeHtml(customRate)}%</strong> 투찰가 <strong class="font-mono">${formatWon(myPrice)}</strong>는 실질 최저선보다 <strong>${formatWon(gap)}</strong> 위에 있습니다.`
+        ? (gap === 0
+          ? `내 직접입력 <strong>${escapeHtml(customRate)}%</strong> 투찰가 <strong class="font-mono">${formatWon(myPrice)}</strong>는 실질 최저선과 같습니다(안전).`
+          : `내 직접입력 <strong>${escapeHtml(customRate)}%</strong> 투찰가 <strong class="font-mono">${formatWon(myPrice)}</strong>는 실질 최저선보다 <strong>${formatWon(gap)}</strong> 위에 있습니다.`)
         : `내 직접입력 <strong>${escapeHtml(customRate)}%</strong> 투찰가 <strong class="font-mono">${formatWon(myPrice)}</strong>는 실질 최저선보다 <strong>${formatWon(-gap)}</strong> 낮아 <strong>낙찰 배제 대상</strong>입니다.${mr !== null ? ` 사정률 <strong class="font-mono">${mr.toFixed(3)}%</strong> 이상(투찰가 <strong class="font-mono">${formatWon(mrPrice)}</strong> 이상)으로 올리세요.` : ''}`}
       ${applicable ? '' : '<br><strong>⚠ 예정가격이 100억 원 이상으로 보여 순공사원가 98% 규정 적용 대상이 아닐 수 있습니다(공고문 확인).</strong>'}
     </div>`;
@@ -1146,7 +1148,7 @@ function reviewComment(v) {
   if (v.rateDiff !== null) {
     out.push(`사정률은 실제 ${v.actualRate.toFixed(3)}%로 내 가정(${v.myRate.toFixed(3)}%)보다 ${Math.abs(v.rateDiff).toFixed(3)}%p ${v.rateDiff > 0 ? '낮았습니다' : '높았습니다'}.`);
   }
-  if (v.firstGap !== null && v.firstGap > 0) out.push(`1순위보다 ${formatWon(v.firstGap)} 높게 써서 차순위로 밀렸습니다.`);
+  if (v.firstGap !== null && v.firstGap > 0) out.push(`1순위보다 ${formatWon(v.firstGap)} 높게 썼습니다${v.verdict.tone === 'rose' ? '' : ' — 차순위로 밀립니다'}.`);
   else if (v.firstGap !== null && v.firstGap < 0) out.push(`1순위보다 ${formatWon(-v.firstGap)} 낮게 썼습니다.`);
   if (v.floorGapP !== null) out.push(`낙찰하한가 대비 ${v.floorGapP >= 0 ? '+' : ''}${v.floorGapP.toFixed(3)}%p.`);
   if (v.verdict.tone === 'rose') out.push('이 금액은 유효하지 않아 순위와 무관하게 탈락입니다.');
@@ -1221,7 +1223,7 @@ function reviewHtml(entry, award) {
     <div class="rounded-lg border border-slate-200 p-2.5">${priceTrackRows(v)}</div>
     <p class="text-[11px] leading-snug border rounded-lg px-2.5 py-2 ${toneCls}"><strong>${escapeHtml(v.verdict.label)}</strong> — ${escapeHtml(reviewComment(v))}</p>
     <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-400">
-      <span>개찰 ${escapeHtml(award.dt || '-')} ${escapeHtml(award.tm || '')}</span>
+      <span>${award.dt ? `개찰 ${escapeHtml(award.dt)}` : '개찰일 미입력'} ${escapeHtml(award.tm || '')}</span>
       ${v.bidders ? `<span>참여 ${v.bidders}개사</span>` : ''}
       ${v.line > 0 ? `<span>순공사원가 98%선 ${formatWon(v.line)}</span>` : ''}
       ${award.custom ? '<span>결과 직접 입력 기준(추정)</span>' : ''}
@@ -1232,7 +1234,7 @@ function noAwardHtml(entry) {
   const id = escapeHtml(entry.id);
   return `
     <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 space-y-2">
-      <p class="text-[11px] text-slate-600 leading-snug">개찰 결과가 아직 없습니다. 마감 전이거나 수집 토본(2026-01-02~11-27)에 없는 공고입니다. 결과를 알면 직접 넣어 복기할 수 있습니다.</p>
+      <p class="text-[11px] text-slate-600 leading-snug">개찰 결과가 아직 없습니다. 마감 전이거나 수집 표본(2026-01-02~11-27)에 없는 공고입니다. 결과를 알면 직접 넣어 복기할 수 있습니다.</p>
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
         <input id="res-est-${id}" type="number" min="0" placeholder="예정가격(원)" class="px-2 py-1 text-xs border rounded font-mono bg-white" />
         <input id="res-first-${id}" type="number" min="0" placeholder="1순위 금액(원)" class="px-2 py-1 text-xs border rounded font-mono bg-white" />
