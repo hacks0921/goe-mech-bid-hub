@@ -570,7 +570,7 @@
         <div class="bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-sm">
           <h3 class="font-bold text-emerald-900">저장하는 두 가지 길</h3>
           <ul class="mt-2 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-            <li>· <strong>공고 카드</strong> 아래 <span class="font-mono text-[11px]">🎯 투찰함</span> — 공고명·기관·기초금액·A값·하한율이 자동으로 채워집니다. 금액을 넣으면 사정률이 따라 바뀌고, 반대로 사정률을 고치면 금액이 다시 계산됩니다.</li>
+            <li>· <strong>공고 카드</strong> 아래 <span class="font-mono text-[11px]">🎯 투찰함</span> — 공고명·기관·기초금액·A값·하한율이 자동으로 채워집니다. 금액을 넣으면 그 금액에 해당하는 사정률을 함께 보여 주고(<span class="font-mono">가정을 이 값으로</span>을 누르면 가정 사정률이 맞춰집니다), 반대로 사정률을 고치면 금액이 다시 계산됩니다.</li>
             <li>· <strong>투찰가 계산기</strong>의 각 안에 붙은 <span class="font-mono text-[11px]">＋투찰함</span> — 계산한 금액을 그대로 저장합니다.</li>
             <li>· 저장할 때 <strong>순공사원가</strong>와 <strong>메모</strong>, <strong>투찰완료/예정</strong> 상태를 함께 남길 수 있습니다.</li>
             <li>· 저장하면 공고 카드의 상태도 <strong>투찰완료</strong>로 바뀝니다.</li>
@@ -584,7 +584,7 @@
             <li>· <strong>사정률 오차</strong> — 내가 가정한 사정률과 실제 사정률의 차이(%p)</li>
             <li>· <strong>낙찰하한가 대비 투찰률</strong> — 내 금액이 하한에서 얼마나 위였는지(%p)</li>
             <li>· <strong>1순위와의 차이</strong> — 금액(원)과 투찰률(%p)</li>
-            <li>· <strong>가격 위치 4줄</strong> — 예정가격·1순위·내 투찰·낙찰하한가를 같은 축에 놓고 비교</li>
+            <li>· <strong>가격 위치</strong> — 낙찰하한가·내 투찰·1순위를 같은 축에 놓고 비교(예정가격은 축 위에 따로 표시)</li>
             <li>· <strong>판정</strong> — 예정가격 초과, 낙찰하한가 미달, 순공사원가 98% 미만은 <span class="text-rose-700 font-semibold">무효·배제</span>, 하한 이상이면 1순위보다 높음/낮음으로 차순위 여부</li>
           </ul>
           <p class="mt-3 text-[11px] text-slate-500 leading-relaxed">개찰 결과는 공고번호로 자동 매칭합니다(2026-01-02~11-27 수집 569건). 표본에 없는 공고는 <strong>예정가격·1순위 금액을 직접 입력</strong>해 같은 방식으로 복기할 수 있습니다. 저장한 투찰이 없을 때는 <span class="font-mono">예시로 보기</span>로 실제 개찰 결과에 가상 금액을 붙인 카드를 미리 볼 수 있습니다.</p>
