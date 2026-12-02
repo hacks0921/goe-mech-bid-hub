@@ -485,7 +485,7 @@ function findMyBid(bidKey) {
 }
 
 function updateBidsCount() {
-  const n = loadMyBids().length;
+  const n = demoMode ? demoEntries().length : loadMyBids().length;
   const tab = document.getElementById('tab-bids-count');
   if (tab) tab.textContent = String(n);
 }
@@ -1153,20 +1153,29 @@ function reviewComment(v) {
   return out.join(' ');
 }
 
-// 가격 위치를 같은 축에서 네 줄로 비교한다(금액 라벨이 겹치지 않게).
+// 가격 위치를 같은 축에서 비교한다. 예정가격은 열 배 멀어 축을 망치므로 위에 따로 적고,
+// 낙찰하한가·내 투찰·1순위가 벌어진 폭만큼 축을 늘여 차이를 보이게 한다.
 function priceTrackRows(v) {
-  if (!(v.est > 0)) return '';
-  const values = [v.floor, v.myPrice, v.first].filter((x) => x > 0);
-  const lo = Math.min(...values, v.est);
-  const span = Math.max(v.est - lo, 1);
-  const pct = (x) => Math.min(100, Math.max(1, ((x - lo) / span) * 100));
-  const rows = [
-    { label: '예정가격', value: v.est, cls: 'bg-slate-400', text: 'text-slate-600' },
-    { label: '1순위', value: v.first, cls: 'bg-amber-500', text: 'text-amber-700' },
-    { label: '내 투찰', value: v.myPrice, cls: 'bg-blue-600', text: 'text-blue-700 font-bold' },
+  const marks = [
     { label: '낙찰하한가', value: v.floor, cls: 'bg-teal-600', text: 'text-teal-700' },
+    { label: '내 투찰', value: v.myPrice, cls: 'bg-blue-600', text: 'text-blue-700 font-bold' },
+    { label: '1순위', value: v.first, cls: 'bg-amber-500', text: 'text-amber-700' },
   ].filter((r) => r.value > 0);
-  return `<div class="space-y-1">${rows.map((r) => `
+  if (marks.length < 2) return '';
+  const values = marks.map((r) => r.value);
+  const minV = Math.min(...values);
+  const maxV = Math.max(...values);
+  const pad = Math.max(Math.round((maxV - minV) * 0.2), Math.round(maxV * 0.0002), 1000);
+  const lo = minV - pad;
+  const hi = maxV + pad;
+  const span = Math.max(hi - lo, 1);
+  const pct = (x) => Math.min(100, Math.max(2, ((x - lo) / span) * 100));
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-x-2 text-[10px] text-slate-500 mb-1">
+      <span>가격 위치 — 하한~1순위 구간 확대</span>
+      ${v.est > 0 ? `<span>예정가격 <strong class="font-mono text-slate-700">${formatWon(v.est)}</strong></span>` : ''}
+    </div>
+    <div class="space-y-1">${marks.map((r) => `
     <div class="flex items-center gap-2 text-[11px]">
       <span class="w-[62px] shrink-0 ${r.text}">${r.label}</span>
       <div class="flex-1 h-2.5 bg-slate-100 rounded overflow-hidden">
@@ -1174,8 +1183,8 @@ function priceTrackRows(v) {
       </div>
       <span class="w-[96px] shrink-0 text-right font-mono ${r.text}">${formatWon(r.value)}</span>
     </div>`).join('')}
-    <div class="flex justify-between text-[10px] text-slate-400 pt-0.5"><span>${formatWon(lo)}</span><span>${formatWon(v.est)}</span></div>
-  </div>`;
+    <div class="flex justify-between text-[10px] text-slate-400 pt-0.5"><span>${formatWon(lo)}</span><span>${formatWon(hi)}</span></div>
+  `;
 }
 
 function reviewHtml(entry, award) {
