@@ -202,6 +202,71 @@ assert.ok(out.includes('data-save-bid-key='), '카드 투찰함 버튼 없음');
 api.renderBids();
 assert.ok(document.getElementById('bids-list').innerHTML.includes('아직 저장한 투찰이 없습니다'), '빈 투찰함 안내 없음');
 assert.strictEqual(api.loadMyBids().length, 0, '초기 투찰함은 비어 있어야 함');
-console.log('[ok] 공고 카드 방어선 · 내 투찰함 진입점');
+assert.ok(html.includes('href="./v2.html"'), 'v1 헤더에 v2 전환 링크 없음');
+console.log('[ok] v1(index.html) 공고 카드 방어선 · 내 투찰함 진입점 · v2 링크');
+
+// 10) v2(docs/v2.html) 인포21C 벤치마킹 별도 페이지 렌더링 검증
+const htmlV2 = fs.readFileSync(path.join(REPO, 'docs/v2.html'), 'utf8');
+assert.ok(htmlV2.includes('href="./index.html"'), 'v2 헤더에 v1 복귀 링크 없음');
+const scriptV2 = htmlV2.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g, '');
+const elementsV2 = new Map();
+function makeElV2(id) {
+  const el = {
+    id,
+    value: id === 'c-lwlt' ? '89.745' : (id === 'c-rate' ? '100.05' : (id === 'c-bssamt' ? '100000000' : (id === 'c-aval' ? '0' : ''))),
+    checked: id === 'hide-closed',
+    textContent: '',
+    innerHTML: '',
+    dataset: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    addEventListener() {},
+    appendChild() {},
+  };
+  elementsV2.set(id, el);
+  return el;
+}
+const docV2 = {
+  getElementById(id) { return elementsV2.get(id) || makeElV2(id); },
+  querySelectorAll() { return []; },
+  addEventListener() {},
+  createElement() { return { style: {}, select() {}, appendChild() {}, removeChild() {}, click() {} }; },
+  body: { appendChild() {}, removeChild() {} },
+  execCommand() { return true; },
+};
+const bundleV2 = scriptV2.replace(/\ninit\(\);\s*$/, '\n') + `
+;module.exports = { renderList, setAgencyStats: (s) => { agencyStats = s; }, buildAgencyIndex,
+  setServerData: (d) => { serverData = d; }, setListMode: (m) => { listMode = m; },
+  getFilteredCount: () => lastFilteredItems.length, saveFolderKeys, renderFolderView };
+`;
+const modV2 = { exports: {} };
+new Function('module', 'exports', 'window', 'document', 'localStorage', 'navigator', 'fetch', 'setTimeout',
+  `with (window) { ${bundleV2} }`)(modV2, modV2.exports, window, docV2, global.localStorage, global.navigator, global.fetch, global.setTimeout);
+const apiV2 = modV2.exports;
+apiV2.setAgencyStats(window.__AGENCY_STATS__);
+apiV2.buildAgencyIndex();
+apiV2.setServerData(window.__GOE_BID_DATA__);
+apiV2.renderList();
+const outV2 = docV2.getElementById('list').innerHTML;
+assert.ok(outV2.includes('공고명 / 공고번호'), 'v2 테이블 헤더 누락');
+assert.ok(outV2.includes('개찰일') && outV2.includes('투찰마감') && outV2.includes('입력일'), 'v2 날짜 컬럼 누락');
+assert.ok(outV2.includes('ibadge-bss') && outV2.includes('ibadge-aval') && outV2.includes('ibadge-sungan'), 'v2 마이크로 배지 누락');
+
+docV2.getElementById('q').value = '화장실';
+apiV2.renderList();
+const cntPrimary = apiV2.getFilteredCount();
+docV2.getElementById('q-sub').value = '초';
+apiV2.renderList();
+const cntSub = apiV2.getFilteredCount();
+assert.ok(cntPrimary > 0 && cntSub <= cntPrimary, `v2 결과내 재검색 오류: ${cntPrimary} -> ${cntSub}`);
+
+apiV2.setListMode('card');
+apiV2.renderList();
+assert.ok(docV2.getElementById('list').innerHTML.includes('<article'), 'v2 카드 뷰 전환 실패');
+
+apiV2.saveFolderKeys([data.items[0].bid_key]);
+apiV2.renderFolderView();
+assert.ok(docV2.getElementById('folder-list').innerHTML.includes(data.items[0].title), 'v2 서류함 렌더 실패');
+apiV2.saveFolderKeys([]);
+console.log(`[ok] v2(v2.html) 인포21C 테이블뷰 · 마이크로배지 · 결과내재검색(${cntPrimary}→${cntSub}건) · 서류함 검증`);
 
 console.log('ALL PASS');
