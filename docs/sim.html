@@ -169,8 +169,11 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
         </div>
 
         <div id="noticeBox">
-          <label id="noticeBoxLabel">진행 중 공고 검색</label>
-          <input id="q" placeholder="공고명·발주기관·공고번호 검색 (예: 파주, 냉난방, 화장실)">
+          <label id="noticeBoxLabel">진행 중 공고 선택</label>
+          <select id="simOfficeFilter" style="margin-bottom:7px;font-weight:600">
+            <option value="">교육지원청: 전체</option>
+          </select>
+          <input id="q" placeholder="키워드 필터 (선택)">
           <div class="quick-chips" id="quickFilterChips">
             <button type="button" class="qchip on" data-qf="all">전체</button>
             <button type="button" class="qchip" data-qf="local">관내 1순위</button>
@@ -848,9 +851,25 @@ if (btnCopyOut) btnCopyOut.onclick = () => {
 };
 
 /* 공고 목록 */
+function populateSimOfficeFilter(){
+  const sel = $('#simOfficeFilter');
+  if (!sel) return;
+  const cur = sel.value || '';
+  const counts = new Map();
+  DATA.notices.forEach(n => {
+    const k = n.org || '기타';
+    counts.set(k, (counts.get(k) || 0) + 1);
+  });
+  const sorted = Array.from(counts.entries()).sort((a,b) => a[0].localeCompare(b[0], 'ko'));
+  sel.innerHTML = `<option value="">교육지원청: 전체 (${DATA.notices.length}건)</option>`
+    + sorted.map(([k,c]) => `<option value="${k}" ${k===cur?'selected':''}>${k}${k.includes('교육')||k==='본청'||k==='단위학교'?'':'교육지원청'} (${c}건)</option>`).join('');
+}
+
 function renderNotices(q){
+  const officeFilter = ($('#simOfficeFilter') && $('#simOfficeFilter').value) || '';
   const kws = String(q || '').trim().split(/\s+/).filter(Boolean);
   const list = DATA.notices.filter(n => {
+    if (officeFilter && n.org !== officeFilter) return false;
     if (activeQuickFilter === 'local' && n.rg !== '관내') return false;
     if (activeQuickFilter === 'suui' && !(n.tag || '').includes('수의')) return false;
     if (activeQuickFilter === 'jehan' && !(n.tag || '').includes('제한')) return false;
@@ -868,6 +887,7 @@ function renderNotices(q){
   el.querySelectorAll('.item').forEach(d => d.onclick = () => applyNotice(DATA.notices[+d.dataset.i], true));
 }
 $('#q').addEventListener('input', e => renderNotices(e.target.value));
+$('#simOfficeFilter').addEventListener('change', () => renderNotices($('#q').value || ''));
 
 function applyNotice(n, fromUserClick){
   if (!n) return;
@@ -999,7 +1019,10 @@ async function bootLiveHubData(){
     DATA.notices = mapped;
     const noticeLbl = $('#noticeBoxLabel');
     if (noticeLbl) noticeLbl.textContent = `진행 중 공고 (${mapped.length}건 · 클릭 시 우측 즉시 계산)`;
+    populateSimOfficeFilter();
     renderNotices('');
+  } else {
+    populateSimOfficeFilter();
   }
   const applied = applyUrlQuery(mapped);
   if (!applied && DATA.notices.length){
