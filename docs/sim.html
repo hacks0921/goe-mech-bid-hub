@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,8 +14,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
   font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
-.wrap{max-width:1000px;margin:0 auto;padding:0 14px 60px}
-header{background:linear-gradient(135deg,#12305c,#2b5fa8);color:#fff;padding:22px 0 18px;margin-bottom:16px}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px 60px}
+header{background:linear-gradient(135deg,#12305c,#2b5fa8);color:#fff;padding:18px 0 16px;margin-bottom:16px}
 header .wrap{padding-bottom:0}
 h1{margin:0;font-size:20px;letter-spacing:-.3px}
 .sub{font-size:12.5px;opacity:.85;margin-top:6px}
@@ -117,8 +117,25 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
 .top-nav a.active{background:#fff;color:var(--navy);border-color:#fff}
 .selected-notice-banner{background:#eaf1fa;border:1px solid #b9cdea;border-radius:12px;padding:12px 14px;
   margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
-.selected-notice-banner .ntitle{font-weight:800;color:var(--navy);font-size:14px}
+.selected-notice-banner.hide{display:none}
+.selected-notice-banner .ntitle{font-weight:800;color:var(--navy);font-size:14.5px}
 .selected-notice-banner a{color:var(--blue);font-weight:700;text-decoration:underline;white-space:nowrap}
+.sim-layout{display:grid;grid-template-columns:420px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1024px){.sim-layout{grid-template-columns:1fr}}
+.sim-left{position:sticky;top:14px}
+@media(max-width:1024px){.sim-left{position:static}}
+.sim-left .list{max-height:calc(100vh - 260px);min-height:360px}
+@media(max-width:1024px){.sim-left .list{max-height:340px;min-height:200px}}
+.item.active{background:#eaf1fa;border-left:4px solid var(--navy);padding-left:9px}
+.quick-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.qchip{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--sub);
+  font-size:11px;font-weight:700;cursor:pointer}
+.qchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.copy-btn{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.15);
+  color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.copy-btn:hover{background:rgba(255,255,255,.28)}
+.right-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:1180px){.right-two-col{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -142,85 +159,104 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
 </header>
 
 <div class="wrap">
-  <div id="linkedNoticeBanner" class="selected-notice-banner hide"></div>
-  <div class="tabs">
-    <div class="tab on" data-tab="calc">🧮 투찰 계산</div>
-    <div class="tab" data-tab="doc">📖 용어집 · 투찰 로직</div>
-  </div>
+  <div id="tab-calc" class="sim-layout">
+    <!-- ══════ 좌측: 공고 리스트 & 입력 조건 패널 ══════ -->
+    <aside class="sim-left">
+      <div class="card" style="margin-bottom:0">
+        <div class="mode" style="margin-bottom:10px">
+          <button class="on" data-mode="notice">📋 진행 중 공고</button>
+          <button data-mode="manual">✍️ 직접 입력·조건 수정</button>
+        </div>
 
-  <!-- ══════ 계산 탭 ══════ -->
-  <div id="tab-calc">
-    <div class="card">
-      <div class="mode">
-        <button class="on" data-mode="manual">✍️ 직접 입력</button>
-        <button data-mode="notice">📋 오늘 공고 불러오기</button>
-      </div>
+        <div id="noticeBox">
+          <label id="noticeBoxLabel">진행 중 공고 검색</label>
+          <input id="q" placeholder="공고명·발주기관·공고번호 검색 (예: 파주, 냉난방, 화장실)">
+          <div class="quick-chips" id="quickFilterChips">
+            <button type="button" class="qchip on" data-qf="all">전체</button>
+            <button type="button" class="qchip" data-qf="local">관내 1순위</button>
+            <button type="button" class="qchip" data-qf="suui">수의·견적</button>
+            <button type="button" class="qchip" data-qf="jehan">제한경쟁</button>
+          </div>
+          <div class="list" id="noticeList"></div>
+          <div class="hint" style="margin-top:8px">공고를 클릭하면 우측에 추천 투찰가·3가지 전략·계산 로직이 즉시 반영됩니다.</div>
+        </div>
 
-      <div id="noticeBox" class="hide">
-        <label>진행 중 공고 검색 (기계설비·건축·냉난방기 물품 / 2026-11-30 기준 진행 199건)</label>
-        <input id="q" placeholder="공고명·발주기관·공고번호로 검색 (예: 냉난방, 파주, 화장실)">
-        <div class="list" id="noticeList"></div>
-      </div>
-
-      <div class="grid" style="margin-top:14px">
-        <div>
-          <label>발주기관 (교육지원청)</label>
-          <select id="office"></select>
-          <div class="hint">선택하면 그 청의 과거 사정률 편향을 함께 보여줍니다</div>
-        </div>
-        <div>
-          <label>업종군</label>
-          <select id="kind">
-            <option value="mech">기계설비(시설공사)</option>
-            <option value="bld">건축(시설공사)</option>
-            <option value="goods">냉난방기 물품</option>
-            <option value="small">수의·견적(소액)</option>
-          </select>
-        </div>
-        <div>
-          <label>지역제한</label>
-          <select id="region">
-            <option value="경기">경기도 단위</option>
-            <option value="관내">관내(시·군) 제한</option>
-            <option value="전국">전국</option>
-          </select>
-        </div>
-        <div>
-          <label>기초금액 (원)</label>
-          <input id="base" type="number" min="1000000" step="1000" value="500000000">
-          <div class="hint" id="baseHint">= 5.0억원</div>
-        </div>
-        <div>
-          <label>낙찰하한율 (%) <span class="hint" style="display:inline">— 자동 매핑, 수정 가능</span></label>
-          <input id="lowrate" type="number" step="0.0001" value="89.7455">
-        </div>
-        <div>
-          <label>A값 (원, 선택)</label>
-          <input id="aval" type="number" step="1000" placeholder="A값 공고일 때만 입력">
-          <div class="hint">적격심사 환산 점수 참고용 (하한가 계산은 금액 기준)</div>
-        </div>
-        <div style="grid-column:1/-1">
-          <label>복수예비가격 15개 평균 사정률 (%, 선택) — 공개된 공고면 이게 가장 정확합니다</label>
-          <input id="reserve" type="number" step="0.001" placeholder="예: 99.71  (입력하면 정확도 σ 0.72%p → 0.51%p)">
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2><span class="n">1</span> 추천 투찰가</h2>
-      <div class="big">
-        <div class="lab">추천 투찰금액 (원단위 내림)</div>
-        <div class="won" id="outPrice">450,813,297 원</div>
-        <div class="rate" id="outRate">기초금액 대비 90.163% · 하한가 대비 +0.50%</div>
-        <div class="meta">
-          <div>예상 사정률 r′<b id="outR">99.965%</b></div>
-          <div>적용 마크업 b<b id="outB">+0.50%</b></div>
-          <div>추정 낙찰하한가<b id="outHan">448,570,445 원</b></div>
+        <div id="manualBox" class="hide" style="margin-top:10px">
+          <div class="grid" style="grid-template-columns:1fr;gap:9px">
+            <div>
+              <label>발주기관 (교육지원청)</label>
+              <select id="office"></select>
+            </div>
+            <div class="grid" style="gap:8px">
+              <div>
+                <label>업종군</label>
+                <select id="kind">
+                  <option value="mech">기계설비(시설공사)</option>
+                  <option value="bld">건축(시설공사)</option>
+                  <option value="goods">냉난방기 물품</option>
+                  <option value="small">수의·견적(소액)</option>
+                </select>
+              </div>
+              <div>
+                <label>지역제한</label>
+                <select id="region">
+                  <option value="경기">경기도 단위</option>
+                  <option value="관내">관내(시·군) 제한</option>
+                  <option value="전국">전국</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label>기초금액 (원)</label>
+              <input id="base" type="number" min="1000000" step="1000" value="500000000">
+              <div class="hint" id="baseHint">= 5.0억원</div>
+            </div>
+            <div class="grid" style="gap:8px">
+              <div>
+                <label>낙찰하한율 (%)</label>
+                <input id="lowrate" type="number" step="0.0001" value="89.7455">
+              </div>
+              <div>
+                <label>A값 (원, 선택)</label>
+                <input id="aval" type="number" step="1000" placeholder="A값 입력">
+              </div>
+            </div>
+            <div>
+              <label>복수예비가격 15개 평균 사정률 (%, 선택)</label>
+              <input id="reserve" type="number" step="0.001" placeholder="예: 99.71 (공개 시 정확도 향상)">
+            </div>
+          </div>
         </div>
       </div>
-      <div id="avNote" class="warnbox hide" style="margin-top:12px"></div>
-      <div class="hint" id="scopeNote" style="margin-top:10px"></div>
-    </div>
+    </aside>
+
+    <!-- ══════ 우측: 추천 투찰가 · 3전략 · 배경 · 슬라이더 · 계산 로직 ══════ -->
+    <section class="sim-right">
+      <div id="linkedNoticeBanner" class="selected-notice-banner hide"></div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+          <h2 style="margin:0"><span class="n">1</span> 추천 투찰가</h2>
+          <button type="button" id="btnEditInputs" style="padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:11.5px;font-weight:700;color:var(--navy);cursor:pointer">✍️ 기초금액·A값 직접 수정</button>
+        </div>
+        <div class="big">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px">
+            <div>
+              <div class="lab">추천 투찰금액 (원단위 내림)</div>
+              <div class="won" id="outPrice">450,813,297 원</div>
+              <div class="rate" id="outRate">기초금액 대비 90.163% · 하한가 대비 +0.50%</div>
+            </div>
+            <button type="button" id="btnCopyOutPrice" class="copy-btn">📋 추천금액 복사</button>
+          </div>
+          <div class="meta">
+            <div>예상 사정률 r′<b id="outR">99.965%</b></div>
+            <div>적용 마크업 b<b id="outB">+0.50%</b></div>
+            <div>추정 낙찰하한가<b id="outHan">448,570,445 원</b></div>
+          </div>
+        </div>
+        <div id="avNote" class="warnbox hide" style="margin-top:12px"></div>
+        <div class="hint" id="scopeNote" style="margin-top:10px"></div>
+      </div>
 
     <div class="card">
       <h2><span class="n">2</span> 3가지 전략 비교 <span class="hint" style="display:inline;font-weight:400">— 카드를 누르면 그 전략으로 슬라이더가 맞춰집니다</span></h2>
@@ -293,12 +329,13 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
       <h2><span class="n">5</span> 계산 과정 (Step 1~5)</h2>
       <div id="stepsOut" style="font-size:12.5px"></div>
     </div>
-  </div>
 
-  <!-- ══════ 용어집 탭 ══════ -->
-  <div id="tab-doc" class="hide">
-    <div class="card">
-      <h2><span class="n">📖</span> 30초 요약</h2>
+    <!-- ══════ 접이식 알고리즘·용어 참고 (중복 탭 제거) ══════ -->
+    <details id="docAccordion" style="margin-top:14px">
+      <summary>📖 백테스트 산출 로직 · 용어집 · 의사코드 펼치기</summary>
+      <div class="body" id="tab-doc" style="padding-top:10px">
+        <div class="card" style="box-shadow:none">
+          <h2><span class="n">📖</span> 30초 요약</h2>
       <table>
         <tr><th>질문</th><th style="text-align:left">답</th></tr>
         <tr><td>사정률을 맞힐 수 있나?</td><td style="text-align:left">아니오. 추첨값이다(평균 99.93%, σ 0.72%p, 정규분포)</td></tr>
@@ -465,6 +502,9 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
         · 최적 b는 경쟁자의 관행(0.5% 여유)에 의존한다. 남들이 0.2%로 내리면 0.5%는 지는 투찰이 된다.
       </p>
     </div>
+      </div>
+    </details>
+    </section>
   </div>
 
   <div class="foot">
@@ -763,43 +803,75 @@ $('#resetBtn').onclick = () => {
   $('#rSlider').value = st.rHat; $('#bSlider').value = st.b; render();
 };
 
-/* 탭 */
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
-  t.classList.add('on');
-  $('#tab-calc').classList.toggle('hide', t.dataset.tab !== 'calc');
-  $('#tab-doc').classList.toggle('hide', t.dataset.tab !== 'doc');
-  window.scrollTo({top:0, behavior:'smooth'});
+/* 좌측 패널 모드 전환 (공고 리스트 <-> 직접 입력) */
+let activeNoticeId = '';
+let activeQuickFilter = 'all';
+
+function setLeftMode(mode){
+  document.querySelectorAll('.mode button').forEach(x => x.classList.toggle('on', x.dataset.mode === mode));
+  $('#noticeBox').classList.toggle('hide', mode !== 'notice');
+  $('#manualBox').classList.toggle('hide', mode !== 'manual');
+  if (mode === 'notice') renderNotices($('#q').value || '');
+}
+document.querySelectorAll('.mode button').forEach(b => b.onclick = () => setLeftMode(b.dataset.mode));
+const btnEditInputs = $('#btnEditInputs');
+if (btnEditInputs) btnEditInputs.onclick = () => {
+  const isManualHidden = $('#manualBox').classList.contains('hide');
+  setLeftMode(isManualHidden ? 'manual' : 'notice');
+};
+
+document.querySelectorAll('#quickFilterChips .qchip').forEach(chip => chip.onclick = () => {
+  document.querySelectorAll('#quickFilterChips .qchip').forEach(x => x.classList.remove('on'));
+  chip.classList.add('on');
+  activeQuickFilter = chip.dataset.qf || 'all';
+  renderNotices($('#q').value || '');
 });
 
-/* 모드 */
-document.querySelectorAll('.mode button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.mode button').forEach(x => x.classList.remove('on'));
-  b.classList.add('on');
-  $('#noticeBox').classList.toggle('hide', b.dataset.mode !== 'notice');
-  if (b.dataset.mode === 'notice') renderNotices('');
-});
+const btnCopyOut = $('#btnCopyOutPrice');
+if (btnCopyOut) btnCopyOut.onclick = () => {
+  const rawNum = ($('#outPrice').textContent || '').replace(/[^0-9]/g, '');
+  if (!rawNum) return;
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(rawNum).catch(() => {});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = rawNum;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch {}
+    document.body.removeChild(ta);
+  }
+  btnCopyOut.textContent = '✓ 복사됨 (' + fmt(+rawNum) + ')';
+  setTimeout(() => { btnCopyOut.textContent = '📋 추천금액 복사'; }, 1800);
+};
 
 /* 공고 목록 */
 function renderNotices(q){
-  const kws = q.trim().split(/\s+/).filter(Boolean);
+  const kws = String(q || '').trim().split(/\s+/).filter(Boolean);
   const list = DATA.notices.filter(n => {
+    if (activeQuickFilter === 'local' && n.rg !== '관내') return false;
+    if (activeQuickFilter === 'suui' && !(n.tag || '').includes('수의')) return false;
+    if (activeQuickFilter === 'jehan' && !(n.tag || '').includes('제한')) return false;
     if (!kws.length) return true;
-    const hay = (n.nm + ' ' + n.org + ' ' + n.id).toLowerCase();
+    const hay = (n.nm + ' ' + n.org + ' ' + n.id + ' ' + (n.agencyFull || '')).toLowerCase();
     return kws.every(k => hay.includes(k.toLowerCase()));
-  }).slice(0, 60);
+  });
   const el = $('#noticeList');
-  if (!list.length){ el.innerHTML = '<div class="item">검색 결과가 없습니다.</div>'; return; }
-  el.innerHTML = list.map((n,i) => `<div class="item" data-i="${DATA.notices.indexOf(n)}">
+  if (!list.length){ el.innerHTML = '<div class="item">조건에 맞는 공고가 없습니다.</div>'; return; }
+  el.innerHTML = list.map((n) => `<div class="item ${activeNoticeId && activeNoticeId === n.id ? 'active' : ''}" data-i="${DATA.notices.indexOf(n)}">
     <div class="nm">${n.nm}</div>
-    <div class="mt"><span class="pill">${n.org}</span><span>${n.k}</span><span>기초 ${fmt(n.base)}원</span>
-    <span>마감 ${n.close}</span>${n.tag.includes('수의')?'<span>수의</span>':''}${n.tag.includes('A값')?'<span>A값</span>':''}</div>
+    <div class="mt"><span class="pill">${n.org}</span>${n.rg === '관내' ? '<span class="pill" style="background:#f3e8ff;color:#7e22ce">관내1순위</span>' : ''}<span>기초 ${fmt(n.base)}원</span>
+    <span>마감 ${n.close}</span>${(n.tag || '').includes('수의')?'<span>수의</span>':''}${(n.tag || '').includes('A값')?'<span>A값</span>':''}</div>
   </div>`).join('');
-  el.querySelectorAll('.item').forEach(d => d.onclick = () => applyNotice(DATA.notices[+d.dataset.i]));
+  el.querySelectorAll('.item').forEach(d => d.onclick = () => applyNotice(DATA.notices[+d.dataset.i], true));
 }
 $('#q').addEventListener('input', e => renderNotices(e.target.value));
 
-function applyNotice(n){
+function applyNotice(n, fromUserClick){
+  if (!n) return;
+  activeNoticeId = n.id || '';
   if (DATA.offices.includes(n.org)) $('#office').value = n.org;
   $('#kind').value = n.k === '물품' ? 'goods' : (n.k === '기계설비' ? 'mech' : 'bld');
   $('#region').value = n.rg === '전국' ? '전국' : (n.rg.trim() === '경기' ? '경기' : '관내');
@@ -824,8 +896,12 @@ function applyNotice(n){
     st.L = Number(n.lwlt);
   }
   render();
-  const outEl = document.querySelector('#outPrice');
-  if (outEl) outEl.scrollIntoView({behavior:'smooth', block:'center'});
+  showLinkedBanner(n);
+  renderNotices($('#q').value || '');
+  if (fromUserClick && window.innerWidth <= 1024){
+    const outEl = document.querySelector('#outPrice');
+    if (outEl) outEl.scrollIntoView({behavior:'smooth', block:'center'});
+  }
 }
 
 function resolveOfficeShort(agencyText){
@@ -863,7 +939,7 @@ function showLinkedBanner(n){
   const url = String(n.detail_url || '').trim();
   const safeUrl = (url.startsWith('http://') || url.startsWith('https://')) ? url : '';
   box.innerHTML = `<div>
-    <div style="font-size:11px;color:#2b5fa8;font-weight:700">선택된 공고 자동 연동 완료 · ${esc(n.id || '')}</div>
+    <div style="font-size:11px;color:#2b5fa8;font-weight:700">선택된 공고 · ${esc(n.id || '')}</div>
     <div class="ntitle">${esc(n.nm)}</div>
     <div style="font-size:11.5px;color:#5c6b7f;margin-top:2px">${esc(n.agencyFull || n.org)} · 기초 ${fmt(n.base)}원 · A값 ${fmt(n.aval || 0)}원 · 마감 ${esc(n.close || '-')}</div>
   </div>
@@ -878,8 +954,7 @@ function applyUrlQuery(liveItems){
     const hit = (liveItems || []).find(x => x.id === bidKey)
       || (DATA.notices || []).find(x => x.id === bidKey);
     if (hit){
-      applyNotice(hit);
-      showLinkedBanner(hit);
+      applyNotice(hit, false);
       return true;
     }
   }
@@ -900,8 +975,7 @@ function applyUrlQuery(liveItems){
       tag: '',
       detail_url: params.get('url') || '',
     };
-    applyNotice(manualNotice);
-    showLinkedBanner(manualNotice);
+    applyNotice(manualNotice, false);
     return true;
   }
   return false;
@@ -923,11 +997,14 @@ async function bootLiveHubData(){
   const mapped = mapLiveHubItems(liveRaw);
   if (mapped.length){
     DATA.notices = mapped;
-    const noticeLbl = document.querySelector('#noticeBox label');
-    if (noticeLbl) noticeLbl.textContent = `진행 중 공고 검색 (경기도교육청 기계설비 실시간 수집 ${mapped.length}건)`;
+    const noticeLbl = $('#noticeBoxLabel');
+    if (noticeLbl) noticeLbl.textContent = `진행 중 공고 (${mapped.length}건 · 클릭 시 우측 즉시 계산)`;
     renderNotices('');
   }
-  applyUrlQuery(mapped);
+  const applied = applyUrlQuery(mapped);
+  if (!applied && DATA.notices.length){
+    applyNotice(DATA.notices[0], false);
+  }
 }
 
 /* 시작 */
