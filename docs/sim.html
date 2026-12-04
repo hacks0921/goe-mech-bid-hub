@@ -1,0 +1,942 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경기도교육청 입찰 투찰가 시뮬레이터</title>
+<style>
+:root{
+  --navy:#12305c; --blue:#2b5fa8; --sky:#eaf1fa; --line:#dde4ee;
+  --ink:#1b2430; --sub:#5c6b7f; --bg:#f5f7fb; --card:#fff;
+  --good:#0f7a4d; --warn:#b45309; --bad:#b91c1c; --gold:#f7b500;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px 60px}
+header{background:linear-gradient(135deg,#12305c,#2b5fa8);color:#fff;padding:22px 0 18px;margin-bottom:16px}
+header .wrap{padding-bottom:0}
+h1{margin:0;font-size:20px;letter-spacing:-.3px}
+.sub{font-size:12.5px;opacity:.85;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  border-radius:99px;padding:4px 10px;font-size:11.5px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin:0 0 14px;position:sticky;top:0;z-index:20;
+  background:var(--bg);padding:8px 0}
+.tab{flex:1;text-align:center;padding:10px 8px;border-radius:10px;border:1px solid var(--line);
+  background:#fff;color:var(--sub);font-weight:600;font-size:13.5px;cursor:pointer}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(18,48,92,.04)}
+h2{font-size:14px;margin:0 0 12px;color:var(--navy);display:flex;align-items:center;gap:7px}
+h2 .n{display:inline-flex;width:20px;height:20px;border-radius:6px;background:var(--sky);color:var(--blue);
+  align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.mode{display:flex;gap:8px;margin-bottom:14px}
+.mode button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  font-size:13px;font-weight:600;color:var(--sub);cursor:pointer}
+.mode button.on{background:var(--sky);border-color:#b9cdea;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px;font-weight:600}
+input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;
+  font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+input:focus,select:focus{outline:2px solid #c3d7f2;border-color:#8fb4e0}
+.hint{font-size:11px;color:#8b98a8;margin-top:3px}
+.big{background:var(--navy);color:#fff;border-radius:14px;padding:18px}
+.big .lab{font-size:12px;opacity:.8}
+.big .won{font-size:31px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;
+  margin:2px 0 2px;word-break:break-all}
+.big .rate{font-size:13px;opacity:.9}
+.big .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;
+  border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
+.big .meta div{font-size:11px;opacity:.75}
+.big .meta b{display:block;font-size:15px;opacity:1;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:720px){.cards{grid-template-columns:1fr}}
+.st{border:2px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;transition:.15s;background:#fff}
+.st:hover{border-color:#9dbbdf}
+.st.on{border-color:var(--blue);background:#f7fafe;box-shadow:0 0 0 3px #e5eefb}
+.st .t{font-size:12px;font-weight:800;letter-spacing:-.2px}
+.st .d{font-size:11px;color:var(--sub);margin:2px 0 8px}
+.st .p{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;word-break:break-all}
+.st .row{display:flex;justify-content:space-between;font-size:11.5px;margin-top:7px;color:var(--sub)}
+.st .row b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:99px;background:#edf1f7;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:99px}
+.tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:99px;font-weight:700}
+.tag.g{background:#e3f5ec;color:var(--good)} .tag.w{background:#fdf0dd;color:var(--warn)}
+.tag.b{background:#fde8e8;color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-weight:600;font-size:11.5px;background:#fafbfe}
+.slide{margin:14px 0}
+.slide .top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:5px}
+.slide .top b{color:var(--navy);font-variant-numeric:tabular-nums;font-size:13px}
+input[type=range]{-webkit-appearance:none;width:100%;height:26px;background:transparent;padding:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#dbe5f2;border-radius:99px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--blue);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);margin-top:-7px}
+input[type=range]::-moz-range-track{height:6px;background:#dbe5f2;border-radius:99px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--blue);border:3px solid #fff}
+.live{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+.live .box{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fafbfe}
+.live .box .k{font-size:11px;color:var(--sub)}
+.live .box .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.list{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.item{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12.5px}
+.item:last-child{border-bottom:0}
+.item:hover{background:var(--sky)}
+.item .nm{font-weight:600;word-break:keep-all}
+.item .mt{color:var(--sub);font-size:11px;margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--sky);color:var(--blue);border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:700}
+details{border:1px solid var(--line);border-radius:11px;padding:0;margin-bottom:8px;background:#fff;overflow:hidden}
+details summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:13.5px;color:var(--navy);list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"＋";color:var(--blue);margin-right:8px;font-weight:800}
+details[open] summary::before{content:"−"}
+details .body{padding:0 14px 14px;font-size:13px;color:#33404f}
+details .body p{margin:6px 0}
+.ex{background:#f7f9fd;border-left:3px solid var(--blue);padding:9px 11px;border-radius:0 8px 8px 0;
+  font-size:12.5px;margin:9px 0;font-variant-numeric:tabular-nums}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:auto;font-size:11.5px;line-height:1.5}
+.step{border-left:3px solid var(--blue);padding:2px 0 2px 12px;margin:14px 0}
+.step .h{font-weight:800;color:var(--navy);font-size:13.5px}
+.foot{font-size:11px;color:#8b98a8;text-align:center;margin-top:22px;line-height:1.7}
+.warnbox{background:#fff8e6;border:1px solid #f5d98a;border-radius:10px;padding:10px 12px;font-size:12px;color:#7a5a00}
+.hide{display:none}
+.num{font-variant-numeric:tabular-nums}
+.split{display:flex;gap:12px;align-items:center}
+.split .grow{flex:1}
+.top-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.top-nav a{text-decoration:none;padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:700;
+  color:rgba(255,255,255,.88);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);transition:.15s}
+.top-nav a:hover{background:rgba(255,255,255,.22);color:#fff}
+.top-nav a.active{background:#fff;color:var(--navy);border-color:#fff}
+.selected-notice-banner{background:#eaf1fa;border:1px solid #b9cdea;border-radius:12px;padding:12px 14px;
+  margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.selected-notice-banner .ntitle{font-weight:800;color:var(--navy);font-size:14px}
+.selected-notice-banner a{color:var(--blue);font-weight:700;text-decoration:underline;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav class="top-nav" aria-label="사이트 메뉴">
+      <a href="./index.html">Version 1</a>
+      <a href="./v2.html">Version 2</a>
+      <a href="./sim.html" class="active">🎯 추천가 시뮬레이터</a>
+      <a href="./guide.html">📖 용어 · 산출 원리</a>
+    </nav>
+    <h1>경기도교육청 기계설비 입찰 비서 · 추천가 시뮬레이터</h1>
+    <div class="sub">공고를 선택하거나 기초금액만 넣으면, 과거 569건 백테스트 기반으로 보수·추천·공격 3가지 전략과 단계별 산출 로직을 바로 제안합니다</div>
+    <div class="chips">
+      <span class="chip">사정률 평균 99.93% · σ 0.72%p</span>
+      <span class="chip">시설 여유율 중위 +0.50~0.58%</span>
+      <span class="chip">물품 여유율 중위 +0.01%</span>
+      <span class="chip">전체 569건 / 기계설비 132건</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="linkedNoticeBanner" class="selected-notice-banner hide"></div>
+  <div class="tabs">
+    <div class="tab on" data-tab="calc">🧮 투찰 계산</div>
+    <div class="tab" data-tab="doc">📖 용어집 · 투찰 로직</div>
+  </div>
+
+  <!-- ══════ 계산 탭 ══════ -->
+  <div id="tab-calc">
+    <div class="card">
+      <div class="mode">
+        <button class="on" data-mode="manual">✍️ 직접 입력</button>
+        <button data-mode="notice">📋 오늘 공고 불러오기</button>
+      </div>
+
+      <div id="noticeBox" class="hide">
+        <label>진행 중 공고 검색 (기계설비·건축·냉난방기 물품 / 2026-11-30 기준 진행 199건)</label>
+        <input id="q" placeholder="공고명·발주기관·공고번호로 검색 (예: 냉난방, 파주, 화장실)">
+        <div class="list" id="noticeList"></div>
+      </div>
+
+      <div class="grid" style="margin-top:14px">
+        <div>
+          <label>발주기관 (교육지원청)</label>
+          <select id="office"></select>
+          <div class="hint">선택하면 그 청의 과거 사정률 편향을 함께 보여줍니다</div>
+        </div>
+        <div>
+          <label>업종군</label>
+          <select id="kind">
+            <option value="mech">기계설비(시설공사)</option>
+            <option value="bld">건축(시설공사)</option>
+            <option value="goods">냉난방기 물품</option>
+            <option value="small">수의·견적(소액)</option>
+          </select>
+        </div>
+        <div>
+          <label>지역제한</label>
+          <select id="region">
+            <option value="경기">경기도 단위</option>
+            <option value="관내">관내(시·군) 제한</option>
+            <option value="전국">전국</option>
+          </select>
+        </div>
+        <div>
+          <label>기초금액 (원)</label>
+          <input id="base" type="number" min="1000000" step="1000" value="500000000">
+          <div class="hint" id="baseHint">= 5.0억원</div>
+        </div>
+        <div>
+          <label>낙찰하한율 (%) <span class="hint" style="display:inline">— 자동 매핑, 수정 가능</span></label>
+          <input id="lowrate" type="number" step="0.0001" value="89.7455">
+        </div>
+        <div>
+          <label>A값 (원, 선택)</label>
+          <input id="aval" type="number" step="1000" placeholder="A값 공고일 때만 입력">
+          <div class="hint">적격심사 환산 점수 참고용 (하한가 계산은 금액 기준)</div>
+        </div>
+        <div style="grid-column:1/-1">
+          <label>복수예비가격 15개 평균 사정률 (%, 선택) — 공개된 공고면 이게 가장 정확합니다</label>
+          <input id="reserve" type="number" step="0.001" placeholder="예: 99.71  (입력하면 정확도 σ 0.72%p → 0.51%p)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">1</span> 추천 투찰가</h2>
+      <div class="big">
+        <div class="lab">추천 투찰금액 (원단위 내림)</div>
+        <div class="won" id="outPrice">450,813,297 원</div>
+        <div class="rate" id="outRate">기초금액 대비 90.163% · 하한가 대비 +0.50%</div>
+        <div class="meta">
+          <div>예상 사정률 r′<b id="outR">99.965%</b></div>
+          <div>적용 마크업 b<b id="outB">+0.50%</b></div>
+          <div>추정 낙찰하한가<b id="outHan">448,570,445 원</b></div>
+        </div>
+      </div>
+      <div id="avNote" class="warnbox hide" style="margin-top:12px"></div>
+      <div class="hint" id="scopeNote" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span> 3가지 전략 비교 <span class="hint" style="display:inline;font-weight:400">— 카드를 누르면 그 전략으로 슬라이더가 맞춰집니다</span></h2>
+      <div class="cards" id="strategyCards"></div>
+      <div class="hint" style="margin-top:10px">
+        <b>탈락 위험</b> = 실제 사정률이 우리 추정보다 높게 나와 투찰가가 하한가 아래로 떨어질 확률(무효).
+        <b>1순위 대체율</b> = 그 규칙대로 투찰했다면 과거 동일 구간에서 실제 1순위 금액을 이겼을 비율.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">3</span> 이 공고의 배경 — 교육지원청 편향 · 금액대 최빈 구간</h2>
+      <div class="grid">
+        <div style="border:1px solid var(--line);border-radius:11px;padding:12px">
+          <div style="font-size:12px;color:var(--sub);font-weight:700;margin-bottom:6px" id="offName">파주교육지원청</div>
+          <div style="font-size:12.5px" id="offLine">과거 31건 · 평균 사정률 99.924%</div>
+          <div class="split" style="margin:9px 0 4px">
+            <span style="font-size:11px;color:var(--sub)">플러스 예가</span>
+            <div class="grow bar"><i id="barPlus" style="width:48%;background:#2b8a5f"></i></div>
+            <span class="num" style="font-size:11px" id="txtPlus">48.4%</span>
+          </div>
+          <div class="split" style="margin:4px 0">
+            <span style="font-size:11px;color:var(--sub)">마이너스 예가</span>
+            <div class="grow bar"><i id="barMinus" style="width:52%;background:#b45309"></i></div>
+            <span class="num" style="font-size:11px" id="txtMinus">51.6%</span>
+          </div>
+          <div class="hint" id="offNote" style="margin-top:8px"></div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:11px;padding:12px">
+          <div style="font-size:12px;color:var(--sub);font-weight:700;margin-bottom:6px" id="bkName">5~10억 구간</div>
+          <table>
+            <tr><th>최빈 사정률</th><td id="bkModeR">99.4~99.5%</td></tr>
+            <tr><th>최빈 1순위 여유율</th><td id="bkModeY">0.5~0.6%</td></tr>
+            <tr><th>시설공사 여유율 중위</th><td id="bkMedY">0.565%</td></tr>
+            <tr><th>이 구간 표본</th><td id="bkN">91건</td></tr>
+            <tr><th>추천 마크업</th><td id="bkB">+0.55%</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">4</span> 미세 조정 — 사정률 · 마크업</h2>
+      <div class="slide">
+        <div class="top"><span>예상 사정률 r′</span><b id="lbR">99.965%</b></div>
+        <input type="range" id="rSlider" min="98" max="102" step="0.005" value="99.965">
+        <div class="hint">예정가격이 기초금액의 몇 %로 추첨될지. 확신이 없으면 업종 평균 그대로 두세요.</div>
+      </div>
+      <div class="slide">
+        <div class="top"><span>마크업 b (하한가 위 여유)</span><b id="lbB">+0.50%</b></div>
+        <input type="range" id="bSlider" min="0" max="1.5" step="0.01" value="0.5">
+        <div class="hint">0%면 하한가 정확(공격적), 0.5%가 시장 합의점, 1.2%면 탈락 위험 10% 수준.</div>
+      </div>
+      <div class="live">
+        <div class="box">
+          <div class="k">투찰금액</div><div class="v" id="livePrice">450,813,297</div>
+          <div class="bar" style="margin-top:6px"><i id="barDrop" style="width:26%;background:#b91c1c"></i></div>
+          <div class="k" style="margin-top:4px">하한 미달 탈락률 <b id="liveDrop" style="color:var(--bad)">25.8%</b></div>
+        </div>
+        <div class="box">
+          <div class="k">기초금액 대비 투찰률</div><div class="v" id="liveRate">90.163%</div>
+          <div class="bar" style="margin-top:6px"><i id="barWin" style="width:28%;background:#0f7a4d"></i></div>
+          <div class="k" style="margin-top:4px">1순위 대체율 <b id="liveWin" style="color:var(--good)">28.0%</b></div>
+        </div>
+      </div>
+      <button id="resetBtn" style="margin-top:12px;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12.5px;color:var(--navy);cursor:pointer">추천값으로 초기화</button>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">5</span> 계산 과정 (Step 1~5)</h2>
+      <div id="stepsOut" style="font-size:12.5px"></div>
+    </div>
+  </div>
+
+  <!-- ══════ 용어집 탭 ══════ -->
+  <div id="tab-doc" class="hide">
+    <div class="card">
+      <h2><span class="n">📖</span> 30초 요약</h2>
+      <table>
+        <tr><th>질문</th><th style="text-align:left">답</th></tr>
+        <tr><td>사정률을 맞힐 수 있나?</td><td style="text-align:left">아니오. 추첨값이다(평균 99.93%, σ 0.72%p, 정규분포)</td></tr>
+        <tr><td>무엇으로 이기나?</td><td style="text-align:left">하한가에 얼마나 가깝게, 무효 없이 들어가는가</td></tr>
+        <tr><td>시장의 합의점</td><td style="text-align:left">시설공사 <b>하한가 +0.50%</b> · 물품 <b>+0.00%</b></td></tr>
+        <tr><td>실무 순서</td><td style="text-align:left">① 하한율 확정 → ② 사정률 추정 → ③ 마크업 → ④ <b>원단위 내림</b></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">1</span> 용어집</h2>
+
+      <details open><summary>기초금액 · 복수예비가격 15개(±2%) · 예정가격</summary>
+        <div class="body">
+          <p><b>기초금액</b>은 공고문에 적힌 예산 기준액. 모든 계산의 출발점입니다.</p>
+          <p><b>복수예비가격 15개</b>는 기초금액의 −2%~+2% 구간을 15등분한 후보입니다(98.00%, 98.29%, …, 102.00%). 입찰자가 이 중 4개를 추첨하고 그 평균이 <b>예정가격</b>이 됩니다.</p>
+          <div class="ex">기초금액 500,000,000원 → 예비가격 후보 15개(490,000,000 ~ 510,000,000)<br>→ 4개 추첨 평균 499,825,000원 = 예정가격(사정률 99.965%)</div>
+          <p>우리 데이터는 ±3% 구조보다 <b>±2%/15개/4추첨</b> 구조에 훨씬 가깝습니다(관측 σ 0.72%p vs 이론 0.59%p).</p>
+          <p>👉 공고문에 15개가 공개되면 <b>그 평균을 r′로 쓰면 오차가 0.72%p → 0.51%p</b>로 줄어듭니다.</p>
+        </div>
+      </details>
+
+      <details><summary>사정률 · 사정률 편향(Bias)</summary>
+        <div class="body">
+          <p><b>사정률 = 예정가격 ÷ 기초금액 × 100.</b> 투찰 시점에는 모르는 값이고, 우리가 추정해야 하는 대상입니다.</p>
+          <div class="ex">평균 99.927% · σ 0.72%p · 범위 98.04~101.86% · ±1σ 68.2%(정규분포 68.3%)</div>
+          <p><b>사정률 편향 = 플러스 예가(≥100%) 비중 − 마이너스 예가 비중.</b> 그 기관의 예가가 높게 나오는 경향입니다.</p>
+          <div class="ex">전체 플러스 47.1% / 마이너스 52.9% → 편향 −5.8%p<br>
+          상위: 동두천양주 +38.5%p(n13) · 구리남양주 +33.3%p(n21)<br>
+          하위: 평택 −46.7%p(n15) · 고양 −37.5%p(n16)</div>
+          <p>⚠️ n이 10~50건이면 표본오차가 ±13~33%p입니다. 25개 청 평균사정률 전체 범위도 99.58~100.19%(0.6%p)뿐 → <b>청 보정은 참고용</b>입니다.</p>
+        </div>
+      </details>
+
+      <details><summary>낙찰하한율 · 낙찰하한가</summary>
+        <div class="body">
+          <p><b>낙찰하한율</b>은 예가의 몇 % 미만이면 무효인지 정한 비율. <b>낙찰하한가 = 예정가격 × 낙찰하한율</b>이고, 이 금액 미만 투찰은 즉시 무효입니다.</p>
+          <table>
+            <tr><th>하한율</th><th style="text-align:left">대상</th><th>건수</th></tr>
+            <tr><td>89.7455%</td><td style="text-align:left">기계설비·10억 미만 건축·A값</td><td>329</td></tr>
+            <tr><td>88.7455%</td><td style="text-align:left">10억 이상 건축</td><td>53</td></tr>
+            <tr><td>80.4950%</td><td style="text-align:left">물품(전국)</td><td>77</td></tr>
+            <tr><td>84.2450%</td><td style="text-align:left">물품(경기/시·군)</td><td>42</td></tr>
+            <tr><td>88.0000%</td><td style="text-align:left">소액 수의·견적</td><td>63</td></tr>
+          </table>
+          <div class="ex">예가 499,825,000 × 89.7455% = <b>낙찰하한가 448,570,444원</b><br>449,000,000원 투찰 → 유효(+0.10%) / 448,000,000원 투찰 → <b>무효</b></div>
+        </div>
+      </details>
+
+      <details><summary>A값 · A값 반영 계산식</summary>
+        <div class="body">
+          <p><b>A값</b>은 예정가격 안의 <b>경쟁 대상이 아닌 비용 묶음</b>입니다(간접노무비·산업안전보건관리비·환경보전비 등). 적격심사에서 입찰가격 점수를 낼 때 다음과 같이 환산합니다.</p>
+          <div class="ex">입찰가격 평가비율 = (입찰금액 − A값) ÷ (예정가격 − A값) × 100</div>
+          <p>하한가 판정은 <b>금액 기준</b>입니다: 투찰금액 ≥ 예가 × 하한율. A값이 있어도 하한가 공식은 그대로입니다.</p>
+          <p>⚠️ 함정: A값 공고는 사이트의 <span class="mono">1순위투찰률</span>이 <span class="mono">금액 ÷ 예정가격</span>과 <b>0.54%p 체계적으로 어긋납니다.</b> 반드시 금액으로 환산해 비교하세요. 표본의 66.8%(380/569)가 A값 공고입니다.</p>
+        </div>
+      </details>
+
+      <details><summary>투찰률 — 두 가지를 구분하라</summary>
+        <div class="body">
+          <table>
+            <tr><th>표기</th><th style="text-align:left">의미</th><th>5억 예시</th></tr>
+            <tr><td>기초금액 대비</td><td style="text-align:left">투찰금액 ÷ 기초금액</td><td>90.163%</td></tr>
+            <tr><td>예정가격 대비</td><td style="text-align:left">투찰금액 ÷ 예정가격</td><td>90.195%</td></tr>
+            <tr><td>하한가 대비(여유율)</td><td style="text-align:left">투찰금액 ÷ 낙찰하한가 − 1</td><td>+0.50%</td></tr>
+          </table>
+          <p>이 시뮬레이터는 <b>기초금액 대비</b>와 <b>하한가 대비</b> 두 개만 씁니다.</p>
+        </div>
+      </details>
+
+      <details><summary>1순위 여유율(초과율) · 마크업 b</summary>
+        <div class="body">
+          <p><b>1순위 여유율 = 1순위 낙찰금액 ÷ 낙찰하한가 − 1.</b> 승자가 하한가 위로 얼마나 여유를 뒀는가입니다.</p>
+          <table>
+            <tr><th>구분</th><th>중위 여유율</th><th style="text-align:left">해석</th></tr>
+            <tr><td>시설:건축</td><td>0.584%</td><td style="text-align:left">늘 하한가 +0.5~0.6%</td></tr>
+            <tr><td>시설:기계설비</td><td>0.528%</td><td style="text-align:left">늘 하한가 +0.5~0.53%</td></tr>
+            <tr><td>냉난방기 물품</td><td>0.010%</td><td style="text-align:left">하한가에 딱 붙임(17%는 원단위 일치)</td></tr>
+          </table>
+          <p><b>마크업 b</b>는 우리가 얹는 안전 여유(%). b=0이면 예가를 완벽히 맞혔을 때 100% 이기지만 현실에선 <b>절반이 무효</b>가 됩니다. b=0.5%가 그 균형점입니다.</p>
+          <div class="ex">5억 기계설비: b=0 → 448,570,445원 / b=0.5 → 450,813,297원 / b=0.85 → 452,383,294원</div>
+        </div>
+      </details>
+
+      <details><summary>적격심사 vs 소액 수의계약 · 지역제한</summary>
+        <div class="body">
+          <table>
+            <tr><th>구분</th><th style="text-align:left">방식</th><th>하한율</th></tr>
+            <tr><td>적격심사(경쟁입찰)</td><td style="text-align:left">최저가 + 시공능력·실적 심사</td><td>89.7455</td></tr>
+            <tr><td>소액 수의·견적</td><td style="text-align:left">2인 이상 견적, 최저가</td><td>88.0000</td></tr>
+          </table>
+          <p><b>지역제한</b>: 관내(시·군)는 경쟁이 좁고, 경기도 단위는 3~4배 많고, 전국은 물품에서 주로 씁니다.</p>
+          <div class="ex">표본 구성: 관내 30.8% · 경기도 55.2% · 전국 8.3% · 타 시·군 연합 5.8% (기계설비 관내 38.6%)</div>
+        </div>
+      </details>
+
+      <details><summary>OOS 백테스팅 · 1순위 대체율 · 하한 미달 탈락률</summary>
+        <div class="body">
+          <p><b>OOS(Out-of-Sample) 백테스팅</b>은 과거 데이터를 학습 구간과 검증 구간으로 나눠, 학습에서 정한 규칙을 검증 구간에서만 평가하는 방법입니다. 같은 데이터로 맞추고 채점하면 성적이 부풀려집니다. (우리: 2026-01-02~11-02 학습 398건 → 11-03~11-27 검증 171건)</p>
+          <p><b>1순위 대체율</b> = 그 규칙대로 투찰했다면 실제 1순위 금액을 이겼을 비율(유효 & 1순위금액 미만). 시장 전체 낙찰확률(≈1/참여업체수 ≈ 0.4%)과 <b>다른 개념</b>이며, 전략 우열 비교용 상한 지표입니다.</p>
+          <p><b>하한 미달 탈락률</b> = 실제 사정률이 우리 추정보다 높게 나와 투찰가가 하한가 아래로 떨어질 확률. b=0이면 50% 내외 — <b>이 시장의 최대 손실원인은 패배가 아니라 무효</b>입니다.</p>
+          <div class="ex">기계설비: b=0.50 → 탈락 31.0% / 대체 21.9% · b=0.10 → 탈락 46.3% / 대체 21.6% · b=1.20 → 탈락 11%</div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span> 투찰가 산출 로직 (Step 1~5)</h2>
+      <div class="step"><div class="h">Step 1. 계약방법·업종·규모·지역제한 → 낙찰하한율 L 확정</div>
+        기계설비·10억 미만 건축 0.897455 / 10억 이상 건축 0.887455 / 물품 전국 0.804950 / 물품 지역 0.842450 / 소액 수의 0.880000. <b>공고문 원문이 최우선</b>입니다.</div>
+      <div class="step"><div class="h">Step 2. A값 유무 분기</div>
+        A값은 하한가 공식을 바꾸지 않습니다. 다만 ① 표시 투찰률 대신 금액으로 환산하고(0.54%p 차이), ② 적격심사 점수를 (입찰가−A)/(예가−A)로 확인합니다.</div>
+      <div class="step"><div class="h">Step 3. 기대 사정률 r′ 추정</div>
+        예비가격 15개 공개 → 15개 평균(σ 0.51). 미공개 → 업종 평균(기계 99.965 / 건축 100.026 / 물품 99.776) + 규모·청 보정(참고).</div>
+      <div class="step"><div class="h">Step 4. 백테스트 최적 마크업 b</div>
+        시설:건축 +0.50% · 시설:기계 +0.50% · 물품 +0.00% · 용역 +0.00% (권장범위 0.45~0.60%). 보수 1.15~1.30%(탈락 10%), 공격 0.10%.</div>
+      <div class="step"><div class="h">Step 5. 금액 확정 + 안전장치</div>
+        <span class="mono">P = floor(기초금액 × r′/100 × L × (1+b/100))</span> — <b>반올림 금지, 원단위 내림</b>.<br>
+        안전장치: <span class="mono">기초 × (r′−0.3%)/100 × L ≤ P ≤ 기초 × (r′+0.8%)/100 × L</span></div>
+
+      <h2 style="margin-top:18px"><span class="n">3</span> 의사코드</h2>
+<pre>def decide(base, kind, region="경기", a_value=None, reserve15=None, b=None):
+    # Step 1 — 하한율
+    if kind == "건축":
+        L = 0.887455 if base >= 1_000_000_000 else 0.897455
+    elif kind == "물품":
+        L = 0.804950 if region == "전국" else 0.842450
+    elif kind == "수의":
+        L = 0.880000
+    else:                      # 기계설비
+        L = 0.897455
+
+    # Step 3 — 사정률 추정 (예비가격 공개가 최우선)
+    r_hat = sum(reserve15)/len(reserve15) if reserve15 else R_HAT[kind]
+    sigma = 0.512 if reserve15 else 0.72
+
+    # Step 4 — 마크업
+    b = B_REC[kind] if b is None else b      # 시설 0.50 / 물품 0.00
+
+    # Step 5 — 금액 (원단위 내림)
+    han   = base * r_hat/100 * L
+    price = math.floor(han * (1 + b/100))
+    return dict(han=round(han), price=price, rate=price/base*100,
+                r_hat=r_hat, b=b, L=L, sigma=sigma)</pre>
+      <p class="hint">엑셀: <span class="mono">=ROUNDDOWN(B2*B3/100*B4*(1+B5/100),0)</span></p>
+
+      <h2 style="margin-top:18px"><span class="n">4</span> 자주 하는 실수 5가지</h2>
+      <div class="body" style="font-size:13px;padding:0">
+        <p>1. <b>반올림</b>했다 → ROUNDDOWN. 0.5% 여유를 몇 원씩 갉아먹습니다.</p>
+        <p>2. <b>A값 공고에서 표시 투찰률</b>을 그대로 비교했다 → 0.54%p 어긋납니다.</p>
+        <p>3. <b>물품에 0.5% 마크업</b>을 얹었다 → 대체율 1.2% → 0.6%, 사실상 낙찰 불가.</p>
+        <p>4. <b>"경쟁률 높으니 더 깎자"</b> → 경쟁률과 사정률 상관 0.066. 경쟁은 가격을 낮추지 않고 당첨 확률만 낮춥니다.</p>
+        <p>5. <b>한 번 정한 b를 계속 쓴다</b> → 최근 3개월 중위 여유율로 월 1회 갱신(2026-11: 건축 0.58 / 기계 0.53 / 물품 0.01).</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">5</span> 데이터가 말하지 않는 것</h2>
+      <p style="font-size:12.5px;margin:0">
+        · 표본은 계정 업종 4종(건축·대형기계가스설비·기계설비·가스1) 한정 — 전기·소방·통신은 범위 밖.<br>
+        · 1순위만 관측된다(2~5순위·전체 투찰 분포 없음).<br>
+        · 원본 엑셀출력에 낙찰업체 소재지·대표자 항목이 없다(미수집).<br>
+        · 2026년 단일 연도 — 예가 수준의 경기 사이클은 분리 불가.<br>
+        · 최적 b는 경쟁자의 관행(0.5% 여유)에 의존한다. 남들이 0.2%로 내리면 0.5%는 지는 투찰이 된다.
+      </p>
+    </div>
+  </div>
+
+  <div class="foot">
+    데이터: HKBID 입찰결과 576건(분석 569건) · 2026-01-02 ~ 2026-11-27 · 발주처 "경기도교육청"<br>
+    이 도구는 과거 분포에 기반한 참고 자료입니다. 최종 투찰 판단과 책임은 투찰자에게 있습니다.
+  </div>
+</div>
+
+<script src="./data.js"></script>
+<script>
+const DATA = {"segments":["시설:건축","시설:기계","물품","용역/기타"],"offices":["수원","성남","안양과천","부천","광명","평택","동두천양주","안성","화성오산","군포의왕","의정부","고양","구리남양주","용인","파주","이천","김포","광주하남","포천","여주","양평","가평","연천","안산","시흥","본청","단위학교"],"officeStats":{"수원":{"n":28,"mu":99.857,"plus":42.9,"minus":57.1,"bias":-14.3,"nae":50.0,"mech":1,"med_y":0.484},"성남":{"n":20,"mu":99.819,"plus":40.0,"minus":60.0,"bias":-20.0,"nae":30.0,"mech":5,"med_y":0.551},"안양과천":{"n":8,"mu":99.427,"plus":37.5,"minus":62.5,"bias":-25.0,"nae":25.0,"mech":0,"med_y":0.316},"부천":{"n":23,"mu":100.026,"plus":43.5,"minus":56.5,"bias":-13.0,"nae":17.4,"mech":6,"med_y":0.441},"광명":{"n":19,"mu":99.822,"plus":42.1,"minus":57.9,"bias":-15.8,"nae":15.8,"mech":4,"med_y":0.544},"평택":{"n":15,"mu":99.58,"plus":26.7,"minus":73.3,"bias":-46.7,"nae":60.0,"mech":4,"med_y":0.467},"동두천양주":{"n":13,"mu":100.097,"plus":69.2,"minus":30.8,"bias":38.5,"nae":38.5,"mech":2,"med_y":0.639},"안성":{"n":14,"mu":99.868,"plus":42.9,"minus":57.1,"bias":-14.3,"nae":28.6,"mech":0,"med_y":0.496},"화성오산":{"n":44,"mu":99.791,"plus":38.6,"minus":61.4,"bias":-22.7,"nae":56.8,"mech":9,"med_y":0.54},"군포의왕":{"n":12,"mu":99.884,"plus":50.0,"minus":50.0,"bias":0.0,"nae":33.3,"mech":3,"med_y":0.393},"의정부":{"n":15,"mu":100.045,"plus":46.7,"minus":53.3,"bias":-6.7,"nae":60.0,"mech":2,"med_y":0.595},"고양":{"n":16,"mu":99.82,"plus":31.2,"minus":68.8,"bias":-37.5,"nae":31.2,"mech":1,"med_y":0.03},"구리남양주":{"n":21,"mu":100.188,"plus":66.7,"minus":33.3,"bias":33.3,"nae":28.6,"mech":6,"med_y":0.475},"용인":{"n":53,"mu":100.022,"plus":54.7,"minus":45.3,"bias":9.4,"nae":28.3,"mech":16,"med_y":0.453},"파주":{"n":31,"mu":99.924,"plus":48.4,"minus":51.6,"bias":-3.2,"nae":22.6,"mech":11,"med_y":0.439},"이천":{"n":8,"mu":100.293,"plus":62.5,"minus":37.5,"bias":25.0,"nae":50.0,"mech":1,"med_y":0.645},"김포":{"n":29,"mu":100.158,"plus":65.5,"minus":34.5,"bias":31.0,"nae":44.8,"mech":13,"med_y":0.536},"광주하남":{"n":14,"mu":99.848,"plus":42.9,"minus":57.1,"bias":-14.3,"nae":42.9,"mech":2,"med_y":0.077},"포천":{"n":18,"mu":99.857,"plus":33.3,"minus":66.7,"bias":-33.3,"nae":22.2,"mech":5,"med_y":0.445},"여주":{"n":10,"mu":99.9,"plus":50.0,"minus":50.0,"bias":0.0,"nae":50.0,"mech":5,"med_y":0.56},"양평":{"n":8,"mu":99.842,"plus":50.0,"minus":50.0,"bias":0.0,"nae":75.0,"mech":1,"med_y":0.636},"가평":{"n":7,"mu":100.416,"plus":57.1,"minus":42.9,"bias":14.3,"nae":0.0,"mech":1,"med_y":0.013},"연천":{"n":3,"mu":100.099,"plus":66.7,"minus":33.3,"bias":33.3,"nae":33.3,"mech":1,"med_y":0.413},"안산":{"n":27,"mu":99.652,"plus":40.7,"minus":59.3,"bias":-18.5,"nae":44.4,"mech":7,"med_y":0.314},"시흥":{"n":11,"mu":100.01,"plus":54.5,"minus":45.5,"bias":9.1,"nae":54.5,"mech":6,"med_y":0.558},"본청":{"n":11,"mu":100.116,"plus":45.5,"minus":54.5,"bias":-9.1,"nae":0.0,"mech":4,"med_y":0.537},"단위학교":{"n":81,"mu":99.926,"plus":45.7,"minus":54.3,"bias":-8.6,"nae":0.0,"mech":15,"med_y":0.529}},"segStats":{"시설:건축":{"n":248,"mu":100.026,"sd":0.718},"시설:기계":{"n":132,"mu":99.965,"sd":0.702},"물품":{"n":167,"mu":99.776,"sd":0.729},"용역/기타":{"n":22,"mu":99.716,"sd":0.72}},"bucketStats":{"1억 미만":{"n":101,"mu":99.851,"sd":0.722,"modeR":99.2,"modeY":0.0,"b":0.55,"drop":28.84,"win":21.33,"ymed":0.558,"nFac":43},"1~3억":{"n":181,"mu":99.892,"sd":0.744,"modeR":99.5,"modeY":0.0,"b":0.6,"drop":28.82,"win":22.03,"ymed":0.594,"nFac":115},"3~5억":{"n":108,"mu":99.908,"sd":0.781,"modeR":99.7,"modeY":0.4,"b":0.5,"drop":32.21,"win":19.06,"ymed":0.485,"nFac":92},"5~10억":{"n":91,"mu":99.933,"sd":0.703,"modeR":99.4,"modeY":0.5,"b":0.55,"drop":29.36,"win":21.37,"ymed":0.565,"nFac":67},"10억 이상":{"n":88,"mu":100.101,"sd":0.619,"modeR":99.9,"modeY":0.5,"b":0.6,"drop":24.12,"win":25.54,"ymed":0.589,"nFac":63}},"groupStats":{"시설:건축|1억 미만":{"n":13,"mu":99.772,"sd":0.915,"ymed":0.536},"시설:건축|1~3억":{"n":66,"mu":100.11,"sd":0.721,"ymed":0.573},"시설:건축|3~5억":{"n":59,"mu":99.958,"sd":0.775,"ymed":0.582},"시설:건축|5~10억":{"n":55,"mu":99.998,"sd":0.738,"ymed":0.595},"시설:건축|10억 이상":{"n":55,"mu":100.088,"sd":0.567,"ymed":0.598},"시설:기계|1억 미만":{"n":30,"mu":100.078,"sd":0.553,"ymed":0.602},"시설:기계|1~3억":{"n":49,"mu":99.798,"sd":0.733,"ymed":0.677},"시설:기계|3~5억":{"n":33,"mu":100.045,"sd":0.724,"ymed":0.45},"시설:기계|5~10억":{"n":12,"mu":100.061,"sd":0.674,"ymed":0.489},"시설:기계|10억 이상":{"n":8,"mu":100.093,"sd":0.927,"ymed":0.547},"물품|1억 미만":{"n":44,"mu":99.742,"sd":0.728,"ymed":0.068},"물품|1~3억":{"n":58,"mu":99.763,"sd":0.754,"ymed":0.009},"물품|3~5억":{"n":16,"mu":99.445,"sd":0.794,"ymed":0.014},"물품|5~10억":{"n":24,"mu":99.719,"sd":0.61,"ymed":0.001},"물품|10억 이상":{"n":25,"mu":100.133,"sd":0.643,"ymed":0.002},"용역/기타|1억 미만":{"n":14,"mu":99.781,"sd":0.795,"ymed":0.02},"용역/기타|1~3억":{"n":8,"mu":99.601,"sd":0.599,"ymed":0.033}},"segB":{"시설:건축":{"b":0.5,"drop":31.35,"win":21.94,"medY":0.584,"sigma":0.718,"mu":100.026},"시설:기계":{"b":0.5,"drop":30.96,"win":21.88,"medY":0.528,"sigma":0.702,"mu":99.965},"물품":{"b":0.0,"drop":50.13,"win":2.38,"medY":0.01,"sigma":0.729,"mu":99.776},"용역/기타":{"b":0.0,"drop":51.74,"win":3.5,"medY":0.027,"sigma":0.738,"mu":99.719}},"buckets":[["1억 미만",0,100000000.0],["1~3억",100000000.0,300000000.0],["3~5억",300000000.0,500000000.0],["5~10억",500000000.0,1000000000.0],["10억 이상",1000000000.0,Infinity]],"L":{"table":[89.7455,88.7455,80.495,84.245,88.0,87.7445],"seg":{"시설:건축":0,"시설:기계":0,"물품":2,"용역/기타":5}},"mode":{"사정률_전체":[100.1,37],"사정률_시설":[99.4,27],"사정률_물품":[99.8,11],"여유율_전체":[0.0,160],"여유율_시설":[0.5,118],"여유율_물품":[0.0,144],"여유율_시설_상위3":[{"bin":0.5,"n":118},{"bin":0.6,"n":86},{"bin":0.4,"n":83}]},"kpi":{"all":{"건수":569,"기초금액합":302682928860,"낙찰액합":265931859400,"평균사정률":99.9267,"사정률표준편차":0.7248,"평균낙찰률":88.1308,"평균경쟁률":548.4,"경쟁률중위":255.0,"평균여유율":0.4577,"여유율중위":0.495,"플러스비중":47.1,"관내비중":30.76,"총낙찰률_금액":87.8582},"mech":{"건수":132,"기초금액합":47564974048,"낙찰액합":42772600524,"평균사정률":99.9652,"사정률표준편차":0.7023,"평균낙찰률":90.2143,"평균경쟁률":382.5,"경쟁률중위":106.0,"평균여유율":0.625,"여유율중위":0.5275,"플러스비중":50.76,"관내비중":38.64,"총낙찰률_금액":89.9246},"build":{"건수":248,"기초금액합":184625877950,"낙찰액합":165775080992,"평균사정률":100.0262,"사정률표준편차":0.7177,"평균낙찰률":90.1648,"평균경쟁률":773.5,"경쟁률중위":987.0,"평균여유율":0.6439,"여유율중위":0.5839,"플러스비중":51.21,"관내비중":33.87,"총낙찰률_금액":89.7897},"goods":{"건수":167,"기초금액합":68430798062,"낙찰액합":55582764358,"평균사정률":99.7762,"사정률표준편차":0.729,"평균낙찰률":83.5062,"평균경쟁률":411.1,"경쟁률중위":250.0,"평균여유율":0.0903,"여유율중위":0.0097,"플러스비중":39.52,"관내비중":23.35,"총낙찰률_금액":81.2248}},"rows":[[0,14,696408000,100.059,90.39,0,1],[0,11,403073000,100.918,91.315,0,1],[0,10,220730000,100.629,90.847,0,1],[0,4,299770000,99.459,89.854,0,1],[0,12,256443000,100.561,90.858,0,1],[0,26,694023000,100.464,90.665,0,1],[0,11,74591000,99.283,89.62,0,1],[0,12,451445000,98.53,89.039,0,1],[0,10,270633000,99.99,90.337,0,1],[0,26,627297000,100.564,90.832,0,1],[0,3,1042278000,99.924,90.199,0,1],[0,5,291524000,99.531,89.907,0,1],[0,5,78766000,99.19,89.257,0,1],[0,13,549200000,100.105,90.423,0,1],[0,13,479854000,100.632,90.721,0,1],[0,-1,435884000,98.98,89.338,0,1],[0,-1,442941000,99.468,89.789,0,1],[0,8,424330000,100.208,90.536,0,1],[0,16,55730000,99.193,89.498,0,1],[0,16,363750000,100.71,91.012,0,1],[0,13,261410000,99.802,90.128,0,1],[0,10,309532000,100.62,90.841,0,1],[0,23,489156000,99.9,90.056,0,1],[0,26,841445000,98.256,88.757,0,1],[0,1,725716000,99.464,89.834,0,1],[0,1,308921000,98.772,89.175,0,1],[0,4,528598000,100.175,90.474,0,1],[0,14,986413000,99.425,89.748,0,1],[0,18,189714000,99.742,89.909,0,1],[0,16,229192000,98.758,89.313,0,1],[0,22,159153000,99.264,89.547,0,1],[0,8,809458000,100.514,90.583,0,1],[0,10,1003705000,100.88,91.064,0,1],[0,23,146095000,100.57,90.668,0,1],[0,0,492437000,99.428,89.577,0,1],[0,13,470491000,99.838,89.916,0,1],[0,13,868542000,99.425,89.808,0,1],[0,1,463257000,99.133,89.399,0,1],[0,8,265171000,100.477,90.628,0,1],[0,14,233372000,100.745,91.145,0,1],[0,5,270584000,100.647,90.822,0,1],[0,10,432861000,98.928,89.413,0,1],[0,26,482899000,100.66,90.926,0,1],[0,14,512996000,100.121,90.474,0,1],[0,8,407629000,99.976,90.126,0,1],[0,8,381753000,99.437,89.689,0,1],[0,10,595408000,101.376,91.556,0,1],[0,11,440334000,99.759,90.173,0,1],[0,5,285742000,99.681,89.877,0,1],[0,26,423176000,100.352,94.323,0,1],[0,11,498386000,99.485,89.891,0,1],[0,4,1901571000,99.493,88.738,1,1],[0,26,3677433818,100.224,89.687,1,1],[0,6,265720000,100.374,90.701,0,1],[0,14,229970000,100.129,90.303,0,1],[0,26,1466128000,100.438,89.61,1,1],[0,19,370811000,99.486,89.764,0,1],[0,8,303109000,98.879,89.355,0,1],[0,0,21362000,101.46,91.652,0,1],[0,26,4878284000,98.902,88.442,1,1],[0,8,267752490,99.544,89.787,0,1],[0,3,255002000,101.5,91.668,0,1],[0,26,1347071000,99.737,88.966,1,1],[0,4,3624111000,99.761,88.965,1,1],[0,4,651950000,100.371,90.659,0,1],[0,4,3523664000,100.903,90.161,1,1],[0,26,357769090,101.115,91.235,0,1],[0,26,367047000,98.969,89.204,0,1],[0,13,873159000,100.861,91.079,0,1],[0,1,832121000,100.211,90.522,0,1],[0,26,340376000,101.091,91.202,0,1],[0,13,1412499000,100.049,89.407,1,1],[0,4,681129000,100.501,90.778,0,1],[0,19,961848000,99.163,89.659,0,1],[0,6,482491000,99.558,89.942,0,1],[0,26,2008451000,100.059,89.297,1,1],[0,-1,532585000,99.758,90.061,0,1],[0,26,99572000,99.785,89.756,0,1],[0,24,211002000,99.833,90.078,0,1],[0,0,817275000,100.555,90.718,0,1],[0,4,668758000,98.306,88.705,0,1],[0,20,1003160000,100.047,90.393,0,1],[0,24,1846124000,100.314,89.521,1,1],[0,26,580961702,100.268,90.676,0,1],[0,13,859475000,99.034,89.39,0,1],[0,8,130797000,99.381,89.688,0,1],[0,-1,273515000,101.276,91.425,0,1],[0,13,642391000,99.881,90.153,0,1],[0,8,888322000,100.617,90.797,0,1],[0,0,221313000,99.654,89.864,0,1],[0,26,137055000,98.687,89.2,0,1],[0,3,457845000,100.476,90.608,0,1],[0,4,680254000,99.958,90.129,0,1],[0,13,1041024000,99.81,90.161,0,1],[0,8,159060000,99.582,89.893,0,1],[0,26,71408000,98.822,88.941,0,1],[0,1,146412000,100.756,90.941,0,1],[0,0,290997000,101.475,92.034,0,1],[0,7,489623000,99.791,90.093,0,1],[0,13,473418000,99.733,89.921,0,1],[0,18,595455000,99.911,90.252,0,1],[0,0,187880000,99.7,89.974,0,1],[0,26,926389000,99.473,89.722,0,1],[0,26,448811000,99.685,90.084,0,1],[0,8,1067223000,100.651,90.819,0,1],[0,9,578729000,99.307,89.702,0,1],[0,19,1122873000,100.055,89.343,1,1],[0,3,1349353000,100.207,89.439,1,1],[0,13,1943548000,100.135,89.467,1,1],[0,7,224596000,100.242,90.559,0,1],[0,10,371373000,100.913,91.125,0,1],[0,17,2634325000,99.723,88.979,1,1],[0,26,659750000,100.553,90.656,0,1],[0,15,124375000,101.303,99.964,0,1],[0,14,203610000,100.809,90.984,0,1],[0,8,186941000,99.758,90.011,0,1],[0,26,597884000,101.723,91.71,0,1],[0,17,1083474000,99.34,89.61,0,1],[0,21,2036779000,100.154,89.531,1,1],[0,26,350997000,99.351,89.661,0,1],[0,9,826659000,100.541,90.814,0,1],[0,3,211183000,100.299,90.574,0,1],[0,14,489887000,100.549,90.656,0,1],[0,19,468064000,99.918,90.102,0,1],[0,0,183522000,100.348,90.591,0,1],[0,5,218693000,98.608,88.822,0,1],[0,26,226255000,99.427,89.573,0,1],[0,23,753112000,100.189,90.453,0,1],[0,12,384295000,100.13,90.291,0,1],[0,26,480761600,100.771,90.877,0,1],[0,26,161869000,99.331,89.595,0,1],[0,-1,193426000,100.234,90.416,0,1],[0,25,394041000,99.671,90.082,0,1],[0,26,1060389000,100.12,90.387,0,1],[0,5,97737000,100.632,90.538,0,1],[0,8,457557000,98.379,88.731,0,1],[0,10,227782000,100.174,90.428,0,1],[0,8,117691000,100.772,91.065,0,1],[0,8,200483000,100.261,90.353,0,1],[0,26,2046550000,101.34,90.42,1,1],[0,8,168411000,99.535,89.91,0,1],[0,8,123468000,99.571,89.771,0,1],[0,16,1834423000,99.689,89.076,1,1],[0,26,215424000,100.615,90.847,0,1],[0,8,192370000,99.03,89.361,0,1],[0,7,81563000,98.039,88.962,0,1],[0,2,196243000,100.731,90.852,0,1],[0,2,162006000,100.012,90.412,0,1],[0,12,2584931000,100.34,89.79,1,1],[0,3,214960000,101.27,92.171,0,1],[0,8,209253000,99.478,89.648,0,1],[0,8,1244173000,100.561,89.768,1,1],[0,26,4081574000,99.414,88.852,1,1],[0,8,206882000,100.933,91.077,0,1],[0,7,608139000,99.421,89.742,0,1],[0,7,347042000,99.611,89.775,0,1],[0,18,3346243000,100.197,89.583,1,1],[0,26,877294000,100.293,90.48,0,1],[0,15,309684000,100.704,91.041,0,1],[0,0,207589000,100.866,90.963,0,1],[0,0,220194000,100.394,90.61,0,1],[0,8,1122928000,99.989,89.266,1,1],[0,23,217802000,100.13,90.35,0,1],[0,16,595200000,100.525,90.699,0,1],[0,26,3857138000,99.078,88.623,1,1],[0,12,535093000,100.158,90.499,0,1],[0,26,1087460000,99.793,90.039,0,1],[0,0,1432659000,100.129,89.288,1,1],[0,26,252356000,101.194,91.338,0,1],[0,4,1643693000,99.922,89.242,1,1],[0,10,2026221000,99.13,88.6,1,1],[0,20,386340000,100.144,90.523,0,1],[0,26,2183995000,100.297,89.486,1,1],[0,-1,836452000,100.062,90.185,0,1],[0,1,34878000,100.815,91.103,0,1],[0,7,1540609000,100.856,90.014,1,1],[0,17,723785000,99.523,89.812,0,1],[0,18,748218000,98.838,89.405,0,1],[0,25,531337000,99.868,90.136,0,1],[0,3,530907000,99.36,89.675,0,1],[0,6,1910934000,100.51,89.774,1,1],[0,26,333346000,101.049,91.137,0,1],[0,12,108581000,100.238,90.488,0,1],[0,1,2589515000,99.405,88.767,1,1],[0,26,227834090,100.576,90.541,0,1],[0,12,681756000,99.898,90.213,0,1],[0,23,1133997000,100.3,89.514,1,1],[0,3,156976000,100.769,91.241,0,1],[0,26,120757000,99.686,89.981,0,1],[0,26,650750000,99.694,89.915,0,1],[0,1,301039000,100.276,90.518,0,1],[0,26,1167737640,101.439,90.525,1,1],[0,26,331100000,99.484,89.863,0,1],[0,26,235583000,100.805,90.978,0,1],[0,26,323520000,99.463,89.676,0,1],[0,23,728438000,99.201,89.614,0,1],[0,3,740926000,99.763,89.953,0,1],[0,26,1046643000,100.008,90.235,0,1],[0,26,490665000,100.42,90.566,0,1],[0,7,1133372000,99.946,89.266,1,1],[0,8,1630739000,99.498,88.846,1,1],[0,26,3046733000,99.942,89.16,1,1],[0,19,265966000,100.374,90.605,0,1],[0,26,901868000,101.258,91.271,0,1],[0,18,1511935000,100.547,89.782,1,1],[0,16,1546865000,99.574,88.789,1,1],[0,26,1166669000,98.879,88.272,1,1],[0,6,1778220000,100.671,89.913,1,1],[0,13,398145000,100.903,91.184,0,1],[0,12,492115000,101.543,91.681,0,1],[0,0,36858000,100.359,90.537,0,1],[0,16,1178865000,100.702,89.976,1,1],[0,4,4995035000,100.499,89.718,1,1],[0,2,1990084000,99.942,89.302,1,1],[0,4,258596000,98.931,89.34,0,1],[0,23,817610000,99.385,89.749,0,1],[0,20,166266000,100.985,91.355,0,1],[0,0,2481592000,99.578,88.947,1,1],[0,11,987262000,100.085,90.387,0,1],[0,5,337025000,99.355,89.71,0,1],[0,11,423158000,99.603,90.018,0,1],[0,6,174414000,100.11,90.558,0,1],[0,0,45671000,99.474,89.522,0,1],[0,0,185548000,98.622,88.955,0,1],[0,18,303005000,99.763,90.128,0,1],[0,15,486584000,101.141,91.274,0,1],[0,9,588803000,100.656,90.827,0,1],[0,16,543597000,101.561,91.528,0,1],[0,0,67731000,99.914,90.206,0,1],[0,-1,570148000,101.069,91.199,0,1],[0,5,394860000,99.414,89.645,0,1],[0,18,398123000,99.507,89.858,0,1],[0,7,208862000,99.856,90.192,0,1],[0,13,412844000,100.584,90.678,0,1],[0,13,631555000,99.811,90.158,0,1],[0,16,1066729000,100.925,91.156,0,1],[0,0,487317000,99.385,89.524,0,1],[0,8,435713000,100.613,90.706,0,1],[0,20,186384000,99.24,89.553,0,1],[0,0,22781000,100.073,90.366,0,1],[0,16,1301395000,100.977,90.105,1,1],[0,0,855699000,100.367,90.557,0,1],[0,26,173502520,99.981,90.161,0,1],[0,26,812922000,98.934,89.259,0,1],[0,15,320278000,101.637,92.236,0,1],[0,1,1874535000,99.81,89.107,1,1],[0,0,676661000,99.028,89.445,0,1],[0,2,466490000,98.699,89.126,0,1],[1,18,376837000,99.966,90.1,0,1],[1,25,3639243000,101.326,90.417,1,1],[1,14,381449000,100.48,90.572,0,1],[1,13,482301000,99.359,89.564,0,1],[1,26,346737000,100.541,90.61,0,1],[1,18,374043000,100.133,90.249,0,1],[1,14,142653000,101.056,91.449,0,1],[1,16,133820000,99.571,90.263,0,1],[1,24,94651000,99.069,89.695,0,1],[1,26,18240000,99.435,89.257,0,0],[1,3,530224000,100.507,90.649,0,1],[1,23,114246000,98.903,89.127,0,1],[1,3,496316000,99.341,89.539,0,1],[1,3,550530000,100.237,90.344,0,1],[1,14,313205000,99.538,89.94,0,1],[1,22,334273000,100.444,90.516,0,1],[1,13,457921000,99.353,89.562,0,1],[1,8,138955000,100.095,90.504,0,1],[1,11,339410000,100.458,90.732,0,1],[1,4,413318000,99.276,89.498,0,1],[1,19,166143000,100.075,90.397,0,1],[1,3,478969000,99.651,89.845,0,1],[1,3,420373000,99.736,89.903,0,1],[1,26,236479000,100.248,90.465,0,1],[1,12,377798000,100.811,90.898,0,1],[1,12,440951000,100.87,90.941,0,1],[1,13,64029000,100.229,90.582,0,1],[1,13,128057000,101.398,92.137,0,1],[1,23,122367000,100.279,90.366,0,1],[1,23,107079000,100.815,96.513,0,1],[1,23,115678000,98.422,89.196,0,1],[1,23,32309000,99.102,89.219,0,1],[1,23,59734000,99.996,89.913,0,1],[1,26,245291000,99.644,89.89,0,1],[1,16,18724000,100.203,90.602,0,1],[1,16,81073000,99.285,89.885,0,1],[1,16,545123000,99.413,89.637,0,1],[1,13,68624000,100.538,91.096,0,1],[1,6,141955000,99.888,90.224,0,1],[1,19,143091000,100.275,90.37,0,1],[1,1,293909000,100.707,90.903,0,1],[1,25,1940852000,99.391,88.716,1,1],[1,5,2078819000,99.483,88.768,1,1],[1,5,2049622000,98.829,88.199,1,1],[1,5,2352994000,100.007,89.226,1,1],[1,25,1497981000,100.006,89.227,1,1],[1,1,75884000,99.019,89.145,0,1],[1,13,679482000,99.785,90.019,0,1],[1,8,50094000,99.974,90.455,0,1],[1,4,584002000,99.417,89.672,0,1],[1,0,490319000,99.352,89.583,0,1],[1,20,138952000,100.379,90.624,0,1],[1,16,146800000,100.442,91.225,0,1],[1,16,419217000,100.103,90.241,0,1],[1,16,315408500,100.727,90.782,0,1],[1,13,408035000,100.547,90.683,0,1],[1,26,110989420,98.866,89.494,0,1],[1,13,155438000,100.743,91.397,0,1],[1,8,173987000,98.792,89.387,0,1],[1,13,525377000,100.647,90.748,0,1],[1,13,463242000,100.701,90.84,0,1],[1,8,258115000,100.055,90.485,0,1],[1,8,165487000,99.122,89.654,0,1],[1,8,292387000,99.365,89.864,0,1],[1,19,122453000,99.697,90.076,0,1],[1,8,136840000,100.124,90.561,0,1],[1,8,66097000,99.811,90.17,0,1],[1,26,594018408,101.29,91.375,0,1],[1,13,25949000,100.81,90.944,0,1],[1,13,467588000,99.574,89.764,0,1],[1,13,85925000,99.698,89.948,0,1],[1,25,1644444000,101.511,90.605,1,1],[1,26,241582000,99.529,89.884,0,1],[1,16,173197000,98.392,89.029,0,1],[1,10,142023000,99.245,89.35,0,1],[1,13,106920000,100.68,90.967,0,1],[1,9,62570000,100.063,90.074,0,1],[1,13,81125000,100.535,90.808,0,1],[1,26,89526420,100.288,90.489,0,1],[1,12,94170000,100.133,90.113,0,1],[1,1,117739000,99.825,89.906,0,1],[1,26,538144000,100.91,90.973,0,1],[1,16,273460000,100.283,90.378,0,1],[1,1,79989000,101.011,91.471,0,1],[1,19,575520000,99.769,89.992,0,1],[1,16,154021000,101.096,91.012,0,1],[1,16,97954600,100.2,90.588,0,1],[1,24,20140000,100.076,90.053,0,1],[1,19,1788731000,100.189,89.38,1,1],[1,26,295438000,99.894,90.198,0,1],[1,23,111411000,99.896,90.42,0,1],[1,12,95055000,99.74,89.868,0,1],[1,9,266131000,98.939,89.495,0,1],[1,17,31685000,100.092,90.128,0,1],[1,26,144174000,98.823,89.216,0,1],[1,3,120428000,99.669,89.757,0,1],[1,5,30635000,99.785,89.799,0,1],[1,26,288547000,99.358,89.657,0,1],[1,10,265258000,99.749,90.106,0,1],[1,17,81854000,100.981,91.298,0,1],[1,13,147920000,99.604,90.235,0,1],[1,6,142212700,98.723,89.335,0,1],[1,-1,134363000,99.943,89.993,0,1],[1,12,504783000,99.177,89.481,0,1],[1,16,66680000,100.148,90.506,0,1],[1,1,307690000,99.936,90.163,0,1],[1,26,229652000,98.481,88.857,0,1],[1,26,124329000,100.053,90.589,0,1],[1,24,72023000,100.984,91.426,0,1],[1,24,159876000,100.295,90.683,0,1],[1,24,71973000,100.345,90.827,0,1],[1,24,106914000,99.46,90.001,0,1],[1,8,267043000,99.727,89.95,0,1],[1,15,624200000,100.156,90.318,0,1],[1,14,91096000,100.52,90.679,0,1],[1,18,376376000,100.529,90.626,0,1],[1,16,206844000,100.492,90.838,0,1],[1,14,391765000,100.136,90.3,0,1],[1,9,70132000,100.619,90.805,0,1],[1,18,289970000,100.109,90.246,0,1],[1,21,368077000,101.865,91.829,0,1],[1,12,488761000,100.472,90.583,0,1],[1,18,410687000,99.909,90.09,0,1],[1,4,350088000,100.808,90.9,0,1],[1,14,463797000,99.796,89.954,0,1],[1,14,410125000,98.43,88.763,0,1],[1,14,399887000,99.763,89.926,0,1],[1,14,509047000,99.425,89.621,0,1],[1,14,409589000,100.555,90.645,0,1],[1,4,135390000,98.862,89.457,0,1],[1,14,317385000,98.325,88.665,0,1],[1,26,65945000,99.664,90.142,0,1],[2,14,234442000,99.322,83.677,3,0],[2,14,234517000,100.868,85.002,3,0],[2,12,621766000,99.593,80.167,2,0],[2,1,758866000,99.115,79.783,2,0],[2,18,400336000,100.362,80.789,2,0],[2,9,165974000,98.664,83.15,3,0],[2,18,151286000,98.937,83.349,3,0],[2,14,291712000,99.888,80.412,2,0],[2,14,342859000,100.427,80.858,2,0],[2,14,209212000,100.168,84.389,3,0],[2,18,880117000,99.627,80.195,2,0],[2,24,115639000,100.356,84.554,3,0],[2,0,820338000,99.477,80.076,2,0],[2,13,283276000,99.491,80.102,2,0],[2,13,1150867000,100.85,81.18,2,0],[2,7,1182506000,99.739,80.289,2,0],[2,1,39308000,100.436,88.384,4,0],[2,13,106197000,98.802,83.273,3,0],[2,13,133631000,101.144,85.217,3,0],[2,13,98973000,100.514,88.473,4,0],[2,18,994788000,99.909,80.422,2,0],[2,16,1178789000,99.746,80.295,2,0],[2,13,283027000,98.782,79.543,2,0],[2,2,594158000,100.285,80.736,2,0],[2,13,848568000,100.573,80.963,2,0],[2,0,73675000,99.297,87.419,4,0],[2,20,53722000,99.837,88.0,4,0],[2,7,1004707000,100.169,80.634,2,0],[2,2,394384000,98.323,79.232,2,0],[2,22,121083980,100.588,84.745,3,0],[2,15,489813000,99.317,79.965,2,0],[2,3,640822000,99.863,80.386,2,0],[2,8,54723000,99.22,87.347,4,0],[2,8,65300000,100.119,88.176,4,0],[2,1,1574518000,100.243,80.691,2,0],[2,13,1407710000,101.35,81.582,2,0],[2,13,82413000,100.014,88.032,4,0],[2,5,526291000,98.498,79.368,2,0],[2,9,346894000,99.768,80.309,2,0],[2,1,1125975000,98.763,79.52,2,0],[2,3,1215366000,99.549,80.132,2,0],[2,6,74921000,100.801,88.8,4,0],[2,8,94894250,99.528,87.744,4,0],[2,17,85322000,99.508,87.592,4,0],[2,14,262861500,99.412,80.033,2,0],[2,13,148675000,99.308,83.716,3,0],[2,7,52236000,98.907,83.345,3,0],[2,9,38311900,100.959,88.932,4,0],[2,14,293142000,98.797,79.532,2,0],[2,-1,272314000,99.993,80.534,2,0],[2,16,673940000,100.242,80.69,2,0],[2,13,268171000,100.047,80.535,2,0],[2,8,53261000,100.185,88.2,4,0],[2,16,98303000,101.168,89.085,4,0],[2,14,326326070,99.893,80.421,2,0],[2,11,105483000,100.736,88.665,4,0],[2,11,144996000,99.485,83.814,3,0],[2,11,139358000,98.955,83.371,3,0],[2,11,191131000,99.978,84.228,3,0],[2,11,446224000,98.987,79.691,2,0],[2,11,261803000,100.102,80.579,2,0],[2,26,335783000,98.706,81.944,2,0],[2,11,240985000,99.871,84.14,3,0],[2,3,182123700,99.534,83.867,3,0],[2,17,2191256000,99.936,80.446,2,0],[2,25,1227312000,99.987,80.485,2,0],[2,25,1045840000,100.654,81.022,2,0],[2,1,127942000,99.148,83.534,3,0],[2,23,755568000,100.874,81.199,2,0],[2,3,83200000,99.5,87.567,4,0],[2,12,269932000,100.057,80.544,2,0],[2,26,101684000,100.243,84.457,3,0],[2,3,104598000,99.231,87.335,4,0],[2,3,72840000,100.439,88.39,4,0],[2,3,53749000,99.612,87.673,4,0],[2,14,79302000,99.377,87.707,4,0],[2,26,71876000,98.731,86.994,4,0],[2,6,170857000,100.316,84.512,3,0],[2,26,343299548,99.606,80.179,2,0],[2,26,108363994,99.457,87.528,4,0],[2,14,470426000,99.737,80.295,2,0],[2,24,178310000,99.975,84.245,3,0],[2,26,102288000,100.822,88.746,4,0],[2,8,1030770000,100.653,81.023,2,0],[2,21,214926000,99.529,83.856,3,0],[2,17,130525000,98.8,83.296,3,0],[2,0,230192000,98.199,82.898,3,0],[2,26,545634100,100.316,80.825,2,0],[2,13,288599000,100.258,80.707,2,0],[2,21,197114000,101.15,85.241,3,0],[2,18,102655000,99.772,87.962,4,0],[2,0,1060129000,98.644,79.416,2,0],[2,25,1239905000,100.088,80.567,2,0],[2,25,1027789000,99.144,79.806,2,0],[2,0,477773000,100.595,80.989,2,0],[2,13,65133000,98.249,86.893,4,0],[2,6,151329000,100.073,84.316,3,0],[2,6,1758937000,100.753,81.11,2,0],[2,6,1182986000,100.228,80.68,2,0],[2,5,132862000,99.573,83.887,3,0],[2,14,1523424530,99.868,80.389,2,0],[2,2,373615000,98.463,79.262,2,0],[2,12,210193000,100.552,84.722,3,0],[2,12,151614000,101.732,88.523,3,0],[2,17,108638303,98.832,87.003,4,0],[2,13,72118000,100.485,88.497,4,0],[2,13,292059000,99.172,79.831,2,0],[2,12,1121203000,100.594,80.974,2,0],[2,13,98105000,100.186,88.173,4,0],[2,20,28457000,98.554,87.694,4,0],[2,23,251712000,98.533,83.031,3,0],[2,26,110756000,99.771,84.052,3,0],[2,26,203534000,99.109,83.495,3,0],[2,23,93445000,100.088,88.345,4,0],[2,7,67233000,101.017,85.113,3,0],[2,25,54326000,99.625,87.67,4,0],[2,0,553276000,99.828,80.357,2,0],[2,26,78711000,99.288,87.503,4,0],[2,17,284651000,100.18,80.644,2,0],[2,13,903941000,100.151,80.618,2,0],[2,17,1286493000,100.492,80.897,2,0],[2,10,691239000,100.346,80.775,2,0],[2,16,526637000,99.606,80.185,2,0],[2,17,43214000,99.612,87.73,4,0],[2,17,97648000,100.407,88.488,4,0],[2,12,74642000,98.971,87.508,4,0],[2,21,105298000,99.736,87.776,4,0],[2,15,71177000,99.906,88.0,4,0],[2,-1,1037327000,100.231,80.681,2,0],[2,13,81031000,98.629,87.027,4,0],[2,13,67819000,101.115,89.045,4,0],[2,13,45717000,99.001,87.132,4,0],[2,13,92290000,99.147,87.283,4,0],[2,8,49946000,98.961,87.586,4,0],[2,8,1349994000,100.764,81.118,2,0],[2,8,35514000,99.886,88.084,4,0],[2,26,197730300,99.81,84.088,3,0],[2,7,50232000,100.108,84.35,3,0],[2,11,79141000,99.893,87.925,4,0],[2,26,557617000,99.243,79.887,2,0],[2,26,243500000,99.55,83.868,3,0],[2,8,317793000,98.464,79.259,2,0],[2,23,83241000,100.138,88.148,4,0],[2,23,388716000,98.444,79.314,2,0],[2,23,841202000,99.367,79.986,2,0],[2,23,725708000,98.635,79.402,2,0],[2,21,161283000,99.234,83.608,3,0],[2,21,194479000,101.24,85.301,3,0],[2,23,180628000,99.217,83.591,3,0],[2,23,959401000,98.786,79.521,2,0],[2,23,1182822000,99.911,80.433,2,0],[2,23,1102930000,100.282,80.722,2,0],[2,23,1043963000,100.698,81.058,2,0],[2,24,576099000,99.406,80.017,2,0],[2,8,508950000,99.756,80.306,2,0],[2,0,45079000,99.33,87.766,4,0],[2,9,711474000,100.325,80.757,2,0],[2,10,105213000,98.881,87.256,4,0],[2,4,688533000,99.433,80.039,2,0],[2,4,204996000,100.03,84.271,3,0],[2,14,93856177,99.244,87.354,4,0],[2,26,485885000,99.629,80.197,2,0],[2,26,472865000,100.4,80.819,2,0],[2,10,55653000,99.851,87.884,4,0],[2,16,221681000,100.638,84.783,3,0],[2,9,55223000,98.821,87.383,4,0],[2,26,172890710,100.199,84.417,3,0],[3,26,109296000,99.654,89.993,0,1],[3,14,54076800,100.771,88.735,4,0],[3,15,39431000,98.178,87.151,4,0],[3,4,36052000,100.511,88.461,4,0],[3,17,91258000,100.446,88.417,4,0],[3,11,185896000,99.529,87.365,5,0],[3,8,220822000,98.544,83.169,3,0],[3,20,20800000,99.55,89.65,0,0],[3,2,79991000,98.961,87.202,4,0],[3,16,59712000,100.215,88.197,4,0],[3,5,91258000,100.465,88.411,4,0],[3,1,132944000,99.539,87.359,5,0],[3,0,183643000,100.472,88.176,5,0],[3,10,58585000,99.968,87.979,4,0],[3,13,158857000,99.084,86.977,5,0],[3,18,31600000,99.675,87.726,4,0],[3,23,93511000,98.551,87.214,4,0],[3,12,152097000,99.837,87.61,5,0],[3,7,27039000,100.447,88.403,4,0],[3,6,56400000,99.256,87.443,4,0],[3,3,108158000,100.153,88.16,4,0],[3,9,69852000,99.947,87.953,4,0]],"notices":[{"id":"R26BK01847754-000","nm":"성심학교 교사동 화장실 환경개선 건축·설비공사 제한경쟁입찰 공고","org":"단위학교","k":"건축","base":580213000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847754"},{"id":"R26BK01852772-000","nm":"부천부흥초 교사동 창호교체공사(계속비)","org":"부천","k":"건축","base":559367000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/긴급/A값/상호","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01852772"},{"id":"R26BK01847035-000","nm":"[긴급] 성안초 교사동 천장설치 및 샌드위치패널 개선공사(계속비) 입찰 공고","org":"안산","k":"건축","base":486121000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값/상호","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847035"},{"id":"R26BK01849595-000","nm":"[긴급]당수초 천장텍스설치공사(계속비)","org":"수원","k":"건축","base":451879000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값/상호","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01849595"},{"id":"R26BK01851797-000","nm":"[긴급] 수원금곡초 천장텍스 설치공사(계속비)","org":"수원","k":"건축","base":423371000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01851797"},{"id":"R26BK01853820-000","nm":"포곡고 화장실 환경개선공사(2차)","org":"용인","k":"건축","base":402005500,"rg":"경기 용인시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853820"},{"id":"R26BK01845709-000","nm":"용인한빛초 도서관 이전 리모델링 공사","org":"용인","k":"건축","base":369683000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01845709"},{"id":"R26BK01851408-000","nm":"[긴급] 매현중 외 1교(산남초) 천장텍스 설치공사[계속비]","org":"수원","k":"건축","base":347558000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01851408"},{"id":"R26BK01853717-000","nm":"[긴급] 안산석수초 교사동 천장설치공사(계속비) 입찰 공고","org":"안산","k":"건축","base":341387000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853717"},{"id":"R26BK01845646-000","nm":"송운중 천장텍스 설치공사 제한경쟁 입찰공고","org":"시흥","k":"건축","base":326543000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01845646"},{"id":"R26BK01846984-000","nm":"상도중 천장개선공사(계속비)","org":"부천","k":"건축","base":319836000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01846984"},{"id":"R26BK01844166-000","nm":"조원중 교실출입문 교체공사","org":"수원","k":"건축","base":278886000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01844166"},{"id":"R26BK01848336-000","nm":"오산고현초 화장실 보수공사","org":"화성오산","k":"건축","base":265324000,"rg":"경기 오산시,경기 화성시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01848336"},{"id":"R26BK01853692-000","nm":"[긴급] 초당초 천장설치공사(계속비) 입찰 공고","org":"안산","k":"건축","base":263685000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853692"},{"id":"R26BK01840531-000","nm":"[긴급] 태을초 천장설치공사(계속비)","org":"군포의왕","k":"건축","base":252815000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01840531"},{"id":"R26BK01853674-000","nm":"[긴급] 안산진흥초 교사동 천장설치공사(계속비) 입찰 공고","org":"안산","k":"건축","base":231077000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853674"},{"id":"R26BK01843937-000","nm":"송죽초 천장텍스 설치공사[계속비]","org":"수원","k":"건축","base":230133000,"rg":"경기","close":"26-11-30 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01843937"},{"id":"R26BK01853541-000","nm":"의정부초 외 2교(금오초, 발곡중) 샌드위치패널 개선공사","org":"의정부","k":"건축","base":187493000,"rg":"경기 남양주시,경기 양주시,경기 의정부시,경기 포천시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853541"},{"id":"R26BK01851534-000","nm":"용인한빛초 별관동 화장실 환경개선공사","org":"용인","k":"건축","base":185765000,"rg":"경기 용인시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01851534"},{"id":"R26BK01847639-000","nm":"천천고 천장텍스 설치공사(계속비)","org":"수원","k":"건축","base":168238000,"rg":"경기 수원시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847639"},{"id":"R26BK01844822-000","nm":"경기과학고 남자기숙사(학습관) 화장실 개선공사","org":"수원","k":"건축","base":142834000,"rg":"경기 수원시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01844822"},{"id":"R26BK01845667-000","nm":"군서미래국제학교 드라이비트 및 샌드위치패널 개선공사 2인 이상 견적제출 수의계약 안내공고","org":"시흥","k":"건축","base":140962000,"rg":"경기 시흥시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01845667"},{"id":"R26BK01848471-000","nm":"고삼초 교사1호동 장애인용 승강기 증축공사 시행(계속비)","org":"안성","k":"건축","base":120328000,"rg":"경기 안성시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01848471"},{"id":"R26BK01847944-000","nm":"포천중 체육관 화장실 환경개선공사","org":"포천","k":"건축","base":117761000,"rg":"경기 동두천시,경기 양주시,경기 의정부시,경기 포천시,경기 연천군","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847944"},{"id":"R26BK01849364-000","nm":"동수원중 냉난방 개선 부대공사[계속비]","org":"수원","k":"기계설비","base":73047000,"rg":"경기 수원시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01849364"},{"id":"R26BK01847224-000","nm":"지평초 외 1교(청운초) 천장텍스 설치공사","org":"양평","k":"건축","base":68387000,"rg":"경기 광주시,경기 양평군,경기 여주시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847224"},{"id":"R26BK01850409-000","nm":"녹양중 동측 화장실 냉난방기 구매 및 설치 소액수의 견적 제출 안내 공고","org":"의정부","k":"물품","base":66860640,"rg":"경기 남양주시,경기 양주시,경기 의정부시,경기 포천시","close":"26-11-30 10:00","tag":"전자/수의","rate":88.0,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01850409"},{"id":"R26BK01853819-000","nm":"안산광덕초 교사동 천장설치공사(계속비) 전자견적 제출 안내 공고","org":"안산","k":"건축","base":66263000,"rg":"경기 안산시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853819"},{"id":"R26BK01846160-000","nm":"명당초 천장 설치공사[계속비]","org":"수원","k":"건축","base":25844000,"rg":"경기 수원시","close":"26-11-30 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01846160"},{"id":"R26BK01846185-000","nm":"정자초 벽체 설치공사[계속비]","org":"수원","k":"건축","base":15268000,"rg":"경기 수원시","close":"26-11-30 10:00","tag":"전자/수의","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01846185"},{"id":"R26BK01846216-000","nm":"칠보초 천장텍스 설치공사","org":"수원","k":"건축","base":10578000,"rg":"경기 수원시","close":"26-11-30 10:00","tag":"전자/수의","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01846216"},{"id":"R26BK01848134-000","nm":"중탑초 교사동 천장텍스 설치공사 (계속비)","org":"성남","k":"건축","base":350933000,"rg":"경기","close":"26-11-30 12:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01848134"},{"id":"R26BK01848083-000","nm":"분당경영고 교사1동 천장텍스 설치공사","org":"성남","k":"건축","base":299420000,"rg":"경기","close":"26-11-30 12:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01848083"},{"id":"R26BK01843719-000","nm":"성남동초 외1교(상원초) 천장 및 벽체 설치공사(계속비)","org":"성남","k":"건축","base":215091000,"rg":"경기 성남시","close":"26-11-30 12:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01843719"},{"id":"R26BK01844585-000","nm":"내정중 교사동 교실출입문 교체공사","org":"성남","k":"건축","base":191058000,"rg":"경기 성남시","close":"26-11-30 12:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01844585"},{"id":"R26BK01843754-000","nm":"대하초 신관동 천장텍스 설치공사","org":"성남","k":"건축","base":75369000,"rg":"경기 성남시","close":"26-11-30 12:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01843754"},{"id":"R26BK01840922-000","nm":"태성고 본관동 내진보강공사","org":"단위학교","k":"건축","base":1194743000,"rg":"경기","close":"26-11-30 14:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01840922"},{"id":"R26BK01853961-000","nm":"[긴급] 신길중 A,B동 화장실 개선공사(계속비) 제한경쟁 입찰 공고","org":"안산","k":"건축","base":1931727000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/긴급/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853961"},{"id":"R26BK01854033-000","nm":"[긴급] 선부고 교사동 화장실 개선공사(계속비) 제한경쟁 입찰 공고","org":"안산","k":"건축","base":1481582000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854033"},{"id":"R26BK01847094-000","nm":"시흥능곡중 노후 냉난방기 개선 냉난방기 구매 및 설치 일반경쟁 입찰공고","org":"시흥","k":"물품","base":1005691000,"rg":"전국","close":"26-12-01 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847094"},{"id":"R26BK01847098-000","nm":"진말초 노후 냉난방기 개선 냉난방기 구매 및 설치 일반경쟁 입찰공고","org":"시흥","k":"물품","base":807297000,"rg":"전국","close":"26-12-01 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847098"},{"id":"R26BK01855383-000","nm":"[긴급]수원외고 고교학점제 공간조성공사","org":"수원","k":"건축","base":782787000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855383"},{"id":"R26BK01855871-000","nm":"[긴급] 동패중 화장실 개선공사","org":"파주","k":"건축","base":749303000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855871"},{"id":"R26BK01847097-000","nm":"연성중 노후 냉난방기 개선 냉난방기 구매 및 설치 일반경쟁 입찰공고","org":"시흥","k":"물품","base":731431000,"rg":"전국","close":"26-12-01 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847097"},{"id":"R26BK01847095-000","nm":"시흥은행초 노후 냉난방기 개선 냉난방기 구매 및 설치 일반경쟁 입찰공고","org":"시흥","k":"물품","base":715384000,"rg":"전국","close":"26-12-01 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847095"},{"id":"R26BK01841986-000","nm":"경기도교육청특수교육원 리모델링공사 직접구매자재(냉난방기) 구매 및 설치","org":"단위학교","k":"물품","base":712079000,"rg":"경기","close":"26-12-01 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01841986"},{"id":"R26BK01848288-000","nm":"정평중 냉난방개선 냉난방기 구매 설치(계속비)","org":"용인","k":"물품","base":688429000,"rg":"전국","close":"26-12-01 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01848288"},{"id":"R26BK01855400-000","nm":"김포중 별관동 화장실 개선공사","org":"김포","k":"건축","base":621902000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855400"},{"id":"R26BK01854830-000","nm":"원미초 조리실 환기설비 개선공사","org":"부천","k":"기계설비","base":605959000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854830"},{"id":"R26BK01849658-000","nm":"잠원중 교실출입문 교체공사","org":"수원","k":"건축","base":472577000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값/상호","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01849658"},{"id":"R26BK01847314-000","nm":"문산고 화장실 개선공사","org":"파주","k":"건축","base":455712000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01847314"},{"id":"R26BK01848577-000","nm":"탄현중 외벽개선공사","org":"파주","k":"건축","base":455059000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01848577"},{"id":"R26BK01854235-000","nm":"시흥능곡고 교사동 복도중창교체공사 제한경쟁 입찰공고","org":"시흥","k":"건축","base":430648000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854235"},{"id":"R26BK01846953-000","nm":"비전초 비탈면 개선공사","org":"평택","k":"건축","base":429946000,"rg":"경기 평택시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01846953"},{"id":"R26BK01854212-000","nm":"장곡고 고교학점제 학교공간조성공사 제한경쟁 입찰공고","org":"시흥","k":"건축","base":407806000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854212"},{"id":"R26BK01855987-000","nm":"운암고 고교학점제 리모델링공사","org":"화성오산","k":"건축","base":400177000,"rg":"경기 오산시,경기 화성시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855987"},{"id":"R26BK01855152-000","nm":"김포은솔유 급식실 환기설비개선 기계설비공사","org":"김포","k":"기계설비","base":382455000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855152"},{"id":"R26BK01853672-000","nm":"[긴급] 선일중 천장설치공사(계속비) 제한경쟁 입찰 공고","org":"안산","k":"건축","base":360957000,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853672"},{"id":"R26BK01854899-000","nm":"옥천초 교사동1, 2 드라이비트 안전개선공사","org":"양평","k":"건축","base":295862000,"rg":"경기 광주시,경기 양평군,경기 여주시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854899"},{"id":"R26BK01854490-000","nm":"삼상초 급식실 증개축 기계설비공사","org":"동두천양주","k":"기계설비","base":294861240,"rg":"경기","close":"26-12-01 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854490"},{"id":"R26BK01848346-000","nm":"솔개초 외 2교(청곡초,포곡중) 냉난방개선 냉난방기 구매 설치(계속비)","org":"용인","k":"물품","base":284784000,"rg":"경기","close":"26-12-01 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01848346"},{"id":"R26BK01854742-000","nm":"소요초 장애인용 승강기 증축공사(계속비)","org":"동두천양주","k":"건축","base":243489000,"rg":"경기 동두천시,경기 양주시,경기 의정부시,경기 포천시,경기 연천군","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854742"},{"id":"R26BK01854056-000","nm":"[긴급] 원곡고 B동 교실출입문 교체공사 전자견적 제출 안내 공고","org":"안산","k":"건축","base":177408000,"rg":"경기 안산시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854056"},{"id":"R26BK01854648-000","nm":"(긴급) 추산초 냉난방 철거공사","org":"포천","k":"기계설비","base":135915000,"rg":"경기 동두천시,경기 양주시,경기 의정부시,경기 포천시,경기 연천군","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854648"},{"id":"R26BK01853476-000","nm":"서신초 다목적강당 외벽 개선 공사","org":"화성오산","k":"건축","base":134790000,"rg":"경기 오산시,경기 화성시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853476"},{"id":"R26BK01853393-000","nm":"수원여고 샌드위치패널 개선공사","org":"수원","k":"건축","base":130280000,"rg":"경기 수원시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853393"},{"id":"R26BK01848787-000","nm":"군포중 냉난방기 구매 및 설치 [계속비]","org":"군포의왕","k":"물품","base":118857000,"rg":"경기","close":"26-12-01 10:00","tag":"전자","rate":84.245,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01848787"},{"id":"R26BK01849925-000","nm":"금파초 냉난방 개선 철거공사","org":"김포","k":"기계설비","base":105466000,"rg":"경기 고양시,경기 김포시,경기 파주시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01849925"},{"id":"R26BK01854673-000","nm":"가좌초 필로티 천장 개선공사","org":"고양","k":"건축","base":101073000,"rg":"경기 고양시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854673"},{"id":"R26BK01848396-000","nm":"세종초등학교 도서관 새로고침 사업 공사","org":"여주","k":"건축","base":96487000,"rg":"경기 광주시,경기 이천시,경기 양평군,경기 여주시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01848396"},{"id":"R26BK01855023-000","nm":"기흥초 냉난방개선 냉난방기 구매 설치(계속비) 소액수의 견적제출","org":"용인","k":"물품","base":94962000,"rg":"경기 용인시","close":"26-12-01 10:00","tag":"전자/수의","rate":88.0,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855023"},{"id":"R26BK01849373-000","nm":"동탄국제고 도서관 새로고침 공사","org":"단위학교","k":"건축","base":90405000,"rg":"경기 오산시,경기 화성시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01849373"},{"id":"R26BK01856035-000","nm":"(수원)경기도교육청미래과학교육원 미래형 과학실 구축 기계설비공사","org":"단위학교","k":"기계설비","base":42889000,"rg":"경기 수원시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856035"},{"id":"R26BK01855688-000","nm":"경기도교육청미래과학교육원 북부과학교육관 미래형 과학실 구축 기계설비공사","org":"단위학교","k":"기계설비","base":27184000,"rg":"경기 남양주시,경기 양주시,경기 의정부시,경기 포천시","close":"26-12-01 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855688"},{"id":"R26BK01856705-000","nm":"고리울초 내진보강 및 드라이비트 개선공사","org":"부천","k":"건축","base":224745000,"rg":"경기 부천시","close":"26-12-01 10:05","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856705"},{"id":"R26BK01855315-000","nm":"[긴급]상촌중 교사1동 화장실 개선공사(계속비)","org":"수원","k":"건축","base":443998000,"rg":"경기","close":"26-12-01 11:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855315"},{"id":"R26BK01856425-000","nm":"[긴급] 매원초 교사1호동 교실출입문 교체공사","org":"수원","k":"건축","base":178893000,"rg":"경기 수원시","close":"26-12-01 11:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856425"},{"id":"R26BK01856942-000","nm":"죽전고 교사동, 다목적실동 창호교체 및 외벽개선공사(계속비)","org":"용인","k":"건축","base":1229376000,"rg":"경기","close":"26-12-01 12:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856942"},{"id":"R26BK01845728-000","nm":"양벌초 교실출입문 교체공사","org":"광주하남","k":"건축","base":286148000,"rg":"경기","close":"26-12-01 14:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01845728"},{"id":"R26BK01852825-000","nm":"경기스마트고 노후 냉난방기 개선 냉난방기 구매 및 설치 일반경쟁 입찰공고","org":"시흥","k":"물품","base":1412391000,"rg":"전국","close":"26-12-02 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01852825"},{"id":"R26BK01858002-000","nm":"[긴급]매여울초 화장실 개선공사","org":"수원","k":"건축","base":1213420000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858002"},{"id":"R26BK01854826-000","nm":"(긴급)이천사동초 교사동 노후화장실 개선공사","org":"이천","k":"건축","base":1153465000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854826"},{"id":"R26BK01860424-000","nm":"용인신릉초 드라이비트 개선공사","org":"용인","k":"건축","base":1142479000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860424"},{"id":"R26BK01853690-000","nm":"[긴급] 모락중 교사동 화장실 개선공사(계속비)","org":"군포의왕","k":"건축","base":1021540000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853690"},{"id":"R26BK01858083-000","nm":"하성중 교사동 외벽개선공사","org":"김포","k":"건축","base":941663000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858083"},{"id":"R26BK01851680-000","nm":"수일초 화장실 개선 및 천장텍스 설치공사(계속비)","org":"수원","k":"건축","base":876928000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01851680"},{"id":"R26BK01852933-000","nm":"신영초 화장실 개선공사[계속비]","org":"수원","k":"건축","base":792369000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01852933"},{"id":"R26BK01860034-000","nm":"[긴급]동수원중 냉난방 개선 냉난방기 구매 및 설치[계속비]","org":"수원","k":"물품","base":729779000,"rg":"전국","close":"26-12-02 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860034"},{"id":"R26BK01860111-000","nm":"[긴급]수성초 냉난방 개선 냉난방기 구매 및 설치[계속비]","org":"수원","k":"물품","base":581339000,"rg":"전국","close":"26-12-02 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860111"},{"id":"R26BK01850724-000","nm":"능곡고 신관동 교실출입문 및 바닥 교체공사","org":"고양","k":"건축","base":577288000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값/상호","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01850724"},{"id":"R26BK01859406-000","nm":"[긴급] 평촌경영고 F동 화장실 개선공사","org":"안양과천","k":"건축","base":515077000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01859406"},{"id":"R26BK01854695-000","nm":"(긴급)한국도예고 체육관 전면보수공사","org":"이천","k":"건축","base":502898000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854695"},{"id":"R26BK01858251-000","nm":"가남초 급식실 환기설비 개선 기계설비공사","org":"여주","k":"기계설비","base":459223000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858251"},{"id":"R26BK01856768-000","nm":"[긴급]효천초 냉난방 개선 냉난방기 구매 및 설치[계속비]","org":"수원","k":"물품","base":446157000,"rg":"경기","close":"26-12-02 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856768"},{"id":"R26BK01859977-000","nm":"[긴급]오목초 냉난방개선 냉난방기 구매 및 설치[계속비]","org":"수원","k":"물품","base":439976000,"rg":"경기","close":"26-12-02 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01859977"},{"id":"R26BK01849466-000","nm":"성보경영고등학교 남관J동 냉난방기 구매설치","org":"단위학교","k":"물품","base":433529000,"rg":"경기","close":"26-12-02 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01849466"},{"id":"R26BK01858934-000","nm":"상품초 급식실 환기설비 개선 기계설비공사","org":"여주","k":"기계설비","base":390704000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858934"},{"id":"R26BK01853075-000","nm":"동광고등학교 신관동 화장실 개선공사(건축, 기계)","org":"단위학교","k":"건축","base":390464000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853075"},{"id":"R26BK01852604-000","nm":"밤밭누리유 화장실 환경개선공사(계속비)","org":"수원","k":"건축","base":389552000,"rg":"경기 수원시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01852604"},{"id":"R26BK01857584-000","nm":"군포고등학교 B동, D동 냉난방기 물품구매 및 설치","org":"단위학교","k":"물품","base":333585000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/긴급","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857584"},{"id":"R26BK01853627-000","nm":"화랑초 천장설치공사(계속비) 입찰 공고","org":"안산","k":"건축","base":325874000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853627"},{"id":"R26BK01859270-000","nm":"교하중 교사동 화장실(동측) 개선공사 2인이상 견적제출 공고","org":"파주","k":"건축","base":299984000,"rg":"경기 파주시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01859270"},{"id":"R26BK01853095-000","nm":"곡선초 천장텍스 설치공사[계속비]","org":"수원","k":"건축","base":296858000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853095"},{"id":"R26BK01858160-000","nm":"[긴급] 서정고 고교학점제 공간조성공사(계속비)","org":"고양","k":"건축","base":292866000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858160"},{"id":"R26BK01856013-000","nm":"[긴급] 효천초 천장텍스 설치공사(계속비)","org":"수원","k":"건축","base":283150000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856013"},{"id":"R26BK01853462-000","nm":"녹양중 동측 화장실개선 기계설비공사","org":"의정부","k":"기계설비","base":261091000,"rg":"경기","close":"26-12-02 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853462"},{"id":"R26BK01859882-000","nm":"[긴급]수원여고 외 2교(수원외고, 경기과학고) 냉난방 개선공사 관급자재(냉난방기) 구매 및 설치[계속비]","org":"수원","k":"물품","base":204043000,"rg":"경기","close":"26-12-02 10:00","tag":"전자","rate":84.245,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01859882"},{"id":"R26BK01855386-000","nm":"신흥초 교실출입문 교체공사","org":"군포의왕","k":"건축","base":197610000,"rg":"경기 군포시,경기 의왕시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855386"},{"id":"R26BK01851796-000","nm":"영복여고 냉난방기 구매 및 설치","org":"단위학교","k":"물품","base":186147000,"rg":"경기","close":"26-12-02 10:00","tag":"전자","rate":84.245,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01851796"},{"id":"R26BK01858427-000","nm":"웃터골초 드라이비트 개선공사 2인 이상 견적제출 수의계약 안내공고","org":"시흥","k":"건축","base":179852000,"rg":"경기 시흥시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858427"},{"id":"R26BK01856392-000","nm":"송호고 별관(B동) 드라이비트 개선공사 전자견적 제출 안내 공고","org":"안산","k":"건축","base":174688000,"rg":"경기 안산시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856392"},{"id":"R26BK01854967-000","nm":"(긴급)신둔초 공간재구조화 리모델링 및 증축 기계설비공사","org":"이천","k":"기계설비","base":162838000,"rg":"경기 이천시,경기 여주시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01854967"},{"id":"R26BK01852416-000","nm":"갈현초 냉난방기 구매 및 설치","org":"파주","k":"물품","base":153781000,"rg":"경기","close":"26-12-02 10:00","tag":"전자","rate":84.245,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01852416"},{"id":"R26BK01858440-000","nm":"[긴급]매원초 승강기 교체공사","org":"수원","k":"건축","base":149189000,"rg":"경기 수원시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858440"},{"id":"R26BK01858531-000","nm":"성심학교 고교학점제 고등과정 교실 리모델링 건축·설비 공사 소액수의 견적제출 공고","org":"단위학교","k":"건축","base":145071000,"rg":"경기 오산시,경기 화성시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858531"},{"id":"R26BK01852725-000","nm":"문산제일고 체육관 전면보수공사 냉난방기 구매 및 설치","org":"파주","k":"물품","base":121647000,"rg":"경기","close":"26-12-02 10:00","tag":"전자","rate":84.245,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01852725"},{"id":"R26BK01857481-000","nm":"신일비즈니스고 주2동 고교학점제 공간조성공사(계속비)","org":"고양","k":"건축","base":106900000,"rg":"경기 고양시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857481"},{"id":"R26BK01855594-000","nm":"수원여자고등학교 도서관 미래공간 조성 사업 공사 소액수의 견적 제출 공고","org":"단위학교","k":"건축","base":106431000,"rg":"경기 수원시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855594"},{"id":"R26BK01855132-000","nm":"원덕초 교사동2 후면부 창호교체공사","org":"양평","k":"건축","base":90709000,"rg":"경기 광주시,경기 양평군,경기 여주시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855132"},{"id":"R26BK01859110-000","nm":"탄현초 드라이비트 개선공사 2인이상 견적제출 공고","org":"파주","k":"건축","base":88891000,"rg":"경기 파주시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01859110"},{"id":"R26BK01856692-000","nm":"영일중 외 2교(큰나래유, 서평초) 샌드위치패널 개선공사","org":"수원","k":"건축","base":83613000,"rg":"경기 수원시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856692"},{"id":"R26BK01856847-000","nm":"시화중 노후 냉난방기 개선 기계설비공사 2인이상 견적제출 안내 공고","org":"시흥","k":"기계설비","base":23100000,"rg":"경기 시흥시","close":"26-12-02 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856847"},{"id":"R26BK01851110-000","nm":"도농중 교사동 내진보강공사(계속비)","org":"구리남양주","k":"건축","base":713237000,"rg":"경기","close":"26-12-02 11:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01851110"},{"id":"R26BK01857149-000","nm":"예봉초 외 1교(와부고) 드라이비트 개선공사","org":"구리남양주","k":"건축","base":562470000,"rg":"경기","close":"26-12-02 11:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857149"},{"id":"R26BK01858011-000","nm":"성지고 복도중창 및 출입문 교체공사","org":"용인","k":"건축","base":282906000,"rg":"경기","close":"26-12-02 11:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858011"},{"id":"R26BK01857091-000","nm":"판곡초 교사동 내진보강공사(계속비)","org":"구리남양주","k":"건축","base":262106000,"rg":"경기 구리시,경기 남양주시","close":"26-12-02 11:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857091"},{"id":"R26BK01855392-000","nm":"서당초 교사동 창호교체공사(계속비)","org":"성남","k":"건축","base":573696000,"rg":"경기","close":"26-12-02 12:00","tag":"전자/A값/상호","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855392"},{"id":"R26BK01859443-000","nm":"태성고등학교 체육관 장애인 승강기 설치 공사","org":"단위학교","k":"건축","base":97909000,"rg":"경기 수원시,경기 용인시","close":"26-12-02 16:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01859443"},{"id":"R26BK01862054-000","nm":"능동초 화장실 보수공사","org":"화성오산","k":"건축","base":1794258000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862054"},{"id":"R26BK01862171-000","nm":"동화초 화장실 개선공사","org":"화성오산","k":"건축","base":1718052000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862171"},{"id":"R26BK01862328-000","nm":"문시중 화장실 개선공사","org":"화성오산","k":"건축","base":1644609000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862328"},{"id":"R26BK01861989-000","nm":"[긴급]창용초 교사1호동 내진보강공사(계속비)","org":"수원","k":"건축","base":1633345000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861989"},{"id":"R26BK01862454-000","nm":"능동고 화장실 개선공사","org":"화성오산","k":"건축","base":1329519000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862454"},{"id":"R26BK01861703-000","nm":"서원고 냉난방개선 냉난방기 구매 설치","org":"용인","k":"물품","base":928920000,"rg":"전국","close":"26-12-03 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861703"},{"id":"R26BK01856305-000","nm":"덕장중 냉난방기 구매 및 설치 [계속비]","org":"군포의왕","k":"물품","base":924694000,"rg":"전국","close":"26-12-03 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856305"},{"id":"R26BK01855649-000","nm":"포일초 냉난방기 구매 및 설치 [계속비]","org":"군포의왕","k":"물품","base":883777000,"rg":"전국","close":"26-12-03 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855649"},{"id":"R26BK01859081-000","nm":"[긴급] 금정중 화장실 개선공사(계속비)","org":"군포의왕","k":"건축","base":761671000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01859081"},{"id":"R26BK01856153-000","nm":"운암고 후관동 화장실 개선공사","org":"화성오산","k":"건축","base":712754000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856153"},{"id":"R26BK01856342-000","nm":"수리중 냉난방기 구매 및 설치 [계속비]","org":"군포의왕","k":"물품","base":630773000,"rg":"전국","close":"26-12-03 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856342"},{"id":"R26BK01858310-000","nm":"(긴급)효양고 급식실 환기설비개선 기계설비공사","org":"이천","k":"기계설비","base":555991000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858310"},{"id":"R26BK01860831-000","nm":"김포신풍초 급식실 환기설비개선 기계설비공사","org":"김포","k":"기계설비","base":501280000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860831"},{"id":"R26BK01862233-000","nm":"[긴급] 정지초 조리실 환기설비 개선공사 입찰 공고","org":"안산","k":"기계설비","base":452109000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862233"},{"id":"R26BK01862404-000","nm":"[긴급] 상록초 조리실 환기설비 개선공사 입찰 공고","org":"안산","k":"기계설비","base":437006000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862404"},{"id":"R26BK01856978-000","nm":"안화초 급식실 환기개선 기계설비공사","org":"화성오산","k":"기계설비","base":430142160,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값/상호","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856978"},{"id":"R26BK01856938-000","nm":"왕배초 급식실 환기개선 기계설비공사","org":"화성오산","k":"기계설비","base":394238000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01856938"},{"id":"R26BK01863280-000","nm":"화성반월고 식당 증축공사","org":"화성오산","k":"건축","base":370478000,"rg":"경기 오산시,경기 화성시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01863280"},{"id":"R26BK01862509-000","nm":"반송초 드라이비트 개선공사","org":"화성오산","k":"건축","base":367112000,"rg":"경기 오산시,경기 화성시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862509"},{"id":"R26BK01857034-000","nm":"양산초 급식실 환기개선 기계설비공사","org":"화성오산","k":"기계설비","base":353719000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857034"},{"id":"R26BK01862881-000","nm":"[긴급]정천중 거천관 화장실 개선공사[계속비]","org":"수원","k":"건축","base":297105000,"rg":"경기 수원시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862881"},{"id":"R26BK01857021-000","nm":"광성초 급식실 환기개선 기계설비공사","org":"화성오산","k":"기계설비","base":269830000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857021"},{"id":"R26BK01851976-000","nm":"광문고 교사1,2호동 바닥교체공사","org":"광명","k":"건축","base":267636000,"rg":"경기","close":"26-12-03 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01851976"},{"id":"R26BK01860981-000","nm":"제일초 화장실 개선공사(계속비)","org":"용인","k":"건축","base":260576000,"rg":"경기 용인시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860981"},{"id":"R26BK01857045-000","nm":"성은학교 고교학점제 환경구축사업 건축공사","org":"단위학교","k":"건축","base":216766000,"rg":"경기 성남시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857045"},{"id":"R26BK01858941-000","nm":"(긴급)이천고 교사동 화장실개선공사","org":"이천","k":"건축","base":175392000,"rg":"경기 이천시,경기 여주시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858941"},{"id":"R26BK01861613-000","nm":"[긴급] 수원정보과학고 냉난방 개선 부대공사[계속비]","org":"수원","k":"기계설비","base":169770000,"rg":"경기 수원시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861613"},{"id":"R26BK01855972-000","nm":"신산초 별관동 냉난방기 구매 및 설치","org":"파주","k":"물품","base":153323000,"rg":"경기","close":"26-12-03 10:00","tag":"전자","rate":84.245,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855972"},{"id":"R26BK01858867-000","nm":"(긴급)안흥초 냉난방 기계설비공사","org":"이천","k":"기계설비","base":146668000,"rg":"경기 이천시,경기 여주시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858867"},{"id":"R26BK01860859-000","nm":"[긴급] 오현초 특별동 교실출입문 교체공사","org":"수원","k":"건축","base":144357000,"rg":"경기 수원시","close":"26-12-03 10:00","tag":"전자/수의/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860859"},{"id":"R26BK01855813-000","nm":"용연초 냉난방기 구매 및 설치","org":"파주","k":"물품","base":135751000,"rg":"경기","close":"26-12-03 10:00","tag":"전자","rate":84.245,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01855813"},{"id":"R26BK01861314-000","nm":"문산제일고등학교 도서관 새로고침 사업 공사 수의계약 견적제출 안내공고","org":"단위학교","k":"건축","base":120545000,"rg":"경기 파주시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861314"},{"id":"R26BK01862116-000","nm":"[긴급]명인초 냉난방 개선 부대공사[계속비]","org":"수원","k":"기계설비","base":119126000,"rg":"경기 수원시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862116"},{"id":"R26BK01857372-000","nm":"충현중 냉난방기 철거 및 부대공사(계속비)","org":"광명","k":"기계설비","base":115923000,"rg":"경기 광명시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857372"},{"id":"R26BK01861943-000","nm":"문산제일고 외 4교(탄현중, 도마산초, 군내초, 영도초) 무석면텍스 설치공사","org":"파주","k":"건축","base":104295000,"rg":"경기 파주시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861943"},{"id":"R26BK01858660-000","nm":"(긴급)아미초 냉난방 기계설비공사","org":"이천","k":"기계설비","base":101017000,"rg":"경기 이천시,경기 여주시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858660"},{"id":"R26BK01861003-000","nm":"시흥은행초 노후 냉난방기 개선 기계설비공사 2인이상 견적제출 안내 공고","org":"시흥","k":"기계설비","base":94357000,"rg":"경기 시흥시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861003"},{"id":"R26BK01860891-000","nm":"저현고 고교학점제 공간조성공사","org":"고양","k":"건축","base":90228000,"rg":"경기 고양시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860891"},{"id":"R26BK01861566-000","nm":"[긴급] 이의초 후관동 냉난방 개선 부대공사[계속비]","org":"수원","k":"기계설비","base":85655000,"rg":"경기 수원시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861566"},{"id":"R26BK01858407-000","nm":"(긴급)도암초 드라이비트 개선공사","org":"이천","k":"건축","base":83854000,"rg":"경기 이천시,경기 여주시","close":"26-12-03 10:00","tag":"전자/수의/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858407"},{"id":"R26BK01861080-000","nm":"함현고 노후 냉난방기 개선 기계설비공사 2인이상 견적제출 안내 공고","org":"시흥","k":"기계설비","base":73840000,"rg":"경기 시흥시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861080"},{"id":"R26BK01861103-000","nm":"[긴급]수원원일중 냉난방 개선 부대공사","org":"수원","k":"기계설비","base":62278000,"rg":"경기 수원시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861103"},{"id":"R26BK01858794-000","nm":"(긴급)한내초 냉난방 기계설비공사","org":"이천","k":"기계설비","base":55486000,"rg":"경기 이천시,경기 여주시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858794"},{"id":"R26BK01858579-000","nm":"(긴급)이천송정초 냉난방(EHP) 기계설비공사","org":"이천","k":"기계설비","base":38945000,"rg":"경기 이천시,경기 여주시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858579"},{"id":"R26BK01858722-000","nm":"(긴급)나래초 냉난방 기계설비공사","org":"이천","k":"기계설비","base":26553000,"rg":"경기 이천시,경기 여주시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858722"},{"id":"R26BK01859046-000","nm":"군포중 냉난방기 철거 및 부대공사(계속비)","org":"군포의왕","k":"기계설비","base":20008000,"rg":"경기 군포시,경기 의왕시","close":"26-12-03 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01859046"},{"id":"R26BK01857740-000","nm":"[긴급]탑동초 지붕개선공사","org":"수원","k":"건축","base":743453000,"rg":"경기","close":"26-12-03 11:00","tag":"전자/긴급/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857740"},{"id":"R26BK01858094-000","nm":"백운중 냉난방기 구매 및 설치 [계속비]","org":"군포의왕","k":"물품","base":1201897000,"rg":"전국","close":"26-12-04 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858094"},{"id":"R26BK01858036-000","nm":"군포신기초 냉난방기 구매 및 설치 [계속비]","org":"군포의왕","k":"물품","base":1053009000,"rg":"전국","close":"26-12-04 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858036"},{"id":"R26BK01858445-000","nm":"현암중 교사동 화장실 환경개선공사(2차)","org":"용인","k":"건축","base":663791000,"rg":"경기","close":"26-12-04 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01858445"},{"id":"R26BK01860410-000","nm":"서천중 급식실 환기설비 개선공사","org":"용인","k":"기계설비","base":545987000,"rg":"경기","close":"26-12-04 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860410"},{"id":"R26BK01860396-000","nm":"효자초 급식실 환기설비 개선공사","org":"용인","k":"기계설비","base":531510000,"rg":"경기","close":"26-12-04 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860396"},{"id":"R26BK01853787-000","nm":"신흥초 급식실 환기설비 개선공사","org":"군포의왕","k":"기계설비","base":458559000,"rg":"경기","close":"26-12-04 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853787"},{"id":"R26BK01853765-000","nm":"포일초 급식실 환기설비 개선공사","org":"군포의왕","k":"기계설비","base":450046000,"rg":"경기","close":"26-12-04 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01853765"},{"id":"R26BK01857887-000","nm":"곡란초 냉난방기 구매 및 설치 [계속비]","org":"군포의왕","k":"물품","base":446388000,"rg":"경기","close":"26-12-04 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857887"},{"id":"R26BK01857941-000","nm":"용호초 냉난방기 구매 및 설치 [계속비]","org":"군포의왕","k":"물품","base":422909000,"rg":"경기","close":"26-12-04 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857941"},{"id":"R26BK01857984-000","nm":"도장중 냉난방기 구매 및 설치 [계속비]","org":"군포의왕","k":"물품","base":407549000,"rg":"경기","close":"26-12-04 10:00","tag":"전자","rate":80.495,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857984"},{"id":"R26BK01861357-000","nm":"효양고 급식실 냉난방(EHP) 기계설비공사","org":"단위학교","k":"기계설비","base":91779520,"rg":"경기 이천시,경기 여주시","close":"26-12-04 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861357"},{"id":"R26BK01861838-000","nm":"오목초 냉난방 개선 부대공사[계속비]","org":"수원","k":"기계설비","base":57352000,"rg":"경기 수원시","close":"26-12-04 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861838"},{"id":"R26BK01861253-000","nm":"효천초 냉난방 개선 부대공사[계속비]","org":"수원","k":"기계설비","base":36256000,"rg":"경기 수원시","close":"26-12-04 10:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861253"},{"id":"R26BK01857845-000","nm":"군서고등학교 교육환경개선 공사(출입문교체와 벽체안전 개선) 소액수의 견적 제출 안내 공고","org":"단위학교","k":"건축","base":170807000,"rg":"경기 시흥시","close":"26-12-04 14:00","tag":"전자/수의/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857845"},{"id":"R26BK01861108-000","nm":"초당고 교사동 화장실 환경개선공사(2차)","org":"용인","k":"건축","base":980674000,"rg":"경기","close":"26-12-07 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861108"},{"id":"R26BK01863259-000","nm":"동패중 드라이비트 개선공사","org":"파주","k":"건축","base":907973000,"rg":"경기","close":"26-12-07 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01863259"},{"id":"R26BK01862397-000","nm":"화홍고 창호 교체공사(계속비)","org":"수원","k":"건축","base":752861000,"rg":"경기","close":"26-12-07 10:00","tag":"전자/A값/상호","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01862397"},{"id":"R26BK01860800-000","nm":"구갈초 교사동 화장실 환경개선공사(계속비)","org":"용인","k":"건축","base":728767000,"rg":"경기","close":"26-12-07 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860800"},{"id":"R26BK01860514-000","nm":"강하중 교사동 창호교체 및 드라이비트 개선공사","org":"양평","k":"건축","base":707916000,"rg":"경기","close":"26-12-07 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01860514"},{"id":"R26BK01861013-000","nm":"신봉중 급식실 환기설비 개선공사","org":"용인","k":"기계설비","base":519948000,"rg":"경기","close":"26-12-07 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861013"},{"id":"R26BK01857033-000","nm":"수입초 교사동 외벽개선공사","org":"양평","k":"건축","base":335428000,"rg":"경기","close":"26-12-07 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01857033"},{"id":"R26BK01861241-000","nm":"청북중 교육환경개선 냉난방기 구입 및 설치 입찰 공고","org":"평택","k":"물품","base":161259000,"rg":"경기","close":"26-12-07 10:00","tag":"전자","rate":84.245,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861241"},{"id":"R26BK01839060-000","nm":"문산제일고 체육관 전면보수공사","org":"파주","k":"건축","base":2123175000,"rg":"경기","close":"26-12-08 10:00","tag":"전자/A값","rate":88.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01839060"},{"id":"R26BK01861734-000","nm":"경기북과학고 본관동 3,4번 화장실 개선 기계설비공사","org":"의정부","k":"기계설비","base":282110000,"rg":"경기","close":"27-12-07 10:00","tag":"전자/A값","rate":89.745,"url":"https://www.hkbid.co.kr/common/main_search/bidList.htm?mWork=&mArea=&sDesc=desc&Kind_type=1&lstViewList=100&rdoFindWord=5&txtFindWord=R26BK01861734"}],"meta":{"period":["2026-01-02","2026-11-27"],"n":569,"built":"2026-11-30"}};
+
+/* ───────── 유틸 ───────── */
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const f3 = n => (Math.round(n*1000)/1000).toFixed(3);
+const pct = (n,d=1) => n.toFixed(d);
+const SEGL = {'시설:건축':'건축','시설:기계':'기계설비','물품':'냉난방기 물품','용역/기타':'용역'};
+const KIND2SEG = {mech:1, bld:0, goods:2, small:1};
+
+function bucketOf(base){
+  for (const [n,lo,hi] of DATA.buckets) if (base>=lo && base<hi) return n;
+  return '10억 이상';
+}
+function inBucket(base, name){
+  for (const [n,lo,hi] of DATA.buckets) if (n===name) return base>=lo && base<hi;
+  return false;
+}
+
+/* ───────── 상태 ───────── */
+const st = {
+  office: DATA.offices[0] || '파주',
+  kind: 'mech',
+  region: '경기',
+  base: 500000000,
+  L: 89.7455,
+  aval: null,
+  reserve: null,
+  rHat: null,
+  b: null,
+  strategy: 'rec'
+};
+
+/* ───────── 하한율 자동 매핑 ───────── */
+function autoL(){
+  const b = st.base;
+  if (st.kind==='goods') return st.region==='전국' ? 80.495 : 84.245;
+  if (st.kind==='small') return 88.0;
+  if (st.kind==='bld')   return b >= 1e9 ? 88.7455 : 89.7455;
+  return 89.7455;
+}
+
+/* ───────── 표본 그룹 ───────── */
+function group(){
+  const seg = KIND2SEG[st.kind];
+  const bk = bucketOf(st.base);
+  const all = DATA.rows.filter(r => r[0] === seg);
+  const inB = all.filter(r => inBucket(r[2], bk));
+  if (inB.length >= 15) return {rows: inB, n: inB.length, scope: bk + ' · ' + SEGL[DATA.segments[seg]] + ' 동일 구간'};
+  return {rows: all, n: all.length, scope: SEGL[DATA.segments[seg]] + ' 업종 전체'};
+}
+
+function groupStat(){
+  const seg = DATA.segments[KIND2SEG[st.kind]];
+  const g = DATA.groupStats[seg + '|' + bucketOf(st.base)];
+  return (g && g.n >= 15) ? g : null;
+}
+function sigmaNow(){
+  if (st.reserve) return 0.512;
+  const g = groupStat();
+  if (g) return g.sd;
+  const seg = DATA.segments[KIND2SEG[st.kind]];
+  return (DATA.segStats[seg] || {}).sd || 0.72;
+}
+function baseRhat(){
+  const g = groupStat();
+  if (g) return g.mu;
+  return DATA.segStats[DATA.segments[KIND2SEG[st.kind]]].mu;
+}
+
+/* ───────── 평가 엔진 ───────── */
+const SQRT1_2 = Math.SQRT1_2;
+function Phi(z){                       // 표준정규 누적분포 (Abramowitz-Stegun 7.1.26)
+  const t = 1/(1+0.2316419*Math.abs(z));
+  const d = 0.3989422804014327*Math.exp(-z*z/2);
+  const p = d*t*(0.319381530 + t*(-0.356563782 + t*(1.781477937 + t*(-1.821255978 + t*1.330274429))));
+  return z >= 0 ? 1-p : p;
+}
+
+/*
+  ε = 우리 r′의 추정오차 ~ N(0, σ)  (한 공고당 한 번)
+  유효: (r′+ε)(1+b/100) ≥ r_i        →  ε ≥ A,  A = r_i/(1+b/100) − r′
+  낙찰: (r′+ε)·L·(1+b/100) < p_i      →  ε <  B,  B = p_i/(L·(1+b/100)) − r′
+  → 탈락률 = E[Φ(A/σ)],   1순위 대체율 = E[Φ(B/σ) − Φ(A/σ)]
+*/
+function evaluate(bVal){
+  const g = group();
+  const sd = sigmaNow();
+  const rHat = st.rHat;
+  const m = 1 + bVal/100;
+  const L = st.L/100;
+  let drop = 0, win = 0;
+  for (const r of g.rows){
+    const ri = r[3], pi = r[4], Li = DATA.L.table[r[5]]/100;
+    const A = ri/m - rHat;
+    const B = pi/(L*m) - rHat;          // 우리 L 기준(같은 공고 유형이므로 동일 L 가정)
+    const pA = Phi(A/sd);
+    const pB = Phi(B/sd);
+    drop += pA;
+    win  += Math.max(0, pB - pA);
+  }
+  const n = g.rows.length;
+  const pricePct = rHat * L * m;
+  return {
+    drop: drop/n*100,
+    win: win/n*100,
+    price: Math.floor(st.base * pricePct/100),
+    rate: pricePct,
+    han: st.base * rHat/100 * L,
+    n, scope: g.scope, sd
+  };
+}
+
+/* ───────── 기준값 ───────── */
+function recB(){
+  if (st.kind==='goods') return 0;      // 물품은 하한가 정확(b=0)이 관행
+  return 0.5;                            // 시설·소액: 시장 합의점 0.50%
+}
+function consB(){
+  // 탈락률이 10% 이하가 되는 가장 낮은 b를 실제 곡선에서 찾는다
+  let best = 1.5;
+  for (let b = 0.6; b <= 1.5001; b += 0.05){
+    if (evaluate(Math.round(b*100)/100).drop <= 10.5){ best = Math.round(b*100)/100; break; }
+  }
+  return best;
+}
+const aggrB = 0.10;
+
+/* ───────── 렌더 ───────── */
+function render(){
+  const sd = sigmaNow();
+  const rec = evaluate(st.b);
+
+  $('#outPrice').textContent = fmt(rec.price) + ' 원';
+  $('#outRate').textContent = '기초금액 대비 ' + pct(rec.rate,3) + '% · 하한가 대비 +' + pct(st.b,2) + '%';
+  $('#outR').textContent = pct(st.rHat,3) + '%';
+  $('#outB').textContent = (st.b>=0?'+':'') + pct(st.b,2) + '%';
+  $('#outHan').textContent = fmt(rec.han) + ' 원';
+  $('#scopeNote').innerHTML = '비교 표본: <b>' + rec.scope + '</b> ' + rec.n + '건 · 사정률 오차 가정 σ=' +
+      pct(sd,3) + '%p' + (st.reserve ? ' (예비가격 공개)' : ' (정보 없음)');
+
+  // A값
+  const av = $('#avNote');
+  if (st.aval && st.aval > 0){
+    const est = rec.han / (st.L/100);           // 추정 예정가격
+    const ratio = (rec.price - st.aval) / Math.max(1, (est - st.aval)) * 100;
+    av.classList.remove('hide');
+    av.innerHTML = 'A값 반영: 추정 예가 ' + fmt(est) + '원 − A값 ' + fmt(st.aval) +
+      '원 기준 입찰가격 평가비율 <b>' + pct(ratio,2) + '%</b> (사이트 표시 투찰률은 A값 때문에 0.54%p 어긋날 수 있습니다)';
+  } else av.classList.add('hide');
+
+  // 전략 카드
+  const list = [
+    {k:'cons', t:'보수적', d:'안전 우선 · 탈락률 최소', b:consB(), c:'#0f7a4d'},
+    {k:'rec',  t:'추천',   d:'백테스트 최적 균형', b:recB(),  c:'#2b5fa8'},
+    {k:'aggr', t:'공격적', d:'1순위 정조준 · 하한가 근접', b:aggrB, c:'#b45309'}
+  ];
+  const wrap = $('#strategyCards');
+  wrap.innerHTML = list.map(o => {
+    const r = evaluate(o.b);
+    const tag = r.drop<=12 ? 'g' : (r.drop<=30 ? 'w' : 'b');
+    return `<div class="st ${st.strategy===o.k?'on':''}" data-k="${o.k}">
+      <div class="t" style="color:${o.c}">${o.t} <span class="tag ${tag}">b ${o.b>=0?'+':''}${o.b.toFixed(2)}%</span></div>
+      <div class="d">${o.d}</div>
+      <div class="p">${fmt(r.price)} 원</div>
+      <div class="row"><span>탈락 위험</span><b style="color:${r.drop>30?'var(--bad)' : r.drop>12?'var(--warn)':'var(--good)'}">${pct(r.drop,1)}%</b></div>
+      <div class="row"><span>1순위 대체율</span><b style="color:var(--good)">${pct(r.win,1)}%</b></div>
+    </div>`;
+  }).join('');
+  wrap.querySelectorAll('.st').forEach(el => el.onclick = () => {
+    st.strategy = el.dataset.k;
+    st.b = list.find(o => o.k === el.dataset.k).b;
+    $('#bSlider').value = st.b;
+    render();
+  });
+
+  // 지원청 편향
+  const os = DATA.officeStats[st.office] || null;
+  $('#offName').textContent = st.office + (st.office.includes('교육') ? '' : '교육지원청');
+  if (os){
+    $('#offLine').innerHTML = `과거 <b>${os.n}건</b> · 평균 사정률 <b>${pct(os.mu,3)}%</b> · 관내 제한 ${pct(os.nae,1)}%`;
+    $('#barPlus').style.width = os.plus + '%';
+    $('#barMinus').style.width = os.minus + '%';
+    $('#txtPlus').textContent = pct(os.plus,1) + '%';
+    $('#txtMinus').textContent = pct(os.minus,1) + '%';
+    const diff = os.mu - DATA.segStats[DATA.segments[KIND2SEG[st.kind]]].mu;
+    $('#offNote').innerHTML = `편향 <b>${os.bias>=0?'+':''}${pct(os.bias,1)}%p</b> · 업종 평균 대비 <b>${diff>=0?'+':''}${pct(diff,3)}%p</b> ` +
+      (Math.abs(diff) < 0.3 ? '→ 차이가 잡음 범위라 보정 불필요' : '→ 보정 후보(클릭 이동)') +
+      ` <button id="applyOff" style="margin-top:7px;padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:11px;font-weight:700;color:var(--navy);cursor:pointer">이 청 평균 적용</button>`;
+    const btn = $('#applyOff');
+    if (btn) btn.onclick = () => { st.rHat = +os.mu.toFixed(3); $('#rSlider').value = st.rHat; render(); };
+  }
+
+  // 금액대
+  const bk = bucketOf(st.base), bs = DATA.bucketStats[bk];
+  $('#bkName').textContent = bk + ' 구간';
+  if (bs){
+    $('#bkModeR').textContent = bs.modeR!=null ? bs.modeR.toFixed(1)+'~'+(bs.modeR+0.1).toFixed(1)+'%' : '—';
+    $('#bkModeY').textContent = bs.modeY!=null ? bs.modeY.toFixed(1)+'~'+(bs.modeY+0.1).toFixed(1)+'%' : '—';
+    $('#bkMedY').textContent = bs.ymed!=null ? pct(bs.ymed,3)+'%' : '—';
+    $('#bkN').textContent = bs.n + '건 (시설 ' + bs.nFac + '건)';
+    $('#bkB').textContent = (bs.b>=0?'+':'') + pct(bs.b,2) + '%';
+  }
+
+  // 라이브
+  $('#lbR').textContent = pct(st.rHat,3) + '%';
+  $('#lbB').textContent = (st.b>=0?'+':'') + pct(st.b,2) + '%';
+  $('#livePrice').textContent = fmt(rec.price);
+  $('#liveRate').textContent = pct(rec.rate,3) + '%';
+  $('#liveDrop').textContent = pct(rec.drop,1) + '%';
+  $('#liveWin').textContent = pct(rec.win,1) + '%';
+  $('#barDrop').style.width = Math.min(100, rec.drop) + '%';
+  $('#barWin').style.width = Math.min(100, rec.win) + '%';
+
+  // 단계
+  const g2 = group();
+  $('#stepsOut').innerHTML = `
+    <table>
+      <tr><th style="width:120px">Step</th><th style="text-align:left">계산</th><th style="width:150px">결과</th></tr>
+      <tr><td><b>1. 하한율</b></td><td style="text-align:left">${kindLabel()} · ${st.region} · 기초 ${ (st.base/1e8).toFixed(2) }억</td><td>${pct(st.L,4)}%</td></tr>
+      <tr><td><b>2. A값</b></td><td style="text-align:left">${st.aval? '적용 ('+fmt(st.aval)+'원) — 하한가 계산은 금액 기준' : '없음 / 미입력'}</td><td>${st.aval?'확인':'—'}</td></tr>
+      <tr><td><b>3. 사정률 r′</b></td><td style="text-align:left">${st.reserve? '예비가격 15개 평균 '+pct(st.reserve,3)+'%' : (groupStat()? bucketOf(st.base)+' 구간 평균 ':'업종 평균 ')+pct(st.rHat,3)+'%'} (σ ${pct(sd,3)}%p)</td><td>${pct(st.rHat,3)}%</td></tr>
+      <tr><td><b>4. 마크업 b</b></td><td style="text-align:left">${st.strategy==='rec'?'추천(시장 합의점)':st.strategy==='cons'?'보수적(탈락 10% 지점)':'공격적(하한가 근접)'}</td><td>+${pct(st.b,2)}%</td></tr>
+      <tr><td><b>5. 투찰금액</b></td><td style="text-align:left" class="mono">floor(${fmt(st.base)} × ${pct(st.rHat,3)}% × ${pct(st.L,4)}% × ${(1+st.b/100).toFixed(5)})</td><td><b>${fmt(rec.price)}</b></td></tr>
+    </table>
+    <div class="hint" style="margin-top:8px">안전장치 범위: ${fmt(st.base*((st.rHat-0.3)/100)*(st.L/100))} ~ ${fmt(st.base*((st.rHat+0.8)/100)*(st.L/100))} 원 ${ (rec.price>=st.base*((st.rHat-0.3)/100)*(st.L/100) && rec.price<=st.base*((st.rHat+0.8)/100)*(st.L/100)) ? '✓ 범위 내' : '⚠ 범위 밖' }</div>`;
+}
+function kindLabel(){
+  return {mech:'기계설비', bld:'건축', goods:'냉난방기 물품', small:'수의·견적'}[st.kind];
+}
+
+/* ───────── init ───────── */
+function initOffice(){
+  const sel = $('#office');
+  sel.innerHTML = DATA.offices.map(o => `<option value="${o}">${o}</option>`).join('');
+  const i = DATA.offices.indexOf('파주');
+  sel.value = DATA.offices[i>=0?i:0];
+  st.office = sel.value;
+}
+
+function syncFromForm(){
+  st.office = $('#office').value;
+  st.kind = $('#kind').value;
+  st.region = $('#region').value;
+  const b = parseInt($('#base').value || '0', 10);
+  if (b > 0) st.base = b;
+  $('#baseHint').textContent = '= ' + (st.base/1e8).toFixed(2) + '억원';
+  const newL = autoL();
+  if (Math.abs(parseFloat($('#lowrate').value) - st.L) < 1e-9 || !$('#lowrate').dataset.touched){
+    $('#lowrate').value = newL;
+    st.L = newL;
+  } else {
+    st.L = parseFloat($('#lowrate').value) || newL;
+  }
+  const rv = parseFloat($('#reserve').value);
+  st.reserve = isFinite(rv) && rv > 90 && rv < 110 ? rv : null;
+  const av = parseFloat($('#aval').value);
+  st.aval = isFinite(av) && av > 0 ? av : null;
+  // rHat: 예비가격 > 사용자 슬라이더 > 업종/구간 평균
+  if (st.reserve){
+    st.rHat = +st.reserve.toFixed(3);
+  } else if (st.rHat == null){
+    st.rHat = baseRhat();
+  }
+  if (st.b == null) st.b = recB();
+  $('#rSlider').value = st.rHat;
+  $('#bSlider').value = st.b;
+  render();
+}
+
+$('#lowrate').addEventListener('input', () => { $('#lowrate').dataset.touched = '1'; });
+['#office','#kind','#region','#base'].forEach(s => $(s).addEventListener('change', () => {
+  if (s === '#kind' || s === '#base') { st.rHat = null; st.b = null; st.strategy='rec'; }
+  syncFromForm();
+}));
+$('#base').addEventListener('input', () => { $('#baseHint').textContent = '= ' + ((parseInt($('#base').value||'0',10))/1e8).toFixed(2) + '억원'; });
+['#lowrate','#aval','#reserve'].forEach(s => $(s).addEventListener('change', () => {
+  if (s === '#reserve') { st.rHat = null; }
+  syncFromForm();
+}));
+$('#rSlider').addEventListener('input', e => { st.rHat = parseFloat(e.target.value); st.strategy = 'custom'; render(); });
+$('#bSlider').addEventListener('input', e => { st.b = parseFloat(e.target.value); st.strategy = 'custom'; render(); });
+$('#resetBtn').onclick = () => {
+  st.rHat = st.reserve || baseRhat();
+  st.b = recB(); st.strategy = 'rec';
+  $('#rSlider').value = st.rHat; $('#bSlider').value = st.b; render();
+};
+
+/* 탭 */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  $('#tab-calc').classList.toggle('hide', t.dataset.tab !== 'calc');
+  $('#tab-doc').classList.toggle('hide', t.dataset.tab !== 'doc');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* 모드 */
+document.querySelectorAll('.mode button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.mode button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  $('#noticeBox').classList.toggle('hide', b.dataset.mode !== 'notice');
+  if (b.dataset.mode === 'notice') renderNotices('');
+});
+
+/* 공고 목록 */
+function renderNotices(q){
+  const kws = q.trim().split(/\s+/).filter(Boolean);
+  const list = DATA.notices.filter(n => {
+    if (!kws.length) return true;
+    const hay = (n.nm + ' ' + n.org + ' ' + n.id).toLowerCase();
+    return kws.every(k => hay.includes(k.toLowerCase()));
+  }).slice(0, 60);
+  const el = $('#noticeList');
+  if (!list.length){ el.innerHTML = '<div class="item">검색 결과가 없습니다.</div>'; return; }
+  el.innerHTML = list.map((n,i) => `<div class="item" data-i="${DATA.notices.indexOf(n)}">
+    <div class="nm">${n.nm}</div>
+    <div class="mt"><span class="pill">${n.org}</span><span>${n.k}</span><span>기초 ${fmt(n.base)}원</span>
+    <span>마감 ${n.close}</span>${n.tag.includes('수의')?'<span>수의</span>':''}${n.tag.includes('A값')?'<span>A값</span>':''}</div>
+  </div>`).join('');
+  el.querySelectorAll('.item').forEach(d => d.onclick = () => applyNotice(DATA.notices[+d.dataset.i]));
+}
+$('#q').addEventListener('input', e => renderNotices(e.target.value));
+
+function applyNotice(n){
+  if (DATA.offices.includes(n.org)) $('#office').value = n.org;
+  $('#kind').value = n.k === '물품' ? 'goods' : (n.k === '기계설비' ? 'mech' : 'bld');
+  $('#region').value = n.rg === '전국' ? '전국' : (n.rg.trim() === '경기' ? '경기' : '관내');
+  $('#base').value = n.base;
+  $('#reserve').value = '';
+  $('#aval').value = '';
+  $('#lowrate').dataset.touched = '';
+  st.rHat = null; st.b = null; st.strategy = 'rec';
+  syncFromForm();
+  // 공고의 투찰률이 하한율이면 반영
+  if (n.rate && n.rate > 70 && n.rate < 95){
+    const guess = Math.abs(n.rate - st.L) < 0.01 ? n.rate : st.L;
+    $('#lowrate').value = guess; st.L = guess;
+  }
+  if (n.aval && Number(n.aval) > 0){
+    $('#aval').value = Number(n.aval);
+    st.aval = Number(n.aval);
+  }
+  if (n.lwlt && Number(n.lwlt) > 50 && Number(n.lwlt) <= 100){
+    $('#lowrate').value = Number(n.lwlt);
+    $('#lowrate').dataset.touched = '1';
+    st.L = Number(n.lwlt);
+  }
+  render();
+  const outEl = document.querySelector('#outPrice');
+  if (outEl) outEl.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function resolveOfficeShort(agencyText){
+  const text = String(agencyText || '');
+  for (const off of DATA.offices){
+    if (off && text.includes(off)) return off;
+  }
+  return DATA.offices[0] || '파주';
+}
+
+function mapLiveHubItems(items){
+  return (items || [])
+    .filter(it => Number(it.bssamt) > 0 && !it.is_closed)
+    .map(it => ({
+      id: it.bid_key || '',
+      nm: it.title || '',
+      org: resolveOfficeShort(it.agency),
+      agencyFull: it.agency || '',
+      k: '기계설비',
+      rg: it.priority === 1 ? '관내' : (String(it.region || '경기').includes('전국') ? '전국' : '경기'),
+      base: Number(it.bssamt) || 0,
+      aval: Number(it.a_value) || 0,
+      lwlt: Number(it.lwlt_rate) || 89.745,
+      close: String(it.close_dt || '').slice(0, 16),
+      rate: Number(it.lwlt_rate) || 89.745,
+      tag: `${it.contract_method || ''} ${Number(it.a_value) > 0 ? 'A값' : ''}`.trim(),
+      detail_url: it.detail_url || '',
+    }));
+}
+
+function showLinkedBanner(n){
+  const box = $('#linkedNoticeBanner');
+  if (!box) return;
+  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const url = String(n.detail_url || '').trim();
+  const safeUrl = (url.startsWith('http://') || url.startsWith('https://')) ? url : '';
+  box.innerHTML = `<div>
+    <div style="font-size:11px;color:#2b5fa8;font-weight:700">선택된 공고 자동 연동 완료 · ${esc(n.id || '')}</div>
+    <div class="ntitle">${esc(n.nm)}</div>
+    <div style="font-size:11.5px;color:#5c6b7f;margin-top:2px">${esc(n.agencyFull || n.org)} · 기초 ${fmt(n.base)}원 · A값 ${fmt(n.aval || 0)}원 · 마감 ${esc(n.close || '-')}</div>
+  </div>
+  ${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">나라장터 원문 보기 ↗</a>` : ''}`;
+  box.classList.remove('hide');
+}
+
+function applyUrlQuery(liveItems){
+  const params = new URLSearchParams(window.location.search || '');
+  const bidKey = (params.get('bid') || '').trim();
+  if (bidKey){
+    const hit = (liveItems || []).find(x => x.id === bidKey)
+      || (DATA.notices || []).find(x => x.id === bidKey);
+    if (hit){
+      applyNotice(hit);
+      showLinkedBanner(hit);
+      return true;
+    }
+  }
+  const bss = parseInt(params.get('bss') || '0', 10);
+  if (bss > 0){
+    const manualNotice = {
+      id: params.get('bid') || '',
+      nm: params.get('title') || '선택한 입찰공고',
+      org: resolveOfficeShort(params.get('agency') || ''),
+      agencyFull: params.get('agency') || '',
+      k: '기계설비',
+      rg: params.get('region') || '경기',
+      base: bss,
+      aval: parseInt(params.get('aval') || '0', 10) || 0,
+      lwlt: parseFloat(params.get('lwlt') || '89.745') || 89.745,
+      close: params.get('close') || '',
+      rate: parseFloat(params.get('lwlt') || '89.745') || 89.745,
+      tag: '',
+      detail_url: params.get('url') || '',
+    };
+    applyNotice(manualNotice);
+    showLinkedBanner(manualNotice);
+    return true;
+  }
+  return false;
+}
+
+async function bootLiveHubData(){
+  let liveRaw = (window.__GOE_BID_DATA__ && Array.isArray(window.__GOE_BID_DATA__.items))
+    ? window.__GOE_BID_DATA__.items
+    : [];
+  if (window.location.protocol === 'http:' || window.location.protocol === 'https:'){
+    try {
+      const res = await fetch('./data.json?t=' + Date.now());
+      if (res.ok){
+        const j = await res.json();
+        if (Array.isArray(j.items) && j.items.length) liveRaw = j.items;
+      }
+    } catch {}
+  }
+  const mapped = mapLiveHubItems(liveRaw);
+  if (mapped.length){
+    DATA.notices = mapped;
+    const noticeLbl = document.querySelector('#noticeBox label');
+    if (noticeLbl) noticeLbl.textContent = `진행 중 공고 검색 (경기도교육청 기계설비 실시간 수집 ${mapped.length}건)`;
+    renderNotices('');
+  }
+  applyUrlQuery(mapped);
+}
+
+/* 시작 */
+initOffice();
+st.rHat = null;
+st.b = recB();
+renderNotices('');
+syncFromForm();
+bootLiveHubData();
+</script>
+</body>
+</html>
