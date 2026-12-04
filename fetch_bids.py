@@ -26,6 +26,8 @@ from bid_core import (
     KST,
     RETENTION_DAYS,
     build_time_windows,
+    classify_contract_method,
+    classify_mech_sector,
     configure_logger,
     enrich_bsis_amount,
     fetch_cnstwk_window,
@@ -49,12 +51,17 @@ COMPARE_KEYS: tuple[str, ...] = (
     "agency",
     "region",
     "close_dt",
+    "open_dt",
+    "notice_dt",
     "bssamt",
     "presmpt_prce",
     "a_value",
     "lwlt_rate",
     "priority",
     "priority_label",
+    "contract_method",
+    "sector_tag",
+    "is_urgent",
     "is_revised",
     "is_closed",
     "detail_url",
@@ -162,6 +169,16 @@ def collect_and_save(
         if close_dt_str and close_dt_str[:10] < cutoff_date:
             continue
         updated_entry = dict(entry)
+        title_str = str(updated_entry.get("title") or "")
+        base_amt = parse_int(updated_entry.get("bssamt")) or parse_int(updated_entry.get("presmpt_prce"))
+        updated_entry.setdefault("open_dt", "")
+        updated_entry.setdefault("notice_dt", str(updated_entry.get("updated_at") or "")[:10])
+        if not updated_entry.get("contract_method"):
+            updated_entry["contract_method"] = classify_contract_method(title_str, "", base_amt)
+        if not updated_entry.get("sector_tag"):
+            updated_entry["sector_tag"] = classify_mech_sector(title_str, "")
+        if "is_urgent" not in updated_entry:
+            updated_entry["is_urgent"] = 1 if "긴급" in title_str else 0
         updated_entry["is_closed"] = 1 if is_notice_closed(close_dt_str, now_kst=now_kst) else 0
         cleaned_items.append(updated_entry)
 

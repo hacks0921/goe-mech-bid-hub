@@ -531,6 +531,41 @@ def enrich_bsis_amount(
         return bssamt, a_val
 
 
+def classify_mech_sector(title: str, raw_sector: str = "") -> str:
+    """공고명과 주공종명을 바탕으로 인포21C 스타일 세부 기계설비 공종을 분류한다."""
+    # 대업종 통합 명칭('기계설비·가스공사업', '기계가스')의 '가스'는 제외하고 실제 가스공사만 가스설비로 분류한다.
+    cleaned_sector = (
+        raw_sector.replace("기계설비·가스공사업", "")
+        .replace("기계설비가스공사업", "")
+        .replace("기계가스", "")
+    )
+    cleaned_title = title.replace("기계가스", "")
+    combined = f"{cleaned_title} {cleaned_sector}"
+    if any(kw in combined for kw in ("급식", "조리실", "환기", "후드")):
+        return "급식·환기"
+    if any(kw in combined for kw in ("냉난방", "공조", "에어컨", "GHP", "EHP")):
+        return "냉난방·공조"
+    if any(kw in combined for kw in ("가스", "가스시설")):
+        return "가스설비"
+    if any(kw in combined for kw in ("화장실", "급수", "배관", "보일러", "온수")):
+        return "위생·배관·보일러"
+    return "기계설비일반"
+
+
+def classify_contract_method(title: str, raw_method: str = "", base_amount: int = 0) -> str:
+    """계약체결방법명·공고명·금액 구간을 바탕으로 계약방식 약어(수의/제한/일반)를 반환한다."""
+    combined = f"{raw_method} {title}"
+    if any(kw in combined for kw in ("수의", "견적", "소액")):
+        return "수의"
+    if "제한" in combined:
+        return "제한"
+    if 0 < base_amount <= SMALL_BID_LIMIT_WON:
+        return "수의"
+    if base_amount > SMALL_BID_LIMIT_WON:
+        return "제한"
+    return "제한"
+
+
 def normalize_g2b_notice(
     item: dict[str, Any],
     bssamt: int,
@@ -555,16 +590,30 @@ def normalize_g2b_notice(
     title = str(item.get("bidNtceNm") or "").strip()
     agency = str(item.get("dminsttNm") or item.get("ntceInsttNm") or "").strip()
     region = str(item.get("prtcptLmtRgnNm") or "경기도").strip()
+    base_amt = bssamt or presmpt
     prio, prio_label = classify_priority(
-        bssamt=bssamt or presmpt,
+        bssamt=base_amt,
         region=region,
         agency=agency,
         title=title,
         my_city=my_city,
         neighbor_cities=neighbor_cities,
     )
-    is_revised = 1 if (ntce_ord != "000" or "변경" in str(item.get("ntceKindNm") or "")) else 0
+    ntce_kind = str(item.get("ntceKindNm") or "").strip()
+    is_revised = 1 if (ntce_ord != "000" or "변경" in ntce_kind or "정정" in title) else 0
+    is_urgent = 1 if ("긴급" in ntce_kind or "긴급" in title) else 0
     close_dt = str(item.get("bidClseDt") or "").strip()
+    open_dt = str(item.get("opengDt") or "").strip()
+    notice_dt = str(item.get("bidNtceDt") or item.get("rgstDt") or "").strip()
+    contract_method = classify_contract_method(
+        title=title,
+        raw_method=str(item.get("cntrctCnclsMthdNm") or "").strip(),
+        base_amount=base_amt,
+    )
+    sector_tag = classify_mech_sector(
+        title=title,
+        raw_sector=str(item.get("mainCnsttyNm") or "").strip(),
+    )
 
     return {
         "source_system": "G2B",
@@ -573,12 +622,17 @@ def normalize_g2b_notice(
         "agency": agency,
         "region": region,
         "close_dt": close_dt,
+        "open_dt": open_dt,
+        "notice_dt": notice_dt,
         "bssamt": bssamt,
         "presmpt_prce": presmpt,
         "a_value": a_val,
         "lwlt_rate": lwlt,
         "priority": prio,
         "priority_label": prio_label,
+        "contract_method": contract_method,
+        "sector_tag": sector_tag,
+        "is_urgent": is_urgent,
         "is_revised": is_revised,
         "detail_url": str(item.get("bidNtceDtlUrl") or "").strip(),
         "options": calc_bid_options(bssamt, a_val, lwlt),

@@ -20,6 +20,8 @@ from bid_core import (
     LWLT_100_TO_300EOK,
     LWLT_UNDER_10EOK,
     calc_bid_options,
+    classify_contract_method,
+    classify_mech_sector,
     classify_priority,
     configure_logger,
     default_lwlt,
@@ -27,6 +29,7 @@ from bid_core import (
     extract_g2b_items,
     is_goe_mech,
     is_notice_closed,
+    normalize_g2b_notice,
     notice_sort_key,
     request_g2b_json,
 )
@@ -344,3 +347,53 @@ def test_웹API_악성자바스크립트URL등록_유효성검증차단(tmp_path
             },
         )
         assert res.status_code == 422
+
+
+def test_세부업종분류_공고명키워드별_정확한공종태그반환() -> None:
+    """인포21C 스타일 세부 공종 필터링을 위해 공고명별 업종 태그가 정확히 분류되어야 한다."""
+    assert classify_mech_sector("운정고 도시가스배관 개선공사") == "가스설비"
+    assert classify_mech_sector("하중초 조리실 환기설비 개선 기계설비공사") == "급식·환기"
+    assert classify_mech_sector("쌍령초 냉난방개선 기계설비공사") == "냉난방·공조"
+    assert classify_mech_sector("청심국제고 노후 보일러 교체공사") == "위생·배관·보일러"
+    assert classify_mech_sector("문산제일고 체육관 전면보수 기계설비공사") == "기계설비일반"
+
+
+def test_계약방식분류_수의견적및제한경쟁_정확한약어반환() -> None:
+    """계약체결방법·공고명·기초금액에 따라 수의 또는 제한 약어를 정확히 반환해야 한다."""
+    assert classify_contract_method("삼성초 화장실 개선 2인이상 견적제출 공고", "", 98_000_000) == "수의"
+    assert classify_contract_method("하중초 환기설비 제한경쟁 입찰공고", "제한경쟁", 476_000_000) == "제한"
+    assert classify_contract_method("일반 소액 기계설비공사", "", 150_000_000) == "수의"
+    assert classify_contract_method("대형 기계설비공사", "", 500_000_000) == "제한"
+
+
+def test_공고정규화_개찰일시및긴급공고메타데이터_정상추출() -> None:
+    """나라장터 원본 데이터에서 개찰일시, 입력일시, 긴급 여부, 업종·계약 태그가 추출되어야 한다."""
+    raw = {
+        "bidNtceNo": "R26BK01881533",
+        "bidNtceOrd": "000",
+        "ntceKindNm": "긴급",
+        "cntrctCnclsMthdNm": "제한경쟁",
+        "mainCnsttyNm": "기계설비·가스공사업",
+        "bidNtceNm": "[긴급] 박달초 조리실 환기설비 개선공사",
+        "dminsttNm": "경기도안양과천교육지원청",
+        "prtcptLmtRgnNm": "경기도",
+        "bidClseDt": "2026-12-10 10:00:00",
+        "opengDt": "2026-12-10 11:00:00",
+        "bidNtceDt": "2026-12-04 15:20:00",
+        "presmptPrce": "426210909",
+    }
+    norm = normalize_g2b_notice(
+        item=raw,
+        bssamt=468_832_000,
+        a_val=18_500_000,
+        my_city="파주시",
+        neighbor_cities=["고양시", "김포시"],
+        updated_at="2026-12-05 07:00 KST",
+    )
+    assert norm is not None
+    assert norm["open_dt"] == "2026-12-10 11:00:00"
+    assert norm["notice_dt"] == "2026-12-04 15:20:00"
+    assert norm["is_urgent"] == 1
+    assert norm["contract_method"] == "제한"
+    assert norm["sector_tag"] == "급식·환기"
+
