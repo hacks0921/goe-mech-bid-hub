@@ -7,34 +7,34 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
-  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 py-3 space-y-2">
+  <header class="sticky top-0 z-20 text-white shadow-sm" style="background:linear-gradient(135deg,#12305c,#2b5fa8)">
+    <div class="max-w-5xl mx-auto px-4 py-3 space-y-2.5">
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="사이트 메뉴">
+        <a href="./index.html" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-[#12305c] shadow-sm">Version 1</a>
+        <a href="./v2.html" class="px-3 py-1 rounded-lg text-xs font-semibold text-white/90 bg-white/15 border border-white/25 hover:bg-white/25">Version 2</a>
+        <a href="./sim.html" class="px-3 py-1 rounded-lg text-xs font-semibold text-white/90 bg-white/15 border border-white/25 hover:bg-white/25">🎯 추천가 시뮬레이터</a>
+        <a href="./guide.html" class="px-3 py-1 rounded-lg text-xs font-semibold text-white/90 bg-white/15 border border-white/25 hover:bg-white/25">📖 용어 · 산출 원리</a>
+      </nav>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900">경기도교육청 기계설비 입찰 비서</h1>
-          <p id="sub-status" class="text-xs text-slate-500">데이터 불러오는 중...</p>
+          <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">경기도교육청 기계설비 입찰 비서 <span class="text-sky-200 text-sm font-bold">Version 1</span></h1>
+          <p id="sub-status" class="text-xs text-blue-100/90">데이터 불러오는 중...</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <a href="./v2.html" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold border border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100">
-            📊 v2 인포21C형
-          </a>
-          <a href="./guide.html" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
-            📖 용어 · 산출 원리
-          </a>
-          <button id="btn-calc" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100">
-            투찰가 계산기
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-calc" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 border border-white/30 text-white hover:bg-white/25">
+            🧮 투찰가 계산기
           </button>
-          <button id="btn-open-add" type="button" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-blue-700 text-white hover:bg-blue-800">
+          <button id="btn-open-add" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#12305c] hover:bg-blue-50 shadow-sm">
             + S2B/자체 추가
           </button>
         </div>
       </div>
-      <nav class="flex items-center gap-1.5" aria-label="화면 전환">
-        <button id="tab-list" type="button" data-view="list" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-sm">
+      <nav class="flex items-center gap-1.5 pt-0.5" aria-label="화면 전환">
+        <button id="tab-list" type="button" data-view="list" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#12305c] shadow-sm">
           📋 공고 목록
         </button>
-        <button id="tab-bids" type="button" data-view="bids" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
-          🎯 내 투찰함 <span id="tab-bids-count" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">0</span>
+        <button id="tab-bids" type="button" data-view="bids" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-white/25 bg-white/10 text-white hover:bg-white/20">
+          🎯 내 투찰함 <span id="tab-bids-count" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold text-white">0</span>
         </button>
       </nav>
     </div>
@@ -875,6 +875,7 @@ function renderList() {
         ${sunganPanel}
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
           <input type="text" value="${escapeHtml(n.memo)}" placeholder="이 기기에 메모 남기기..." data-memo-key="${safeKey}" class="flex-1 min-w-[180px] px-2 py-1 border border-slate-200 rounded text-xs bg-white" />
+          ${Number(n.bssamt) > 0 ? `<a href="./sim.html?bid=${encodeURIComponent(n.bid_key)}" class="px-2.5 py-1 rounded bg-[#12305c] text-white font-bold hover:bg-[#1e4680] whitespace-nowrap">🎯 추천가 받기 →</a>` : ''}
           <button type="button" data-save-bid-key="${safeKey}" class="px-2 py-1 rounded border border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 whitespace-nowrap">🎯 투찰함</button>
           ${safeDetailUrl ? `<a href="${escapeHtml(safeDetailUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 underline whitespace-nowrap">나라장터 원문 →</a>` : ''}
         </div>
@@ -1546,8 +1547,8 @@ function switchView(name) {
   const setTab = (el, active) => {
     if (!el) return;
     el.className = active
-      ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-sm'
-      : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100';
+      ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#12305c] shadow-sm'
+      : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-white/25 bg-white/10 text-white hover:bg-white/20';
   };
   setTab(document.getElementById('tab-list'), !isBids);
   setTab(document.getElementById('tab-bids'), isBids);

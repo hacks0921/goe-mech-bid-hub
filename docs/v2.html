@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>경기도교육청 기계설비 입찰 정보망 v2 (인포21C형)</title>
+<title>경기도교육청 기계설비 입찰 비서 · Version 2</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
   /* 인포21C 스타일 마이크로 배지 및 인쇄 전용 스타일 */
@@ -83,44 +83,44 @@
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
-  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 space-y-2">
+  <header class="sticky top-0 z-20 text-white shadow-sm" style="background:linear-gradient(135deg,#12305c,#2b5fa8)">
+    <div class="max-w-7xl mx-auto px-4 py-3 space-y-2.5">
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="사이트 메뉴">
+        <a href="./index.html" class="px-3 py-1 rounded-lg text-xs font-semibold text-white/90 bg-white/15 border border-white/25 hover:bg-white/25">Version 1</a>
+        <a href="./v2.html" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-[#12305c] shadow-sm">Version 2</a>
+        <a href="./sim.html" class="px-3 py-1 rounded-lg text-xs font-semibold text-white/90 bg-white/15 border border-white/25 hover:bg-white/25">🎯 추천가 시뮬레이터</a>
+        <a href="./guide.html" class="px-3 py-1 rounded-lg text-xs font-semibold text-white/90 bg-white/15 border border-white/25 hover:bg-white/25">📖 용어 · 산출 원리</a>
+      </nav>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">경기도교육청 기계설비 입찰 정보망 <span class="text-indigo-700">v2</span></h1>
-            <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[11px] font-bold text-blue-800">인포21C형 · A값/순공사원가 분석</span>
+            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">경기도교육청 기계설비 입찰 비서 <span class="text-sky-200 text-sm font-bold">Version 2</span></h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-white/15 border border-white/25 text-[11px] font-semibold text-blue-50">상세 검색 · 추천가 바로 연결</span>
           </div>
-          <p id="sub-status" class="text-xs text-slate-500">데이터 불러오는 중...</p>
+          <p id="sub-status" class="text-xs text-blue-100/90">데이터 불러오는 중...</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          <a href="./index.html" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200">
-            🃏 v1 기본형 보기
-          </a>
-          <a href="./guide.html" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
-            📖 용어 · 산출 원리
-          </a>
-          <button id="btn-calc" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100">
-            🧮 투찰가 계산기
+          <button id="btn-calc" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white/15 border border-white/30 text-white hover:bg-white/25">
+            🧮 즉석 계산기
           </button>
-          <button id="btn-open-add" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-700 text-white hover:bg-blue-800">
+          <button id="btn-open-add" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#12305c] hover:bg-blue-50 shadow-sm">
             + S2B/자체 추가
           </button>
         </div>
       </div>
-      <nav class="flex flex-wrap items-center justify-between gap-2" aria-label="화면 전환">
+      <nav class="flex flex-wrap items-center justify-between gap-2 pt-0.5" aria-label="화면 전환">
         <div class="flex items-center gap-1.5">
-          <button id="tab-list" type="button" data-view="list" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-sm">
+          <button id="tab-list" type="button" data-view="list" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#12305c] shadow-sm">
             📋 입찰공고 리스트
           </button>
-          <button id="tab-folder" type="button" data-view="folder" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
-            📁 서류함 <span id="tab-folder-count" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-[10px] font-bold text-amber-800">0</span>
+          <button id="tab-folder" type="button" data-view="folder" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-white/25 bg-white/10 text-white hover:bg-white/20">
+            📁 서류함 <span id="tab-folder-count" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-300 text-[10px] font-bold text-slate-900">0</span>
           </button>
-          <button id="tab-bids" type="button" data-view="bids" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
-            🎯 내 투찰함 · 복기 <span id="tab-bids-count" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">0</span>
+          <button id="tab-bids" type="button" data-view="bids" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-white/25 bg-white/10 text-white hover:bg-white/20">
+            🎯 내 투찰함 · 복기 <span id="tab-bids-count" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold text-white">0</span>
           </button>
         </div>
-        <div class="hidden md:flex items-center gap-1.5 text-[11px] text-slate-500">
+        <div class="hidden md:flex items-center gap-1.5 text-[11px] text-blue-100/90">
           <span>배지 안내:</span>
           <span class="ibadge ibadge-urgent">급</span><span>긴급</span>
           <span class="ibadge ibadge-jehan">제한</span><span>제한경쟁</span>
@@ -1224,6 +1224,7 @@ function renderCardItem(n, myBidKeys, folderKeySet) {
       ${sunganPanel}
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
         <input type="text" value="${escapeHtml(n.memo)}" placeholder="이 기기에 메모 남기기..." data-memo-key="${safeKey}" class="flex-1 min-w-[180px] px-2 py-1 border border-slate-200 rounded text-xs bg-white" />
+        ${Number(n.bssamt) > 0 ? `<a href="./sim.html?bid=${encodeURIComponent(n.bid_key)}" class="px-2.5 py-1 rounded bg-[#12305c] text-white font-bold hover:bg-[#1e4680] whitespace-nowrap">🎯 추천가 받기 →</a>` : ''}
         <button type="button" data-save-bid-key="${safeKey}" class="px-2 py-1 rounded border border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 whitespace-nowrap">🎯 투찰함</button>
         ${safeDetailUrl ? `<a href="${escapeHtml(safeDetailUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 underline whitespace-nowrap">나라장터 원문 →</a>` : ''}
       </div>
@@ -1325,13 +1326,14 @@ function renderInfoTableView(pageItems, startIndex, myBidKeys, folderKeySet) {
         </td>
         <td class="text-center whitespace-nowrap no-print">
           <div class="flex flex-col items-center gap-1">
+            ${Number(n.bssamt) > 0 ? `<a href="./sim.html?bid=${encodeURIComponent(n.bid_key)}" class="px-2 py-0.5 rounded bg-[#12305c] text-white text-[10px] font-bold hover:bg-[#1e4680]">🎯 추천가</a>` : ''}
             <select data-status-key="${safeKey}" class="text-[11px] border border-slate-300 rounded px-1.5 py-0.5 bg-white font-semibold">
               <option value="TODO" ${n.bid_status === 'TODO' ? 'selected' : ''}>미투찰</option>
               <option value="BIDDED" ${n.bid_status === 'BIDDED' ? 'selected' : ''}>투찰완료</option>
               <option value="SKIP" ${n.bid_status === 'SKIP' ? 'selected' : ''}>패스</option>
             </select>
             <div class="flex items-center gap-1">
-              <button type="button" data-save-bid-key="${safeKey}" class="px-1.5 py-0.5 rounded border border-emerald-300 bg-emerald-50 text-emerald-800 text-[10px] font-bold hover:bg-emerald-100">🎯투찰함</button>
+              <button type="button" data-save-bid-key="${safeKey}" class="px-1.5 py-0.5 rounded border border-emerald-300 bg-emerald-50 text-emerald-800 text-[10px] font-bold hover:bg-emerald-100">투찰함</button>
               ${n.is_manual_local ? `<button type="button" data-delete-manual="${safeKey}" class="px-1 py-0.5 rounded border border-rose-200 text-rose-700 text-[10px]">삭제</button>` : ''}
             </div>
           </div>
@@ -1341,7 +1343,18 @@ function renderInfoTableView(pageItems, startIndex, myBidKeys, folderKeySet) {
         </td>
       </tr>
       <tr data-drawer-row="${safeKey}" class="${isExpanded ? '' : 'hidden '}bg-slate-50/90 no-print">
-        <td colspan="11" class="p-3.5 border-b-2 border-blue-200">
+        <td colspan="11" class="p-3.5 border-b-2 border-[#2b5fa8]">
+          ${Number(n.bssamt) > 0 ? `
+          <div class="mb-3 rounded-xl px-4 py-3 text-white flex flex-wrap items-center justify-between gap-3" style="background:linear-gradient(135deg,#12305c,#2b5fa8)">
+            <div>
+              <div class="text-[11px] text-blue-100">표준 추천 투찰가 (사정률 100.05% · A값 반영 · 하한율 ${escapeHtml(n.lwlt_rate)}%)</div>
+              <div class="text-xl sm:text-2xl font-extrabold font-mono tracking-tight mt-0.5">${formatWon(stdPrice)}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-copy-price="${escapeHtml(stdPrice)}" class="px-3 py-1.5 rounded-lg bg-white/15 border border-white/30 text-white text-xs font-bold hover:bg-white/25">금액 복사</button>
+              <a href="./sim.html?bid=${encodeURIComponent(n.bid_key)}" class="px-3.5 py-1.5 rounded-lg bg-white text-[#12305c] text-xs font-extrabold hover:bg-blue-50 shadow-sm">🎯 정밀 추천가 시뮬레이터 (3가지 전략 · 단계별 로직) →</a>
+            </div>
+          </div>` : ''}
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
               <div class="flex items-center justify-between text-xs">
@@ -2434,8 +2447,8 @@ function switchView(name) {
   const setTab = (el, active) => {
     if (!el) return;
     el.className = active
-      ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-sm'
-      : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100';
+      ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#12305c] shadow-sm'
+      : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-white/25 bg-white/10 text-white hover:bg-white/20';
   };
   setTab(document.getElementById('tab-list'), viewMode === 'list');
   setTab(document.getElementById('tab-folder'), viewMode === 'folder');
