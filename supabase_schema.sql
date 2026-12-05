@@ -48,7 +48,7 @@ create table if not exists public.feedback_requests (
 
 create index if not exists idx_feedback_created_at on public.feedback_requests (created_at desc);
 
--- 4) 관리자 판별 헬퍼 (RLS 무한 재귀 방지를 위한 SECURITY DEFINER 함수)
+-- 4) 관리자 판별 헬퍼 (RLS 무한 재귀 방지를 위한 SECURITY DEFINER 함수, authenticated 전용 실행 제한)
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -58,9 +58,12 @@ stable
 as $$
   select exists (
     select 1 from public.profiles
-    where id = auth.uid() and role = 'admin' and status = 'active'
+    where id = (select auth.uid()) and role = 'admin' and status = 'active'
   );
 $$;
+
+revoke execute on function public.is_admin() from public;
+grant execute on function public.is_admin() to authenticated;
 
 -- 5) 신규 가입 시 profiles 자동 생성 트리거 (최초 가입자 1명은 자동으로 admin 권한 부여)
 create or replace function public.handle_new_user()
@@ -104,43 +107,54 @@ alter table public.feedback_requests enable row level security;
 -- profiles 정책: 본인 조회·수정(권한/상태 제외), 관리자는 전체 조회·수정
 drop policy if exists "profiles_select_own_or_admin" on public.profiles;
 create policy "profiles_select_own_or_admin" on public.profiles
-  for select using (auth.uid() = id or public.is_admin());
+  for select to authenticated
+  using ((select auth.uid()) = id or public.is_admin());
 
 drop policy if exists "profiles_update_own_last_login" on public.profiles;
 create policy "profiles_update_own_last_login" on public.profiles
-  for update using (auth.uid() = id)
+  for update to authenticated
+  using ((select auth.uid()) = id)
   with check (
-    auth.uid() = id
-    and role = (select role from public.profiles where id = auth.uid())
-    and status = (select status from public.profiles where id = auth.uid())
+    (select auth.uid()) = id
+    and role = (select role from public.profiles where id = (select auth.uid()))
+    and status = (select status from public.profiles where id = (select auth.uid()))
   );
 
 drop policy if exists "profiles_admin_update_all" on public.profiles;
 create policy "profiles_admin_update_all" on public.profiles
-  for update using (public.is_admin());
+  for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
 
 -- access_logs 정책: 본인이 접속 이력 기록, 본인 또는 관리자만 조회
 drop policy if exists "access_logs_insert_own" on public.access_logs;
 create policy "access_logs_insert_own" on public.access_logs
-  for insert with check (auth.uid() = user_id);
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "access_logs_select_own_or_admin" on public.access_logs;
 create policy "access_logs_select_own_or_admin" on public.access_logs
-  for select using (auth.uid() = user_id or public.is_admin());
+  for select to authenticated
+  using ((select auth.uid()) = user_id or public.is_admin());
 
 -- feedback_requests 정책: 로그인 회원은 전체 목록 조회 및 본인 글 등록·삭제, 관리자는 상태·답변 수정
 drop policy if exists "feedback_select_authenticated" on public.feedback_requests;
 create policy "feedback_select_authenticated" on public.feedback_requests
-  for select using (auth.role() = 'authenticated');
+  for select to authenticated
+  using ((select auth.uid()) is not null);
 
 drop policy if exists "feedback_insert_own" on public.feedback_requests;
 create policy "feedback_insert_own" on public.feedback_requests
-  for insert with check (auth.uid() = user_id);
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "feedback_delete_own_or_admin" on public.feedback_requests;
 create policy "feedback_delete_own_or_admin" on public.feedback_requests
-  for delete using (auth.uid() = user_id or public.is_admin());
+  for delete to authenticated
+  using ((select auth.uid()) = user_id or public.is_admin());
 
 drop policy if exists "feedback_admin_update" on public.feedback_requests;
 create policy "feedback_admin_update" on public.feedback_requests
-  for update using (public.is_admin());
+  for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
