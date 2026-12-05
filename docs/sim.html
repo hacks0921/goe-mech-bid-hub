@@ -585,6 +585,7 @@ const st = {
   L: 89.745,
   aval: null,
   avalRate: 0.043,       // A값 자동 추정 비율 (기본 예시 4.3% · 공고 선택 시 중위 4.68%)
+  avalTouched: false,    // 사용자가 A값을 직접 고쳤는지
   avalAuto: true,        // 사용자가 직접 고치기 전까지는 예가 × avalRate 예시값
   reserve: null,
   rHat: null,
@@ -872,6 +873,7 @@ function syncFromForm(){
 $('#lowrate').addEventListener('input', () => { $('#lowrate').dataset.touched = '1'; });
 ['#office','#kind','#region','#base'].forEach(s => $(s).addEventListener('change', () => {
   if (s === '#kind' || s === '#base') { st.rHat = null; st.b = null; st.strategy='rec'; }
+  if (s === '#base' && !st.avalTouched) { st.avalRate = A_RATE_MED; st.avalAuto = ($('#kind').value !== 'goods'); }
   if (s === '#kind') {
     const isGoods = $('#kind').value === 'goods';
     st.avalAuto = !isGoods;
@@ -889,7 +891,7 @@ $('#base').addEventListener('input', () => {
 });
 ['#lowrate','#aval','#reserve'].forEach(s => $(s).addEventListener('change', () => {
   if (s === '#reserve') { st.rHat = null; }
-  if (s === '#aval') { st.avalAuto = false; }
+  if (s === '#aval') { st.avalAuto = false; st.avalTouched = true; }
   syncFromForm();
 }));
 
@@ -903,7 +905,7 @@ const LWLT_PRESETS = [
 function syncLwltPreset(){
   const sel = $('#lwltPreset');
   if (!sel) return;
-  const v = $('#lowrate').dataset.touched ? parseFloat($('#lowrate').value) : NaN;
+  const v = parseFloat($('#lowrate').value);
   const hit = LWLT_PRESETS.find(p => Math.abs(parseFloat(p[0]) - v) < 1e-9);
   sel.value = hit ? hit[0] : '';
 }
@@ -1029,6 +1031,7 @@ function applyNotice(n, fromUserClick){
     $('#aval').value = Number(n.aval);
     st.aval = Number(n.aval);
     st.avalAuto = false;
+    st.avalTouched = false;
   } else if (String(n.tag || '').includes('A값')){
     // A값 금액이 공개되지 않은 공고 → 표본 중위 4.68%로 추정 (공고문 확인 안내)
     st.avalRate = A_RATE_MED;
