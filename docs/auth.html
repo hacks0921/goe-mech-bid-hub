@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로그인 · 회원가입 | 경기도교육청 기계설비 입찰 비서</title>
+<link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="./common.css">
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-topbar">
+        <a href="./index.html" class="site-brand">
+          <img src="./assets/brand-icon.svg" alt="경기도교육청 기계설비 입찰 비서 로고" />
+          <span>경기도교육청 기계설비 입찰 비서</span>
+        </a>
+        <nav class="site-nav" aria-label="사이트 메뉴">
+          <a href="./index.html">🏠 홈</a>
+          <a href="./v2.html">📋 공고 리스트</a>
+          <a href="./sim.html">🎯 시뮬레이션</a>
+          <a href="./guide.html">📖 용어집</a>
+          <a href="./feedback.html">💬 요청·개선</a>
+        </nav>
+      </div>
+      <div class="site-subbar">
+        <div>
+          <h1 class="site-page-title">회원 로그인 · 회원가입</h1>
+          <p class="site-page-desc">가입 즉시 공고 리스트, 시뮬레이션, 요청·개선 접수를 이용하실 수 있으며 최초 가입 계정에 관리자 권한이 자동 부여됩니다.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main flex-1 flex flex-col items-center justify-start pt-8">
+    <!-- Supabase 미설정 안내 배너 -->
+    <div id="setup-guide" class="hidden w-full max-w-xl mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-xs text-amber-950 space-y-2 shadow-sm">
+      <div class="font-extrabold text-sm text-amber-900">⚙️ Supabase 연결 설정이 필요합니다</div>
+      <p class="leading-relaxed">
+        현재 <code class="px-1.5 py-0.5 rounded bg-amber-100 font-mono">docs/supabase-config.js</code>에 Supabase 프로젝트 URL과 Anon Key가 비어 있습니다.
+        아래 3단계만 마치면 회원가입·접속이력·회원관리·요청사항 DB가 즉시 작동합니다.
+      </p>
+      <ol class="list-decimal list-inside space-y-1 text-amber-900/90">
+        <li>Supabase 대시보드에서 프로젝트 생성 후 <strong>SQL Editor</strong>에 저장소의 <code class="font-mono">supabase_schema.sql</code> 실행</li>
+        <li><strong>Authentication → Providers → Email</strong>에서 <em>Confirm email</em> 옵션을 끄면 가입 즉시 로그인 가능</li>
+        <li><strong>Settings → API</strong>의 Project URL과 anon public 키를 <code class="font-mono">docs/supabase-config.js</code>에 입력 후 푸시</li>
+      </ol>
+    </div>
+
+    <!-- 상태 알림 배너 -->
+    <div id="auth-alert" class="hidden w-full max-w-md mb-4 rounded-xl border px-4 py-3 text-xs font-semibold"></div>
+
+    <!-- 로그인/회원가입 카드 -->
+    <section class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+        <button id="tab-login" type="button" class="py-3 text-sm font-extrabold text-[#12305c] bg-white border-b-2 border-[#12305c]">
+          로그인
+        </button>
+        <button id="tab-signup" type="button" class="py-3 text-sm font-semibold text-slate-500 hover:text-slate-800">
+          회원가입
+        </button>
+      </div>
+
+      <!-- 로그인 폼 -->
+      <form id="form-login" class="p-6 space-y-4">
+        <div>
+          <label for="l-email" class="block text-xs font-bold text-slate-700 mb-1">이메일</label>
+          <input id="l-email" type="email" required placeholder="name@company.co.kr" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600" />
+        </div>
+        <div>
+          <label for="l-pass" class="block text-xs font-bold text-slate-700 mb-1">비밀번호</label>
+          <input id="l-pass" type="password" required minlength="6" placeholder="6자 이상 입력" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600" />
+        </div>
+        <button id="btn-login-submit" type="submit" class="w-full py-2.5 rounded-xl bg-[#12305c] hover:bg-[#1e4680] text-white text-sm font-extrabold transition shadow-sm">
+          로그인하기
+        </button>
+      </form>
+
+      <!-- 회원가입 폼 -->
+      <form id="form-signup" class="hidden p-6 space-y-3.5">
+        <div>
+          <label for="s-name" class="block text-xs font-bold text-slate-700 mb-1">이름 *</label>
+          <input id="s-name" type="text" required minlength="2" placeholder="홍길동" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600" />
+        </div>
+        <div>
+          <label for="s-company" class="block text-xs font-bold text-slate-700 mb-1">회사명 / 소속 *</label>
+          <input id="s-company" type="text" required minlength="2" placeholder="예: (주)파주기계설비" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600" />
+        </div>
+        <div>
+          <label for="s-email" class="block text-xs font-bold text-slate-700 mb-1">이메일 *</label>
+          <input id="s-email" type="email" required placeholder="name@company.co.kr" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600" />
+        </div>
+        <div>
+          <label for="s-pass" class="block text-xs font-bold text-slate-700 mb-1">비밀번호 (6자 이상) *</label>
+          <input id="s-pass" type="password" required minlength="6" placeholder="6자 이상 입력" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600" />
+        </div>
+        <button id="btn-signup-submit" type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold transition shadow-sm">
+          회원가입 완료
+        </button>
+        <p class="text-[11px] text-slate-500 text-center">
+          가입 즉시 로그인되며, 최초 가입자 1명에게 관리자(회원관리) 권한이 자동 부여됩니다.
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    경기도교육청 기계설비 입찰 비서 · 안전한 Supabase Auth 기반 회원 관리
+  </footer>
+
+<script>window.__GOE_AUTH_MANUAL_INIT__ = true;</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="./auth-client.js"></script>
+<script>
+const alertBox = document.getElementById('auth-alert');
+function showAlert(msg, tone) {
+  const cls = tone === 'ok'
+    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+    : 'border-rose-300 bg-rose-50 text-rose-900';
+  alertBox.className = `w-full max-w-md mb-4 rounded-xl border px-4 py-3 text-xs font-semibold ${cls}`;
+  alertBox.textContent = msg;
+}
+
+function setAuthTab(mode) {
+  const isLogin = mode === 'login';
+  document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+  document.getElementById('form-signup').classList.toggle('hidden', isLogin);
+  document.getElementById('tab-login').className = isLogin
+    ? 'py-3 text-sm font-extrabold text-[#12305c] bg-white border-b-2 border-[#12305c]'
+    : 'py-3 text-sm font-semibold text-slate-500 hover:text-slate-800';
+  document.getElementById('tab-signup').className = !isLogin
+    ? 'py-3 text-sm font-extrabold text-[#12305c] bg-white border-b-2 border-[#12305c]'
+    : 'py-3 text-sm font-semibold text-slate-500 hover:text-slate-800';
+}
+
+document.getElementById('tab-login').onclick = () => setAuthTab('login');
+document.getElementById('tab-signup').onclick = () => setAuthTab('signup');
+
+function getNextTarget() {
+  const params = new URLSearchParams(window.location.search || '');
+  const next = (params.get('next') || '').trim();
+  // 외부 URL 리다이렉트(Open Redirect) 방지: 내부 상대 html 파일만 허용
+  if (/^[a-zA-Z0-9_-]+\.html(\?[a-zA-Z0-9_=&%-]*)?$/.test(next)) {
+    return './' + next;
+  }
+  return './index.html';
+}
+
+async function initAuthPage() {
+  const params = new URLSearchParams(window.location.search || '');
+  if (params.get('reason') === 'suspended') {
+    showAlert('관리자에 의해 이용이 정지된 계정입니다. 관리자에게 문의해 주세요.', 'err');
+  }
+  const state = await window.GoeAuth.guardAndInit({ requireAuth: false });
+  if (!state.configured) {
+    document.getElementById('setup-guide').classList.remove('hidden');
+    return;
+  }
+  if (state.session && state.profile && state.profile.status === 'active') {
+    window.location.href = getNextTarget();
+  }
+}
+
+document.getElementById('form-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const sb = window.GoeAuth.getClient();
+  if (!sb) {
+    showAlert('먼저 docs/supabase-config.js에 Supabase URL과 Anon Key를 설정해 주세요.', 'err');
+    return;
+  }
+  const btn = document.getElementById('btn-login-submit');
+  btn.disabled = true;
+  btn.textContent = '로그인 중...';
+  try {
+    const email = document.getElementById('l-email').value.trim();
+    const password = document.getElementById('l-pass').value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    showAlert('로그인 성공! 메인 화면으로 이동합니다...', 'ok');
+    window.location.href = getNextTarget();
+  } catch (err) {
+    showAlert('로그인 실패: 이메일 또는 비밀번호를 확인해 주세요. (' + (err.message || '오류') + ')', 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '로그인하기';
+  }
+});
+
+document.getElementById('form-signup').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const sb = window.GoeAuth.getClient();
+  if (!sb) {
+    showAlert('먼저 docs/supabase-config.js에 Supabase URL과 Anon Key를 설정해 주세요.', 'err');
+    return;
+  }
+  const btn = document.getElementById('btn-signup-submit');
+  btn.disabled = true;
+  btn.textContent = '가입 처리 중...';
+  try {
+    const fullName = document.getElementById('s-name').value.trim();
+    const company = document.getElementById('s-company').value.trim();
+    const email = document.getElementById('s-email').value.trim();
+    const password = document.getElementById('s-pass').value;
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: fullName, company } },
+    });
+    if (error) throw error;
+    if (data && data.session) {
+      showAlert('회원가입 및 자동 로그인이 완료되었습니다! 이동합니다...', 'ok');
+      window.location.href = getNextTarget();
+    } else {
+      showAlert('회원가입이 완료되었습니다! 이메일 인증 링크를 확인한 뒤 로그인해 주세요.', 'ok');
+      setAuthTab('login');
+    }
+  } catch (err) {
+    showAlert('회원가입 실패: ' + (err.message || '입력 정보를 확인해 주세요.'), 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '회원가입 완료';
+  }
+});
+
+initAuthPage();
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>요청 · 개선사항 | 경기도교육청 기계설비 입찰 비서</title>
+<link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="./common.css">
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="site-header sticky top-0 z-20">
+    <div class="site-header-inner">
+      <div class="site-topbar">
+        <a href="./index.html" class="site-brand">
+          <img src="./assets/brand-icon.svg" alt="경기도교육청 기계설비 입찰 비서 로고" />
+          <span>경기도교육청 기계설비 입찰 비서</span>
+        </a>
+        <nav class="site-nav" aria-label="사이트 메뉴">
+          <a href="./index.html">🏠 홈</a>
+          <a href="./v2.html">📋 공고 리스트</a>
+          <a href="./sim.html">🎯 시뮬레이션</a>
+          <a href="./guide.html">📖 용어집</a>
+          <a href="./feedback.html" class="is-active">💬 요청·개선</a>
+        </nav>
+      </div>
+      <div class="site-subbar">
+        <div>
+          <h1 class="site-page-title">요청사항 · 개선사항 접수</h1>
+          <p class="site-page-desc">필요한 기능, 계산식·데이터 문의, 화면 개선 아이디어를 남겨 주시면 검토 후 순차적으로 반영합니다.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main flex-1 space-y-6">
+    <div id="demo-notice" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+      현재 <strong>로컬 체험 모드</strong>로 동작 중입니다(이 브라우저에만 임시 저장). <code class="font-mono">docs/supabase-config.js</code>에 Supabase 키를 연결하면 전체 회원 공유 DB로 즉시 전환됩니다.
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- 좌측: 요청·개선 접수 폼 -->
+      <section class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <h2 class="text-base font-extrabold text-[#12305c]">✍️ 새 요청 · 개선사항 작성</h2>
+        <form id="feedback-form" class="space-y-3.5">
+          <div>
+            <label for="fb-category" class="block text-xs font-bold text-slate-700 mb-1">분류</label>
+            <select id="fb-category" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="기능 요청">기능 요청</option>
+              <option value="UI/UX 개선">UI/UX 개선</option>
+              <option value="버그 제보">버그 제보</option>
+              <option value="데이터 문의">데이터 문의</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+          <div>
+            <label for="fb-title" class="block text-xs font-bold text-slate-700 mb-1">제목 *</label>
+            <input id="fb-title" type="text" required minlength="2" maxlength="100" placeholder="예: 공고 알림에 마감 D-1 리마인드 추가 요청" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label for="fb-content" class="block text-xs font-bold text-slate-700 mb-1">상세 내용 *</label>
+            <textarea id="fb-content" rows="5" required minlength="5" maxlength="2000" placeholder="원하시는 기능이나 불편한 점을 편하게 적어 주세요." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"></textarea>
+          </div>
+          <button id="btn-fb-submit" type="submit" class="w-full py-2.5 rounded-xl bg-[#12305c] hover:bg-[#1e4680] text-white text-sm font-extrabold transition shadow-sm">
+            요청사항 접수하기
+          </button>
+        </form>
+      </section>
+
+      <!-- 우측: 접수 현황 리스트 -->
+      <section class="lg:col-span-7 space-y-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-extrabold text-[#12305c]">📋 접수 현황</h2>
+            <span id="fb-count" class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-bold">0건</span>
+          </div>
+          <select id="fb-status-filter" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white font-semibold">
+            <option value="">상태: 전체</option>
+            <option value="OPEN">접수됨</option>
+            <option value="REVIEWING">검토중</option>
+            <option value="DONE">반영완료</option>
+          </select>
+        </div>
+        <div id="fb-list" class="space-y-3"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    경기도교육청 기계설비 입찰 비서 · 요청·개선사항은 관리자 확인 후 순차 반영됩니다.
+  </footer>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-40 hidden bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg"></div>
+
+<script>window.__GOE_AUTH_MANUAL_INIT__ = true;</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="./auth-client.js"></script>
+<script>
+const LS_DEMO_FEEDBACK = 'goe_demo_feedback_v1';
+let authState = { configured: false, session: null, profile: null };
+let allFeedback = [];
+
+const esc = (s) => window.GoeAuth.escapeHtml(s);
+const showToast = (msg) => {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 2400);
+};
+
+function fmtKst(iso) {
+  if (!iso) return '-';
+  try {
+    return new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false });
+  } catch {
+    return String(iso).slice(0, 16);
+  }
+}
+
+function statusBadge(st) {
+  if (st === 'DONE') return '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">반영완료</span>';
+  if (st === 'REVIEWING') return '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">검토중</span>';
+  return '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-bold">접수됨</span>';
+}
+
+function renderFeedbackList() {
+  const stFilter = document.getElementById('fb-status-filter').value;
+  const rows = allFeedback.filter((r) => !stFilter || r.status === stFilter);
+  document.getElementById('fb-count').textContent = `${rows.length}건`;
+  const box = document.getElementById('fb-list');
+  if (!rows.length) {
+    box.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-sm text-slate-500">
+      등록된 요청·개선사항이 아직 없습니다. 좌측에서 첫 의견을 남겨 주세요!
+    </div>`;
+    return;
+  }
+  const myId = authState.profile ? authState.profile.id : 'demo';
+  const isAdmin = Boolean(authState.profile && authState.profile.role === 'admin');
+  box.innerHTML = rows.map((r) => {
+    const canDel = !authState.configured || isAdmin || r.user_id === myId;
+    return `
+      <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${statusBadge(r.status)}
+            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">${esc(r.category)}</span>
+            <span class="text-xs text-slate-500">${esc(r.author_name || '회원')}${r.author_company ? ` (${esc(r.author_company)})` : ''}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-400 font-mono">${esc(fmtKst(r.created_at))}</span>
+            ${canDel ? `<button type="button" data-del-fb="${esc(r.id)}" class="text-[11px] px-2 py-0.5 rounded border border-rose-200 text-rose-700 hover:bg-rose-50">삭제</button>` : ''}
+          </div>
+        </div>
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base">${esc(r.title)}</h3>
+        <p class="text-xs sm:text-sm text-slate-600 whitespace-pre-line leading-relaxed">${esc(r.content)}</p>
+        ${r.admin_reply ? `
+          <div class="mt-2 rounded-xl bg-blue-50/70 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-950">
+            <div class="font-bold text-blue-900 mb-0.5">💬 관리자 답변</div>
+            <div class="whitespace-pre-line">${esc(r.admin_reply)}</div>
+          </div>` : ''}
+      </article>`;
+  }).join('');
+}
+
+async function loadFeedback() {
+  if (!authState.configured) {
+    try { allFeedback = JSON.parse(localStorage.getItem(LS_DEMO_FEEDBACK) || '[]'); } catch { allFeedback = []; }
+    renderFeedbackList();
+    return;
+  }
+  const sb = window.GoeAuth.getClient();
+  const { data, error } = await sb
+    .from('feedback_requests')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) {
+    showToast('목록 조회 오류: ' + error.message);
+    return;
+  }
+  allFeedback = data || [];
+  renderFeedbackList();
+}
+
+document.getElementById('feedback-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const category = document.getElementById('fb-category').value;
+  const title = document.getElementById('fb-title').value.trim();
+  const content = document.getElementById('fb-content').value.trim();
+  if (!title || !content) return;
+
+  if (!authState.configured) {
+    allFeedback.unshift({
+      id: 'demo_' + Date.now(),
+      user_id: 'demo',
+      author_name: '체험 사용자',
+      author_company: '로컬 모드',
+      category,
+      title,
+      content,
+      status: 'OPEN',
+      admin_reply: '',
+      created_at: new Date().toISOString(),
+    });
+    localStorage.setItem(LS_DEMO_FEEDBACK, JSON.stringify(allFeedback));
+    e.target.reset();
+    renderFeedbackList();
+    showToast('로컬 체험 모드로 접수되었습니다.');
+    return;
+  }
+
+  const btn = document.getElementById('btn-fb-submit');
+  btn.disabled = true;
+  btn.textContent = '접수 중...';
+  try {
+    const sb = window.GoeAuth.getClient();
+    const prof = authState.profile || {};
+    const { error } = await sb.from('feedback_requests').insert({
+      user_id: prof.id,
+      author_name: prof.full_name || prof.email || '회원',
+      author_company: prof.company || '',
+      category,
+      title,
+      content,
+    });
+    if (error) throw error;
+    e.target.reset();
+    showToast('요청사항이 정상 접수되었습니다.');
+    await loadFeedback();
+  } catch (err) {
+    showToast('접수 실패: ' + (err.message || '오류'));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '요청사항 접수하기';
+  }
+});
+
+document.addEventListener('click', async (e) => {
+  const delBtn = e.target.closest('[data-del-fb]');
+  if (!delBtn) return;
+  const id = delBtn.getAttribute('data-del-fb');
+  if (!confirm('이 요청사항을 삭제할까요?')) return;
+  if (!authState.configured) {
+    allFeedback = allFeedback.filter((x) => String(x.id) !== String(id));
+    localStorage.setItem(LS_DEMO_FEEDBACK, JSON.stringify(allFeedback));
+    renderFeedbackList();
+    showToast('삭제되었습니다.');
+    return;
+  }
+  const sb = window.GoeAuth.getClient();
+  const { error } = await sb.from('feedback_requests').delete().eq('id', id);
+  if (error) { showToast('삭제 실패: ' + error.message); return; }
+  showToast('삭제되었습니다.');
+  await loadFeedback();
+});
+
+document.getElementById('fb-status-filter').addEventListener('change', renderFeedbackList);
+
+async function init() {
+  authState = await window.GoeAuth.guardAndInit();
+  if (!authState.configured) {
+    document.getElementById('demo-notice').classList.remove('hidden');
+  }
+  await loadFeedback();
+}
+init();
+</script>
+</body>
+</html>

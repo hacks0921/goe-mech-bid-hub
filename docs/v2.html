@@ -97,6 +97,7 @@
           <a href="./v2.html" class="is-active">📋 공고 리스트</a>
           <a href="./sim.html">🎯 시뮬레이션</a>
           <a href="./guide.html">📖 용어집</a>
+          <a href="./feedback.html">💬 요청·개선</a>
         </nav>
       </div>
       <div class="site-subbar" style="padding-top:2px;">
@@ -558,7 +559,10 @@
 
   <div id="toast" class="fixed bottom-5 right-5 z-40 hidden bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg"></div>
 
-<!-- 로컬 file:// 직접 실행 시에도 CORS 차단 없이 데이터를 즉시 불러오기 위한 스크립트 -->
+<!-- 공통 인증·접속이력 및 로컬 file:// 데이터 번들 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="./auth-client.js"></script>
 <script src="./agency_stats.js"></script>
 <script src="./data.js"></script>
 <script src="./awards.js"></script>
