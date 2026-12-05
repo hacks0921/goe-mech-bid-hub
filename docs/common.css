@@ -1,0 +1,150 @@
+/* 경기도교육청 기계설비 입찰 비서 — 4개 페이지 공통 디자인 시스템 */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+:root {
+  --brand-navy: #12305c;
+  --brand-mid: #1e4680;
+  --brand-blue: #2b5fa8;
+  --brand-sky: #eaf1fa;
+  --surface-bg: #f5f7fb;
+  --surface-card: #ffffff;
+  --line-soft: #e2e8f0;
+  --ink-main: #0f172a;
+  --ink-sub: #475569;
+  --site-max-w: 1360px;
+}
+
+html {
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 15px;
+  scroll-behavior: smooth;
+  word-break: keep-all;
+}
+
+body {
+  margin: 0;
+  background-color: var(--surface-bg);
+  color: var(--ink-main);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 4개 페이지 공통 상단 네이비 헤더 */
+.site-header {
+  background: linear-gradient(135deg, #12305c 0%, #1e4680 55%, #2b5fa8 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(18, 48, 92, 0.14);
+}
+
+.site-header-inner {
+  max-width: var(--site-max-w);
+  margin: 0 auto;
+  padding: 12px 20px;
+}
+
+.site-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.site-brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: block;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.site-nav a:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.site-nav a.is-active {
+  background: #ffffff;
+  color: var(--brand-navy);
+  border-color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15);
+}
+
+.site-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.site-page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.site-page-desc {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: rgba(219, 234, 254, 0.92);
+}
+
+.site-main {
+  max-width: var(--site-max-w);
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 20px 56px;
+}
+
+.site-footer {
+  border-top: 1px solid var(--line-soft);
+  background: #ffffff;
+  padding: 18px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}

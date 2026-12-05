@@ -3,25 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>경기도교육청 입찰 투찰가 시뮬레이터</title>
+<title>시뮬레이션 | 경기도교육청 기계설비 입찰 비서</title>
+<link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
+<link rel="stylesheet" href="./common.css">
 <style>
 :root{
   --navy:#12305c; --blue:#2b5fa8; --sky:#eaf1fa; --line:#dde4ee;
-  --ink:#1b2430; --sub:#5c6b7f; --bg:#f5f7fb; --card:#fff;
+  --ink:#0f172a; --sub:#475569; --bg:#f5f7fb; --card:#fff;
   --good:#0f7a4d; --warn:#b45309; --bad:#b91c1c; --gold:#f7b500;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
-  font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
-.wrap{max-width:1400px;margin:0 auto;padding:0 20px 60px}
-header{background:linear-gradient(135deg,#12305c,#2b5fa8);color:#fff;padding:18px 0 16px;margin-bottom:16px}
-header .wrap{padding-bottom:0}
-h1{margin:0;font-size:20px;letter-spacing:-.3px}
-.sub{font-size:12.5px;opacity:.85;margin-top:6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.wrap{max-width:1360px;margin:0 auto;padding:18px 20px 60px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
-  border-radius:99px;padding:4px 10px;font-size:11.5px;font-variant-numeric:tabular-nums}
+  border-radius:99px;padding:3px 10px;font-size:11.5px;font-variant-numeric:tabular-nums}
 .tabs{display:flex;gap:6px;margin:0 0 14px;position:sticky;top:0;z-index:20;
   background:var(--bg);padding:8px 0}
 .tab{flex:1;text-align:center;padding:10px 8px;border-radius:10px;border:1px solid var(--line);
@@ -139,21 +134,29 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <nav class="top-nav" aria-label="사이트 메뉴">
-      <a href="./index.html">🏠 홈</a>
-      <a href="./v2.html">📋 공고 리스트</a>
-      <a href="./sim.html" class="active">🎯 시뮬레이션</a>
-      <a href="./guide.html">📖 용어집</a>
-    </nav>
-    <h1>경기도교육청 기계설비 입찰 비서 · 시뮬레이션</h1>
-    <div class="sub">공고를 선택하거나 기초금액만 넣으면, 과거 569건 백테스트 기반으로 보수·추천·공격 3가지 전략과 단계별 산출 로직을 바로 제안합니다</div>
-    <div class="chips">
-      <span class="chip">사정률 평균 99.93% · σ 0.72%p</span>
-      <span class="chip">시설 여유율 중위 +0.50~0.58%</span>
-      <span class="chip">물품 여유율 중위 +0.01%</span>
-      <span class="chip">전체 569건 / 기계설비 132건</span>
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="site-topbar">
+      <a href="./index.html" class="site-brand">
+        <img src="./assets/brand-icon.svg" alt="경기도교육청 기계설비 입찰 비서 로고" />
+        <span>경기도교육청 기계설비 입찰 비서</span>
+      </a>
+      <nav class="site-nav" aria-label="사이트 메뉴">
+        <a href="./index.html">🏠 홈</a>
+        <a href="./v2.html">📋 공고 리스트</a>
+        <a href="./sim.html" class="is-active">🎯 시뮬레이션</a>
+        <a href="./guide.html">📖 용어집</a>
+      </nav>
+    </div>
+    <div class="site-subbar">
+      <div>
+        <h1 class="site-page-title">추천 투찰가 시뮬레이션</h1>
+        <p class="site-page-desc">좌측 공고를 선택하면 과거 569건 개찰 백테스트 기반으로 보수·추천·공격 3가지 전략과 단계별 산출 로직을 바로 제안합니다.</p>
+      </div>
+      <div class="chips" style="margin-top:0">
+        <span class="chip">사정률 평균 99.93% · σ 0.72%p</span>
+        <span class="chip">전체 569건 / 기계설비 132건</span>
+      </div>
     </div>
   </div>
 </header>

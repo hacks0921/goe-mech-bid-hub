@@ -3,32 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>용어 · 산출 원리 가이드 | 경기도교육청 기계설비 입찰 비서</title>
+<title>용어집 | 경기도교육청 기계설비 입찰 비서</title>
 <meta name="description" content="기초금액·복수예비가격·사정률·예정가격·A값·낙찰하한율과 순공사원가 98% 실격선을 한눈에 이해하고, 이 사이트가 투찰가를 계산하는 4단계와 내 투찰함·개찰 복기 방법을 예시 숫자로 확인합니다.">
+<link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="./common.css">
 <style>
-  html { scroll-behavior: smooth; }
   @media print {
     header { position: static !important; }
     .no-print { display: none !important; }
   }
 </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+<body class="min-h-screen">
 
-  <header class="sticky top-0 z-20 text-white shadow-sm" style="background:linear-gradient(135deg,#12305c,#2b5fa8)">
-    <div class="max-w-4xl mx-auto px-4 py-3 space-y-2">
-      <nav class="flex flex-wrap items-center gap-1.5 no-print" aria-label="사이트 메뉴">
-        <a href="./index.html" class="px-3 py-1 rounded-lg text-xs font-semibold text-white/90 bg-white/15 border border-white/25 hover:bg-white/25">🏠 홈</a>
-        <a href="./v2.html" class="px-3 py-1 rounded-lg text-xs font-semibold text-white/90 bg-white/15 border border-white/25 hover:bg-white/25">📋 공고 리스트</a>
-        <a href="./sim.html" class="px-3 py-1 rounded-lg text-xs font-semibold text-white/90 bg-white/15 border border-white/25 hover:bg-white/25">🎯 시뮬레이션</a>
-        <a href="./guide.html" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-[#12305c] shadow-sm">📖 용어집</a>
-      </nav>
-      <div>
-        <p class="text-[11px] sm:text-xs text-blue-100/90">경기도교육청 기계설비 입찰 비서</p>
-        <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">용어 · 산출 원리 가이드</h1>
+  <header class="site-header sticky top-0 z-20">
+    <div class="site-header-inner space-y-2.5">
+      <div class="site-topbar no-print">
+        <a href="./index.html" class="site-brand">
+          <img src="./assets/brand-icon.svg" alt="경기도교육청 기계설비 입찰 비서 로고" />
+          <span>경기도교육청 기계설비 입찰 비서</span>
+        </a>
+        <nav class="site-nav" aria-label="사이트 메뉴">
+          <a href="./index.html">🏠 홈</a>
+          <a href="./v2.html">📋 공고 리스트</a>
+          <a href="./sim.html">🎯 시뮬레이션</a>
+          <a href="./guide.html" class="is-active">📖 용어집</a>
+        </nav>
       </div>
-      <nav class="flex gap-1.5 overflow-x-auto text-[11px] sm:text-xs no-print" aria-label="페이지 목차">
+      <div class="site-subbar" style="padding-top:2px;">
+        <div>
+          <h1 class="site-page-title">용어집 · 투찰가 산출 원리</h1>
+          <p class="site-page-desc">기초금액·복수예비가격·사정률·A값·낙찰하한율·순공사원가 98% 방어선까지 핵심 원리를 한눈에 정리했습니다.</p>
+        </div>
+      </div>
+      <nav class="flex gap-1.5 overflow-x-auto text-xs no-print" aria-label="페이지 목차">
         <a href="#principle" class="shrink-0 px-2.5 py-1 rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20">1. 한눈에 보는 원리</a>
         <a href="#glossary" class="shrink-0 px-2.5 py-1 rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20">2. 핵심 용어 6가지</a>
         <a href="#logic" class="shrink-0 px-2.5 py-1 rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20">3. 투찰가 산출 4단계</a>
@@ -40,7 +49,7 @@
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 py-5 sm:py-8 space-y-8 sm:space-y-12">
+  <main class="max-w-5xl mx-auto px-5 py-6 sm:py-8 space-y-8 sm:space-y-10">
 
     <!-- 인트로 -->
     <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
