@@ -68,7 +68,7 @@
       }
       const user = sessData.session.user;
       const { data: prof } = await client
-        .from('profiles')
+        .from('goe_profiles')
         .select('id, email, full_name, company, role, status, created_at, last_login_at')
         .eq('id', user.id)
         .maybeSingle();
@@ -99,7 +99,7 @@
     } catch {}
 
     try {
-      await client.from('access_logs').insert({
+      await client.from('goe_access_logs').insert({
         user_id: profile.id,
         email: profile.email || '',
         full_name: profile.full_name || '',
@@ -109,7 +109,7 @@
         user_agent: summarizeUserAgent(),
       });
       await client
-        .from('profiles')
+        .from('goe_profiles')
         .update({ last_login_at: new Date().toISOString() })
         .eq('id', profile.id);
     } catch (err) {

@@ -171,7 +171,7 @@ async function loadFeedback() {
   }
   const sb = window.GoeAuth.getClient();
   const { data, error } = await sb
-    .from('feedback_requests')
+    .from('goe_feedback_requests')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(100);
@@ -216,7 +216,7 @@ document.getElementById('feedback-form').addEventListener('submit', async (e) =>
   try {
     const sb = window.GoeAuth.getClient();
     const prof = authState.profile || {};
-    const { error } = await sb.from('feedback_requests').insert({
+    const { error } = await sb.from('goe_feedback_requests').insert({
       user_id: prof.id,
       author_name: prof.full_name || prof.email || '회원',
       author_company: prof.company || '',
@@ -249,7 +249,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const sb = window.GoeAuth.getClient();
-  const { error } = await sb.from('feedback_requests').delete().eq('id', id);
+  const { error } = await sb.from('goe_feedback_requests').delete().eq('id', id);
   if (error) { showToast('삭제 실패: ' + error.message); return; }
   showToast('삭제되었습니다.');
   await loadFeedback();

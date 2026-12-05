@@ -168,9 +168,9 @@ function renderLogs() {
 async function loadAdminData() {
   const sb = window.GoeAuth.getClient();
   const [uRes, lRes, fRes] = await Promise.all([
-    sb.from('profiles').select('*').order('created_at', { ascending: false }),
-    sb.from('access_logs').select('*').order('created_at', { ascending: false }).limit(200),
-    sb.from('feedback_requests').select('*').order('created_at', { ascending: false }).limit(100),
+    sb.from('goe_profiles').select('*').order('created_at', { ascending: false }),
+    sb.from('goe_access_logs').select('*').order('created_at', { ascending: false }).limit(200),
+    sb.from('goe_feedback_requests').select('*').order('created_at', { ascending: false }).limit(100),
   ]);
 
   const users = uRes.data || [];
@@ -253,7 +253,7 @@ document.addEventListener('click', async (e) => {
   if (stBtn) {
     const id = stBtn.getAttribute('data-toggle-status');
     const next = stBtn.getAttribute('data-next-status');
-    const { error } = await sb.from('profiles').update({ status: next }).eq('id', id);
+    const { error } = await sb.from('goe_profiles').update({ status: next }).eq('id', id);
     if (error) { showToast('변경 실패: ' + error.message); return; }
     showToast(next === 'suspended' ? '해당 회원을 이용 정지했습니다.' : '회원 정지를 해제했습니다.');
     await loadAdminData();
@@ -263,7 +263,7 @@ document.addEventListener('click', async (e) => {
   if (roleBtn) {
     const id = roleBtn.getAttribute('data-toggle-role');
     const next = roleBtn.getAttribute('data-next-role');
-    const { error } = await sb.from('profiles').update({ role: next }).eq('id', id);
+    const { error } = await sb.from('goe_profiles').update({ role: next }).eq('id', id);
     if (error) { showToast('권한 변경 실패: ' + error.message); return; }
     showToast('회원 권한을 변경했습니다.');
     await loadAdminData();
@@ -274,7 +274,7 @@ document.addEventListener('click', async (e) => {
     const id = fbBtn.getAttribute('data-save-fb');
     const status = document.getElementById(`adm-fb-st-${id}`).value;
     const adminReply = document.getElementById(`adm-fb-reply-${id}`).value.trim();
-    const { error } = await sb.from('feedback_requests')
+    const { error } = await sb.from('goe_feedback_requests')
       .update({ status, admin_reply: adminReply, updated_at: new Date().toISOString() })
       .eq('id', id);
     if (error) { showToast('저장 실패: ' + error.message); return; }

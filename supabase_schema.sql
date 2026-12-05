@@ -1,10 +1,10 @@
 -- ============================================================================
 -- 경기도교육청 기계설비 입찰 비서 — Supabase 회원 · 접속이력 · 요청/개선 DB 스키마
--- 사용법: Supabase 대시보드 > SQL Editor > New query 에 전체 붙여넣기 후 Run 실행
+-- 기존 프로젝트(Project_Blog)와 충돌을 방지하기 위해 모든 테이블·함수에 goe_ 접두어 적용
 -- ============================================================================
 
 -- 1) 회원 프로필 테이블 (auth.users와 1:1 연동)
-create table if not exists public.profiles (
+create table if not exists public.goe_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
   full_name text not null default '',
@@ -16,9 +16,9 @@ create table if not exists public.profiles (
 );
 
 -- 2) 회원 접속 이력 테이블
-create table if not exists public.access_logs (
+create table if not exists public.goe_access_logs (
   id bigserial primary key,
-  user_id uuid not null references public.profiles(id) on delete cascade,
+  user_id uuid not null references public.goe_profiles(id) on delete cascade,
   email text not null,
   full_name text not null default '',
   company text not null default '',
@@ -28,13 +28,13 @@ create table if not exists public.access_logs (
   created_at timestamptz not null default now()
 );
 
-create index if not exists idx_access_logs_created_at on public.access_logs (created_at desc);
-create index if not exists idx_access_logs_user_id on public.access_logs (user_id);
+create index if not exists idx_goe_access_logs_created_at on public.goe_access_logs (created_at desc);
+create index if not exists idx_goe_access_logs_user_id on public.goe_access_logs (user_id);
 
 -- 3) 요청사항 · 개선사항 접수 테이블
-create table if not exists public.feedback_requests (
+create table if not exists public.goe_feedback_requests (
   id bigserial primary key,
-  user_id uuid not null references public.profiles(id) on delete cascade,
+  user_id uuid not null references public.goe_profiles(id) on delete cascade,
   author_name text not null default '',
   author_company text not null default '',
   category text not null default '기능 요청' check (category in ('기능 요청', '버그 제보', 'UI/UX 개선', '데이터 문의', '기타')),
@@ -46,10 +46,10 @@ create table if not exists public.feedback_requests (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists idx_feedback_created_at on public.feedback_requests (created_at desc);
+create index if not exists idx_goe_feedback_created_at on public.goe_feedback_requests (created_at desc);
 
 -- 4) 관리자 판별 헬퍼 (RLS 무한 재귀 방지를 위한 SECURITY DEFINER 함수, authenticated 전용 실행 제한)
-create or replace function public.is_admin()
+create or replace function public.goe_is_admin()
 returns boolean
 language sql
 security definer
@@ -57,16 +57,16 @@ set search_path = public
 stable
 as $$
   select exists (
-    select 1 from public.profiles
+    select 1 from public.goe_profiles
     where id = (select auth.uid()) and role = 'admin' and status = 'active'
   );
 $$;
 
-revoke execute on function public.is_admin() from public;
-grant execute on function public.is_admin() to authenticated;
+revoke all on function public.goe_is_admin() from public, anon;
+grant execute on function public.goe_is_admin() to authenticated;
 
--- 5) 신규 가입 시 profiles 자동 생성 트리거 (최초 가입자 1명은 자동으로 admin 권한 부여)
-create or replace function public.handle_new_user()
+-- 5) 신규 가입 시 goe_profiles 자동 생성 트리거 (최초 가입자 1명은 자동으로 admin 권한 부여)
+create or replace function public.goe_handle_new_user()
 returns trigger
 language plpgsql
 security definer
@@ -76,10 +76,10 @@ declare
   v_existing_count integer;
   v_role text;
 begin
-  select count(*) into v_existing_count from public.profiles;
+  select count(*) into v_existing_count from public.goe_profiles;
   v_role := case when v_existing_count = 0 then 'admin' else 'member' end;
 
-  insert into public.profiles (id, email, full_name, company, role, status, last_login_at)
+  insert into public.goe_profiles (id, email, full_name, company, role, status, last_login_at)
   values (
     new.id,
     coalesce(new.email, ''),
@@ -94,67 +94,80 @@ begin
 end;
 $$;
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
+revoke all on function public.goe_handle_new_user() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_created_goe on auth.users;
+create trigger on_auth_user_created_goe
   after insert on auth.users
-  for each row execute procedure public.handle_new_user();
+  for each row execute procedure public.goe_handle_new_user();
 
--- 6) RLS (Row Level Security) 활성화 및 보안 정책
-alter table public.profiles enable row level security;
-alter table public.access_logs enable row level security;
-alter table public.feedback_requests enable row level security;
+-- 6) Data API 접근 권한 명시 및 RLS(Row Level Security) 보안 정책
+grant select, insert, update on public.goe_profiles to authenticated;
+grant select, insert on public.goe_access_logs to authenticated;
+grant usage, select on sequence public.goe_access_logs_id_seq to authenticated;
+grant select, insert, update, delete on public.goe_feedback_requests to authenticated;
+grant usage, select on sequence public.goe_feedback_requests_id_seq to authenticated;
 
--- profiles 정책: 본인 조회·수정(권한/상태 제외), 관리자는 전체 조회·수정
-drop policy if exists "profiles_select_own_or_admin" on public.profiles;
-create policy "profiles_select_own_or_admin" on public.profiles
+alter table public.goe_profiles enable row level security;
+alter table public.goe_access_logs enable row level security;
+alter table public.goe_feedback_requests enable row level security;
+
+-- goe_profiles 정책: 본인 조회·수정(권한/상태 제외), 관리자는 전체 조회·수정
+drop policy if exists "goe_profiles_select_own_or_admin" on public.goe_profiles;
+create policy "goe_profiles_select_own_or_admin" on public.goe_profiles
   for select to authenticated
-  using ((select auth.uid()) = id or public.is_admin());
+  using ((select auth.uid()) = id or public.goe_is_admin());
 
-drop policy if exists "profiles_update_own_last_login" on public.profiles;
-create policy "profiles_update_own_last_login" on public.profiles
+drop policy if exists "goe_profiles_insert_own" on public.goe_profiles;
+create policy "goe_profiles_insert_own" on public.goe_profiles
+  for insert to authenticated
+  with check ((select auth.uid()) = id and role = 'member' and status = 'active');
+
+drop policy if exists "goe_profiles_update_own_last_login" on public.goe_profiles;
+create policy "goe_profiles_update_own_last_login" on public.goe_profiles
   for update to authenticated
   using ((select auth.uid()) = id)
   with check (
     (select auth.uid()) = id
-    and role = (select role from public.profiles where id = (select auth.uid()))
-    and status = (select status from public.profiles where id = (select auth.uid()))
+    and role = (select role from public.goe_profiles where id = (select auth.uid()))
+    and status = (select status from public.goe_profiles where id = (select auth.uid()))
   );
 
-drop policy if exists "profiles_admin_update_all" on public.profiles;
-create policy "profiles_admin_update_all" on public.profiles
+drop policy if exists "goe_profiles_admin_update_all" on public.goe_profiles;
+create policy "goe_profiles_admin_update_all" on public.goe_profiles
   for update to authenticated
-  using (public.is_admin())
-  with check (public.is_admin());
+  using (public.goe_is_admin())
+  with check (public.goe_is_admin());
 
--- access_logs 정책: 본인이 접속 이력 기록, 본인 또는 관리자만 조회
-drop policy if exists "access_logs_insert_own" on public.access_logs;
-create policy "access_logs_insert_own" on public.access_logs
+-- goe_access_logs 정책: 본인이 접속 이력 기록, 본인 또는 관리자만 조회
+drop policy if exists "goe_access_logs_insert_own" on public.goe_access_logs;
+create policy "goe_access_logs_insert_own" on public.goe_access_logs
   for insert to authenticated
   with check ((select auth.uid()) = user_id);
 
-drop policy if exists "access_logs_select_own_or_admin" on public.access_logs;
-create policy "access_logs_select_own_or_admin" on public.access_logs
+drop policy if exists "goe_access_logs_select_own_or_admin" on public.goe_access_logs;
+create policy "goe_access_logs_select_own_or_admin" on public.goe_access_logs
   for select to authenticated
-  using ((select auth.uid()) = user_id or public.is_admin());
+  using ((select auth.uid()) = user_id or public.goe_is_admin());
 
--- feedback_requests 정책: 로그인 회원은 전체 목록 조회 및 본인 글 등록·삭제, 관리자는 상태·답변 수정
-drop policy if exists "feedback_select_authenticated" on public.feedback_requests;
-create policy "feedback_select_authenticated" on public.feedback_requests
+-- goe_feedback_requests 정책: 로그인 회원은 전체 목록 조회 및 본인 글 등록·삭제, 관리자는 상태·답변 수정
+drop policy if exists "goe_feedback_select_authenticated" on public.goe_feedback_requests;
+create policy "goe_feedback_select_authenticated" on public.goe_feedback_requests
   for select to authenticated
   using ((select auth.uid()) is not null);
 
-drop policy if exists "feedback_insert_own" on public.feedback_requests;
-create policy "feedback_insert_own" on public.feedback_requests
+drop policy if exists "goe_feedback_insert_own" on public.goe_feedback_requests;
+create policy "goe_feedback_insert_own" on public.goe_feedback_requests
   for insert to authenticated
   with check ((select auth.uid()) = user_id);
 
-drop policy if exists "feedback_delete_own_or_admin" on public.feedback_requests;
-create policy "feedback_delete_own_or_admin" on public.feedback_requests
+drop policy if exists "goe_feedback_delete_own_or_admin" on public.goe_feedback_requests;
+create policy "goe_feedback_delete_own_or_admin" on public.goe_feedback_requests
   for delete to authenticated
-  using ((select auth.uid()) = user_id or public.is_admin());
+  using ((select auth.uid()) = user_id or public.goe_is_admin());
 
-drop policy if exists "feedback_admin_update" on public.feedback_requests;
-create policy "feedback_admin_update" on public.feedback_requests
+drop policy if exists "goe_feedback_admin_update" on public.goe_feedback_requests;
+create policy "goe_feedback_admin_update" on public.goe_feedback_requests
   for update to authenticated
-  using (public.is_admin())
-  with check (public.is_admin());
+  using (public.goe_is_admin())
+  with check (public.goe_is_admin());
