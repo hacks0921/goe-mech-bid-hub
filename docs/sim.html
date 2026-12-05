@@ -43,8 +43,9 @@ input:focus,select:focus{outline:2px solid #c3d7f2;border-color:#8fb4e0}
 .big .won{font-size:31px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;
   margin:2px 0 2px;word-break:break-all}
 .big .rate{font-size:13px;opacity:.9}
-.big .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;
+.big .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;
   border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
+@media(max-width:620px){.big .meta{grid-template-columns:repeat(2,1fr)}}
 .big .meta div{font-size:11px;opacity:.75}
 .big .meta b{display:block;font-size:15px;opacity:1;font-variant-numeric:tabular-nums}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -152,11 +153,12 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
     <div class="site-subbar">
       <div>
         <h1 class="site-page-title">추천 투찰가 시뮬레이션</h1>
-        <p class="site-page-desc">좌측 공고를 선택하면 과거 569건 개찰 백테스트 기반으로 보수·추천·공격 3가지 전략과 단계별 산출 로직을 바로 제안합니다.</p>
+        <p class="site-page-desc">좌측 공고를 선택하면 과거 569건 개찰 백테스트 기반으로 보수·추천·공격 3가지 전략과 단계별 산출 로직을 바로 제안합니다. 낙찰하한가는 정본식 <b>(예가 − A값) × 하한율 + A값</b>, 하한율은 2026 개정 기준입니다.</p>
       </div>
       <div class="chips" style="margin-top:0">
         <span class="chip">사정률 평균 99.93% · σ 0.72%p</span>
         <span class="chip">전체 569건 / 기계설비 132건</span>
+        <span class="chip">A값 반영 · 시장 여유 중위 +0.0066%</span>
       </div>
     </div>
   </div>
@@ -218,14 +220,34 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
               <input id="base" type="number" min="1000000" step="1000" value="500000000">
               <div class="hint" id="baseHint">= 5.0억원</div>
             </div>
-            <div class="grid" style="gap:8px">
-              <div>
-                <label>낙찰하한율 (%)</label>
-                <input id="lowrate" type="number" step="0.0001" value="89.7455">
+            <div>
+              <label>낙찰하한율 입력 (%)</label>
+              <select id="lwltPreset" style="margin-bottom:7px;font-weight:600">
+                <option value="">프리셋: 2026 개정 기준</option>
+                <option value="89.745">공사·추정 10억 미만 / 2인 이상 견적 (89.745%)</option>
+                <option value="88.745">공사·추정 10억~50억 (88.745%)</option>
+                <option value="87.495">공사·추정 50억~100억 (87.495%)</option>
+                <option value="81.995">공사·추정 100억 이상 (81.995%)</option>
+                <option value="84.245">물품 적격심사·추정 2.3억 미만 (84.245%)</option>
+                <option value="80.495">물품 적격심사·추정 2.3억 이상 (80.495%)</option>
+                <option value="90.0">물품·용역 소액 견적 (90.0%)</option>
+                <option value="88.0">물품·용역 일반 적격심사 (88.0%)</option>
+                <option value="89.995">용역·조달청 시설용역 (89.995%)</option>
+              </select>
+              <div class="grid" style="gap:8px">
+                <div>
+                  <label>낙찰하한율 (%)</label>
+                  <input id="lowrate" type="number" step="0.001" value="89.745">
+                  <div class="hint">구간은 기초금액이 아니라 추정가격(기초÷1.1) 기준</div>
+                </div>
+                <div>
+                  <label>A값 (원)</label>
+                  <input id="aval" type="number" step="1" value="21492475">
+                  <div class="hint" id="avalHint">예가의 4.30% 가정 · 공고문 A값으로 바꾸세요</div>
+                </div>
               </div>
-              <div>
-                <label>A값 (원, 선택)</label>
-                <input id="aval" type="number" step="1000" placeholder="A값 입력">
+              <div class="warning" id="avalEmpty" style="display:none;margin-top:8px;background:#fff8e6;border:1px solid #f5d98a;border-radius:9px;padding:8px 10px;font-size:11.5px;color:#7a5a00">
+                A값 미입력 → 하한가를 <b>예가 × 하한율</b>로 계산합니다. A값 공고라면 실제 하한가가 더 높아 그대로 투찰하면 <b>무효</b>가 됩니다.
               </div>
             </div>
             <div>
@@ -250,18 +272,20 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
           <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px">
             <div>
               <div class="lab">추천 투찰금액 (원단위 내림)</div>
-              <div class="won" id="outPrice">450,813,297 원</div>
-              <div class="rate" id="outRate">기초금액 대비 90.163% · 하한가 대비 +0.50%</div>
+              <div class="won" id="outPrice">452,059,838 원</div>
+              <div class="rate" id="outRate">기초금액 대비 90.412% · 하한가 대비 +0.30%</div>
             </div>
             <button type="button" id="btnCopyOutPrice" class="copy-btn">📋 추천금액 복사</button>
           </div>
           <div class="meta">
             <div>예상 사정률 r′<b id="outR">99.965%</b></div>
-            <div>적용 마크업 b<b id="outB">+0.50%</b></div>
-            <div>추정 낙찰하한가<b id="outHan">448,570,445 원</b></div>
+            <div>적용 마크업 b<b id="outB">+0.30%</b></div>
+            <div>A값 (정본식 반영)<b id="outA">21,492,475 원</b></div>
+            <div>추정 낙찰하한가<b id="outHan">450,772,000 원</b></div>
           </div>
         </div>
-        <div id="avNote" class="warnbox hide" style="margin-top:12px"></div>
+        <div class="ex" id="hanFormula" style="margin-top:12px"></div>
+        <div id="avNote" class="warnbox hide" style="margin-top:10px"></div>
         <div class="hint" id="scopeNote" style="margin-top:10px"></div>
       </div>
 
@@ -296,11 +320,12 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
           <div style="font-size:12px;color:var(--sub);font-weight:700;margin-bottom:6px" id="bkName">5~10억 구간</div>
           <table>
             <tr><th>최빈 사정률</th><td id="bkModeR">99.4~99.5%</td></tr>
-            <tr><th>최빈 1순위 여유율</th><td id="bkModeY">0.5~0.6%</td></tr>
-            <tr><th>시설공사 여유율 중위</th><td id="bkMedY">0.565%</td></tr>
+            <tr><th>시장 여유율 중위 (A값 반영)</th><td id="bkMedY">+0.0089%</td></tr>
+            <tr><th>하한가 +0.01%p 이내 1순위</th><td>58% (331건)</td></tr>
             <tr><th>이 구간 표본</th><td id="bkN">91건</td></tr>
-            <tr><th>추천 마크업</th><td id="bkB">+0.55%</td></tr>
+            <tr><th>추천 마크업</th><td id="bkB">+0.30%</td></tr>
           </table>
+          <div class="hint" style="margin-top:8px">여유율 = (1순위금액 − A값) ÷ (예가 − A값) − 하한율. A값을 빼고 재면 시장은 하한가에 사실상 딱 붙어 있습니다(중위 전체 +0.0066% · 시설 +0.0047% · 물품 +0.0079%).</div>
         </div>
       </div>
     </div>
@@ -313,20 +338,20 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
         <div class="hint">예정가격이 기초금액의 몇 %로 추첨될지. 확신이 없으면 업종 평균 그대로 두세요.</div>
       </div>
       <div class="slide">
-        <div class="top"><span>마크업 b (하한가 위 여유)</span><b id="lbB">+0.50%</b></div>
-        <input type="range" id="bSlider" min="0" max="1.5" step="0.01" value="0.5">
-        <div class="hint">0%면 하한가 정확(공격적), 0.5%가 시장 합의점, 1.2%면 탈락 위험 10% 수준.</div>
+        <div class="top"><span>마크업 b (하한가 위 여유)</span><b id="lbB">+0.30%</b></div>
+        <input type="range" id="bSlider" min="0" max="1.5" step="0.01" value="0.3">
+        <div class="hint">0%면 하한가 정확(예가를 틀리면 바로 무효 · 탈락 50%), 0.30%가 정정 백테스트의 균형점, 1.2%면 탈락 위험 10% 수준.</div>
       </div>
       <div class="live">
         <div class="box">
-          <div class="k">투찰금액</div><div class="v" id="livePrice">450,813,297</div>
-          <div class="bar" style="margin-top:6px"><i id="barDrop" style="width:26%;background:#b91c1c"></i></div>
-          <div class="k" style="margin-top:4px">하한 미달 탈락률 <b id="liveDrop" style="color:var(--bad)">25.8%</b></div>
+          <div class="k">투찰금액</div><div class="v" id="livePrice">452,059,838</div>
+          <div class="bar" style="margin-top:6px"><i id="barDrop" style="width:38%;background:#b91c1c"></i></div>
+          <div class="k" style="margin-top:4px">하한 미달 탈락률 <b id="liveDrop" style="color:var(--bad)">38.4%</b></div>
         </div>
         <div class="box">
-          <div class="k">기초금액 대비 투찰률</div><div class="v" id="liveRate">90.163%</div>
-          <div class="bar" style="margin-top:6px"><i id="barWin" style="width:28%;background:#0f7a4d"></i></div>
-          <div class="k" style="margin-top:4px">1순위 대체율 <b id="liveWin" style="color:var(--good)">28.0%</b></div>
+          <div class="k">기초금액 대비 투찰률</div><div class="v" id="liveRate">90.412%</div>
+          <div class="bar" style="margin-top:6px"><i id="barWin" style="width:3.6%;background:#0f7a4d"></i></div>
+          <div class="k" style="margin-top:4px">1순위 대체율 <b id="liveWin" style="color:var(--good)">3.6%</b></div>
         </div>
       </div>
       <button id="resetBtn" style="margin-top:12px;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12.5px;color:var(--navy);cursor:pointer">추천값으로 초기화</button>
@@ -347,7 +372,7 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
         <tr><th>질문</th><th style="text-align:left">답</th></tr>
         <tr><td>사정률을 맞힐 수 있나?</td><td style="text-align:left">아니오. 추첨값이다(평균 99.93%, σ 0.72%p, 정규분포)</td></tr>
         <tr><td>무엇으로 이기나?</td><td style="text-align:left">하한가에 얼마나 가깝게, 무효 없이 들어가는가</td></tr>
-        <tr><td>시장의 합의점</td><td style="text-align:left">시설공사 <b>하한가 +0.50%</b> · 물품 <b>+0.00%</b></td></tr>
+        <tr><td>시장의 합의점</td><td style="text-align:left">A값 반영 하한가에 사실상 딱 붙는다 — 시설 <b>+0.0047%</b> · 물품 <b>+0.0079%</b> (중위). 승부는 예가 정확도</td></tr>
         <tr><td>실무 순서</td><td style="text-align:left">① 하한율 확정 → ② 사정률 추정 → ③ 마크업 → ④ <b>원단위 내림</b></td></tr>
       </table>
     </div>
@@ -379,25 +404,27 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
 
       <details><summary>낙찰하한율 · 낙찰하한가</summary>
         <div class="body">
-          <p><b>낙찰하한율</b>은 예가의 몇 % 미만이면 무효인지 정한 비율. <b>낙찰하한가 = 예정가격 × 낙찰하한율</b>이고, 이 금액 미만 투찰은 즉시 무효입니다.</p>
+          <p><b>낙찰하한율</b>은 경쟁으로 낮출 수 있는 부분의 몇 % 미만이면 무효인지 정한 비율입니다. 정본 하한가는 <b>(예정가격 − A값) × 낙찰하한율 + A값</b>이고, 이 금액 미만 투찰은 즉시 무효입니다.</p>
           <table>
-            <tr><th>하한율</th><th style="text-align:left">대상</th><th>건수</th></tr>
-            <tr><td>89.7455%</td><td style="text-align:left">기계설비·10억 미만 건축·A값</td><td>329</td></tr>
-            <tr><td>88.7455%</td><td style="text-align:left">10억 이상 건축</td><td>53</td></tr>
-            <tr><td>80.4950%</td><td style="text-align:left">물품(전국)</td><td>77</td></tr>
-            <tr><td>84.2450%</td><td style="text-align:left">물품(경기/시·군)</td><td>42</td></tr>
-            <tr><td>88.0000%</td><td style="text-align:left">소액 수의·견적</td><td>63</td></tr>
+            <tr><th>하한율</th><th style="text-align:left">대상 (추정가격 = 기초÷1.1 기준)</th><th>표본</th></tr>
+            <tr><td>89.745%</td><td style="text-align:left">공사 10억 미만 · 2인 이상 견적(공사)</td><td>329</td></tr>
+            <tr><td>88.745%</td><td style="text-align:left">공사 10억~50억</td><td>53</td></tr>
+            <tr><td>80.495%</td><td style="text-align:left">물품 적격심사 · 추정 2.3억 이상</td><td>77</td></tr>
+            <tr><td>84.245%</td><td style="text-align:left">물품 적격심사 · 추정 2.3억 미만</td><td>42</td></tr>
+            <tr><td>88.0%</td><td style="text-align:left">물품·용역 견적</td><td>63</td></tr>
+            <tr><td>87.745%</td><td style="text-align:left">용역 적격심사(표본 역산)</td><td>5</td></tr>
           </table>
-          <div class="ex">예가 499,825,000 × 89.7455% = <b>낙찰하한가 448,570,444원</b><br>449,000,000원 투찰 → 유효(+0.10%) / 448,000,000원 투찰 → <b>무효</b></div>
+          <p>2026 개정 기준표: 공사 <b>89.745 · 88.745 · 87.495(50~100억) · 81.995(100억 이상)</b>, 물품·용역 소액 <b>90.0</b>·일반 <b>88.0</b>, 조달청 시설용역 <b>89.995</b> — 계산기 프리셋과 용어집에서 그대로 고를 수 있습니다. 표본은 2026-01~11 개찰이라 개정 전후 하한율이 섞여 있습니다.</p>
+          <div class="ex">예가 499,825,000 · A값 21,492,475 · 하한율 89.745%<br>→ (499,825,000 − 21,492,475) × 89.745% + 21,492,475 = <b>낙찰하한가 450,772,000원</b><br>A값을 빼지 않고 예가 × 89.745%로 재면 448,567,946원 — 220만원 낮아 그대로 투찰하면 <b>무효</b>입니다.</div>
         </div>
       </details>
 
       <details><summary>A값 · A값 반영 계산식</summary>
         <div class="body">
-          <p><b>A값</b>은 예정가격 안의 <b>경쟁 대상이 아닌 비용 묶음</b>입니다(간접노무비·산업안전보건관리비·환경보전비 등). 적격심사에서 입찰가격 점수를 낼 때 다음과 같이 환산합니다.</p>
-          <div class="ex">입찰가격 평가비율 = (입찰금액 − A값) ÷ (예정가격 − A값) × 100</div>
-          <p>하한가 판정은 <b>금액 기준</b>입니다: 투찰금액 ≥ 예가 × 하한율. A값이 있어도 하한가 공식은 그대로입니다.</p>
-          <p>⚠️ 함정: A값 공고는 사이트의 <span class="mono">1순위투찰률</span>이 <span class="mono">금액 ÷ 예정가격</span>과 <b>0.54%p 체계적으로 어긋납니다.</b> 반드시 금액으로 환산해 비교하세요. 표본의 66.8%(380/569)가 A값 공고입니다.</p>
+          <p><b>A값</b>은 예정가격 안의 <b>경쟁 대상이 아닌 비용 묶음</b>입니다(국민연금·건강보험료·산업안전보건관리비·환경보전비·품질관리비 등). 업체가 줄일 수 없는 고정비라 하한율을 곱하지 않고 그대로 더합니다.</p>
+          <div class="ex"><b>낙찰하한가 = (예정가격 − A값) × 낙찰하한율 + A값</b><br>입찰가격 평가비율 = (입찰금액 − A값) ÷ (예정가격 − A값) × 100</div>
+          <p>A값이 0이거나 없는 공고에서는 예가 × 하한율과 같은 값이 됩니다. 하지만 표본의 <b>66.8%(380/569)</b>가 A값 공고이고 A값은 예가의 <b>중위 4.68%</b>(p10 3.57 ~ p90 6.08)라, 5억 기준 하한가가 약 <b>220만원</b> 달라집니다. A값을 빼고 계산해 놓고 그대로 투찰하면 <b>무효</b>입니다.</p>
+          <p>⚠️ 함정: A값 공고는 사이트의 <span class="mono">1순위투찰률</span>이 <span class="mono">금액 ÷ 예정가격</span>과 <b>0.48%p</b> 체계적으로 어긋납니다(비A값 0.0006%p · A값 0.4837%p). 반드시 금액으로 환산해 비교하세요.</p>
         </div>
       </details>
 
@@ -405,9 +432,9 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
         <div class="body">
           <table>
             <tr><th>표기</th><th style="text-align:left">의미</th><th>5억 예시</th></tr>
-            <tr><td>기초금액 대비</td><td style="text-align:left">투찰금액 ÷ 기초금액</td><td>90.163%</td></tr>
-            <tr><td>예정가격 대비</td><td style="text-align:left">투찰금액 ÷ 예정가격</td><td>90.195%</td></tr>
-            <tr><td>하한가 대비(여유율)</td><td style="text-align:left">투찰금액 ÷ 낙찰하한가 − 1</td><td>+0.50%</td></tr>
+            <tr><td>기초금액 대비</td><td style="text-align:left">투찰금액 ÷ 기초금액</td><td>90.412%</td></tr>
+            <tr><td>예정가격 대비</td><td style="text-align:left">투찰금액 ÷ 예정가격</td><td>90.444%</td></tr>
+            <tr><td>하한가 대비(여유율)</td><td style="text-align:left">(투찰금액 − A값) ÷ (낙찰하한가 − A값) − 1 = 마크업 b</td><td>+0.30%</td></tr>
           </table>
           <p>이 시뮬레이터는 <b>기초금액 대비</b>와 <b>하한가 대비</b> 두 개만 씁니다.</p>
         </div>
@@ -415,15 +442,16 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
 
       <details><summary>1순위 여유율(초과율) · 마크업 b</summary>
         <div class="body">
-          <p><b>1순위 여유율 = 1순위 낙찰금액 ÷ 낙찰하한가 − 1.</b> 승자가 하한가 위로 얼마나 여유를 뒀는가입니다.</p>
+          <p><b>1순위 여유율 = (1순위 낙찰금액 − A값) ÷ (예정가격 − A값) − 낙찰하한율.</b> 승자가 하한가 위로 얼마나 여유를 뒀는가입니다. A값을 빼지 않고 재면 0.5%대가 나오는데, 그것은 A값(4.68%) × (1−L) 효과인 <b>착시</b>였습니다.</p>
           <table>
             <tr><th>구분</th><th>중위 여유율</th><th style="text-align:left">해석</th></tr>
-            <tr><td>시설:건축</td><td>0.584%</td><td style="text-align:left">늘 하한가 +0.5~0.6%</td></tr>
-            <tr><td>시설:기계설비</td><td>0.528%</td><td style="text-align:left">늘 하한가 +0.5~0.53%</td></tr>
-            <tr><td>냉난방기 물품</td><td>0.010%</td><td style="text-align:left">하한가에 딱 붙임(17%는 원단위 일치)</td></tr>
+            <tr><td>시설:건축</td><td>+0.0037%</td><td style="text-align:left">A값을 빼면 사실상 0 (착시였음)</td></tr>
+            <tr><td>시설:기계설비</td><td>+0.0089%</td><td style="text-align:left">하한가에 딱 붙여 쏜다</td></tr>
+            <tr><td>냉난방기 물품</td><td>+0.0079%</td><td style="text-align:left">원단위까지 하한가와 일치 19.2%</td></tr>
+            <tr><td>전체</td><td>+0.0066%</td><td style="text-align:left">58%(331건)가 하한가 +0.01%p 이내</td></tr>
           </table>
-          <p><b>마크업 b</b>는 우리가 얹는 안전 여유(%). b=0이면 예가를 완벽히 맞혔을 때 100% 이기지만 현실에선 <b>절반이 무효</b>가 됩니다. b=0.5%가 그 균형점입니다.</p>
-          <div class="ex">5억 기계설비: b=0 → 448,570,445원 / b=0.5 → 450,813,297원 / b=0.85 → 452,383,294원</div>
+          <p><b>마크업 b</b>는 우리가 얹는 안전 여유(%). b=0이면 예가를 완벽히 맞혀야 유효한데, 실제 사정률은 σ 0.7%p로 흔들려 <b>절반이 무효</b>가 됩니다. 정정 백테스트의 정점은 b 0.1~0.3%라 <b>+0.30%</b>를 기본으로 씁니다(물품은 0%).</p>
+          <div class="ex">5억 기계설비(A값 21,492,475원): b=0 → 450,771,999원 / b=0.30 → 452,059,838원 / b=0.85 → 454,420,875원</div>
         </div>
       </details>
 
@@ -431,8 +459,8 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
         <div class="body">
           <table>
             <tr><th>구분</th><th style="text-align:left">방식</th><th>하한율</th></tr>
-            <tr><td>적격심사(경쟁입찰)</td><td style="text-align:left">최저가 + 시공능력·실적 심사</td><td>89.7455</td></tr>
-            <tr><td>소액 수의·견적</td><td style="text-align:left">2인 이상 견적, 최저가</td><td>88.0000</td></tr>
+            <tr><td>적격심사(경쟁입찰)</td><td style="text-align:left">최저가 + 시공능력·실적 심사</td><td>89.745</td></tr>
+            <tr><td>소액 수의·견적(2인 이상)</td><td style="text-align:left">최저가 — 공사는 2025-07-01부터 89.745로 상향</td><td>89.745(공사) · 88.0(물품·용역)</td></tr>
           </table>
           <p><b>지역제한</b>: 관내(시·군)는 경쟁이 좁고, 경기도 단위는 3~4배 많고, 전국은 물품에서 주로 씁니다.</p>
           <div class="ex">표본 구성: 관내 30.8% · 경기도 55.2% · 전국 8.3% · 타 시·군 연합 5.8% (기계설비 관내 38.6%)</div>
@@ -441,61 +469,63 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
 
       <details><summary>OOS 백테스팅 · 1순위 대체율 · 하한 미달 탈락률</summary>
         <div class="body">
-          <p><b>OOS(Out-of-Sample) 백테스팅</b>은 과거 데이터를 학습 구간과 검증 구간으로 나눠, 학습에서 정한 규칙을 검증 구간에서만 평가하는 방법입니다. 같은 데이터로 맞추고 채점하면 성적이 부풀려집니다. (우리: 2026-01-02~11-02 학습 398건 → 11-03~11-27 검증 171건)</p>
-          <p><b>1순위 대체율</b> = 그 규칙대로 투찰했다면 실제 1순위 금액을 이겼을 비율(유효 & 1순위금액 미만). 시장 전체 낙찰확률(≈1/참여업체수 ≈ 0.4%)과 <b>다른 개념</b>이며, 전략 우열 비교용 상한 지표입니다.</p>
+          <p><b>OOS(Out-of-Sample) 백테스팅</b>은 과거 데이터를 학습 구간과 검증 구간으로 나눠, 학습에서 정한 규칙을 검증 구간에서만 평가하는 방법입니다. 같은 데이터로 맞추고 채점하면 성적이 부풀려집니다. (우리: 2026-01-02~11-02 학습 399건 → 11-03~11-27 검증 170건)</p>
+          <p><b>1순위 대체율</b> = 그 규칙대로 투찰했다면 실제 1순위 금액을 이겼을 비율(유효 & 1순위금액 미만). 시장이 하한가에 붙어 있어 <b>2.7~4.7%</b>(100건당 약 2~5건)밖에 되지 않습니다. 시장 전체 낙찰확률(≈1/참여업체수 ≈ 0.4%)과 <b>다른 개념</b>이며, 전략 우열 비교용 상한 지표입니다.</p>
           <p><b>하한 미달 탈락률</b> = 실제 사정률이 우리 추정보다 높게 나와 투찰가가 하한가 아래로 떨어질 확률. b=0이면 50% 내외 — <b>이 시장의 최대 손실원인은 패배가 아니라 무효</b>입니다.</p>
-          <div class="ex">기계설비: b=0.50 → 탈락 31.0% / 대체 21.9% · b=0.10 → 탈락 46.3% / 대체 21.6% · b=1.20 → 탈락 11%</div>
+          <div class="ex">정정 백테스트(검증 170건 · A값 반영 하한): 시설:기계 b=0.30 → 탈락 36.2% / 대체 4.7% · 시설:건축 b=0.30 → 탈락 33.0% / 대체 2.7% · 물품 b=0.30 → 탈락 33.5% / 대체 0.6% (b=0이면 탈락 48~52%)</div>
         </div>
       </details>
     </div>
 
     <div class="card">
       <h2><span class="n">2</span> 투찰가 산출 로직 (Step 1~5)</h2>
-      <div class="step"><div class="h">Step 1. 계약방법·업종·규모·지역제한 → 낙찰하한율 L 확정</div>
-        기계설비·10억 미만 건축 0.897455 / 10억 이상 건축 0.887455 / 물품 전국 0.804950 / 물품 지역 0.842450 / 소액 수의 0.880000. <b>공고문 원문이 최우선</b>입니다.</div>
-      <div class="step"><div class="h">Step 2. A값 유무 분기</div>
-        A값은 하한가 공식을 바꾸지 않습니다. 다만 ① 표시 투찰률 대신 금액으로 환산하고(0.54%p 차이), ② 적격심사 점수를 (입찰가−A)/(예가−A)로 확인합니다.</div>
+      <div class="step"><div class="h">Step 1. 계약방법·업종·추정가격(기초÷1.1) → 낙찰하한율 L 확정</div>
+        공사 10억 미만 <b>89.745</b> / 10~50억 88.745 / 50~100억 87.495 / 100억 이상 81.995 / 2인 이상 견적(공사) 89.745 / 물품 적격심사 추정 2.3억 미만 84.245·이상 80.495 / 물품·용역 소액 90.0·일반 88.0 / 조달청 시설용역 89.995. <b>공고문 원문이 최우선</b>입니다.</div>
+      <div class="step"><div class="h">Step 2. A값 적용 — 하한가부터 고친다</div>
+        <span class="mono">낙찰하한가 = (예가 − A값) × L + A값</span>. A값(국민연금·건강보험료 등 · 예가의 중위 4.68%)은 하한율을 곱하지 않고 그대로 더합니다. 5억 기준 A값을 빼지 않으면 하한가가 약 220만원 낮아 그대로 투찰하면 무효입니다. 표시 투찰률은 (금액−A)/(예가−A) 기준이라 금액÷예가와 0.48%p 어긋납니다.</div>
       <div class="step"><div class="h">Step 3. 기대 사정률 r′ 추정</div>
         예비가격 15개 공개 → 15개 평균(σ 0.51). 미공개 → 업종 평균(기계 99.965 / 건축 100.026 / 물품 99.776) + 규모·청 보정(참고).</div>
       <div class="step"><div class="h">Step 4. 백테스트 최적 마크업 b</div>
-        시설:건축 +0.50% · 시설:기계 +0.50% · 물품 +0.00% · 용역 +0.00% (권장범위 0.45~0.60%). 보수 1.15~1.30%(탈락 10%), 공격 0.10%.</div>
+        시설:건축 +0.30% · 시설:기계 +0.30% · 물품 +0.00% · 용역 +0.00% (정점 0.10~0.30%). 보수 1.15~1.30%(탈락 10%), 공격 0.10%.</div>
       <div class="step"><div class="h">Step 5. 금액 확정 + 안전장치</div>
-        <span class="mono">P = floor(기초금액 × r′/100 × L × (1+b/100))</span> — <b>반올림 금지, 원단위 내림</b>.<br>
-        안전장치: <span class="mono">기초 × (r′−0.3%)/100 × L ≤ P ≤ 기초 × (r′+0.8%)/100 × L</span></div>
+        <span class="mono">P = floor((기초금액 × r′/100 − A값) × L × (1+b/100) + A값)</span> — <b>반올림 금지, 원단위 내림</b>.<br>
+        안전장치: <span class="mono">(기초 × (r′−0.3%)/100 − A) × L + A ≤ P ≤ (기초 × (r′+0.8%)/100 − A) × L + A</span></div>
 
       <h2 style="margin-top:18px"><span class="n">3</span> 의사코드</h2>
-<pre>def decide(base, kind, region="경기", a_value=None, reserve15=None, b=None):
-    # Step 1 — 하한율
-    if kind == "건축":
-        L = 0.887455 if base >= 1_000_000_000 else 0.897455
-    elif kind == "물품":
-        L = 0.804950 if region == "전국" else 0.842450
-    elif kind == "수의":
-        L = 0.880000
-    else:                      # 기계설비
-        L = 0.897455
+<pre>def decide(base, kind, est_price=None, a_value=0, reserve15=None, b=None):
+    # Step 1 — 낙찰하한율 (추정가격 = 기초/1.1 기준, 2026 개정)
+    est = est_price or base / 1.1
+    if kind == "물품":
+        L = 0.84245 if est &lt; 230_000_000 else 0.80495
+    elif kind in ("건축", "기계"):
+        L = 0.81795 if est &gt;= 10e9 else 0.87495 if est &gt;= 5e9 else 0.88745 if est &gt;= 1e9 else 0.89745
+    elif kind == "수의":            # 2인 이상 견적(공사)
+        L = 0.89745
+    else:                          # 물품·용역 견적
+        L = 0.88
 
     # Step 3 — 사정률 추정 (예비가격 공개가 최우선)
     r_hat = sum(reserve15)/len(reserve15) if reserve15 else R_HAT[kind]
     sigma = 0.512 if reserve15 else 0.72
 
     # Step 4 — 마크업
-    b = B_REC[kind] if b is None else b      # 시설 0.50 / 물품 0.00
+    b = B_REC[kind] if b is None else b      # 시설 0.30 / 물품 0.00
 
-    # Step 5 — 금액 (원단위 내림)
-    han   = base * r_hat/100 * L
-    price = math.floor(han * (1 + b/100))
+    # Step 5 — 정본 하한가·투찰가 (원단위 내림)
+    planned = base * r_hat / 100
+    han   = (planned - a_value) * L + a_value
+    price = math.floor((planned - a_value) * L * (1 + b/100) + a_value)
     return dict(han=round(han), price=price, rate=price/base*100,
                 r_hat=r_hat, b=b, L=L, sigma=sigma)</pre>
-      <p class="hint">엑셀: <span class="mono">=ROUNDDOWN(B2*B3/100*B4*(1+B5/100),0)</span></p>
+      <p class="hint">엑셀(A1 기초, A2 사정률%, A3 A값, A4 하한율%, A5 마크업%): <span class="mono">=ROUNDDOWN((A1*A2/100-A3)*A4/100*(1+A5/100)+A3,0)</span></p>
 
       <h2 style="margin-top:18px"><span class="n">4</span> 자주 하는 실수 5가지</h2>
       <div class="body" style="font-size:13px;padding:0">
-        <p>1. <b>반올림</b>했다 → ROUNDDOWN. 0.5% 여유를 몇 원씩 갉아먹습니다.</p>
-        <p>2. <b>A값 공고에서 표시 투찰률</b>을 그대로 비교했다 → 0.54%p 어긋납니다.</p>
-        <p>3. <b>물품에 0.5% 마크업</b>을 얹었다 → 대체율 1.2% → 0.6%, 사실상 낙찰 불가.</p>
+        <p>1. <b>반올림</b>했다 → ROUNDDOWN. 0.01% 여유를 몇 원씩 갉아먹습니다.</p>
+        <p>2. <b>A값을 빼지 않고 하한가를 예가 × 하한율로 계산</b>했다 → 5억 기준 220만원 낮아 그대로 무효. A값 공고는 표시 투찰률도 0.48%p 어긋납니다.</p>
+        <p>3. <b>물품에 0.5% 마크업</b>을 얹었다 → 대체율 0.4~0.6%, 사실상 낙찰 불가.</p>
         <p>4. <b>"경쟁률 높으니 더 깎자"</b> → 경쟁률과 사정률 상관 0.066. 경쟁은 가격을 낮추지 않고 당첨 확률만 낮춥니다.</p>
-        <p>5. <b>한 번 정한 b를 계속 쓴다</b> → 최근 3개월 중위 여유율로 월 1회 갱신(2026-11: 건축 0.58 / 기계 0.53 / 물품 0.01).</p>
+        <p>5. <b>한 번 정한 b를 계속 쓴다</b> → 최근 1개월 중위 여유율로 월 1회 갱신(2026-11 · A값 반영: 건축 +0.0037 / 기계 +0.0089 / 물품 +0.0079).</p>
       </div>
     </div>
 
@@ -504,9 +534,10 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
       <p style="font-size:12.5px;margin:0">
         · 표본은 계정 업종 4종(건축·대형기계가스설비·기계설비·가스1) 한정 — 전기·소방·통신은 범위 밖.<br>
         · 1순위만 관측된다(2~5순위·전체 투찰 분포 없음).<br>
+        · A값은 공고문에 없을 때 역산·중위(4.68%)로 채운다 — 실제 공고문 값과 다를 수 있다.<br>
         · 원본 엑셀출력에 낙찰업체 소재지·대표자 항목이 없다(미수집).<br>
         · 2026년 단일 연도 — 예가 수준의 경기 사이클은 분리 불가.<br>
-        · 최적 b는 경쟁자의 관행(0.5% 여유)에 의존한다. 남들이 0.2%로 내리면 0.5%는 지는 투찰이 된다.
+        · 시장이 이미 하한가에 붙어 있어, 마크업을 올리면 이길 확률이 0에 가까워지고 내리면 무효 위험이 커진다.
       </p>
     </div>
       </div>
@@ -516,6 +547,7 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
 
   <div class="foot">
     데이터: HKBID 입찰결과 576건(분석 569건) · 2026-01-02 ~ 2026-11-27 · 발주처 "경기도교육청"<br>
+    정정본: 2026-11-30 07:33 · A값 반영 하한가 (예가 − A값) × 하한율 + A값 · 2026 개정 낙찰하한율<br>
     이 도구는 과거 분포에 기반한 참고 자료입니다. 최종 투찰 판단과 책임은 투찰자에게 있습니다.
   </div>
 </div>
@@ -550,21 +582,30 @@ const st = {
   kind: 'mech',
   region: '경기',
   base: 500000000,
-  L: 89.7455,
+  L: 89.745,
   aval: null,
+  avalRate: 0.043,       // A값 자동 추정 비율 (기본 예시 4.3% · 공고 선택 시 중위 4.68%)
+  avalAuto: true,        // 사용자가 직접 고치기 전까지는 예가 × avalRate 예시값
   reserve: null,
   rHat: null,
   b: null,
   strategy: 'rec'
 };
 
-/* ───────── 하한율 자동 매핑 ───────── */
+/* 정정본 상수 (2026-11-30 07:33 · 경기도교육청-기계설비-입찰전략분석-2026.xlsx '6. 정정·검증') */
+const A_RATE_MED = 0.046804;                 // A값 / 예가 중위 (380건, p10 3.57 ~ p90 6.08)
+const A_RATE_DEMO = 0.043;                   // 기본 예시(5억)에 쓰는 A값 비율 → 21,492,475원
+const MKT_MARGIN = {'시설:건축':0.0037, '시설:기계':0.0089, '물품':0.0079, '용역/기타':0.0};
+
+/* ───────── 하한율 자동 매핑 (2026 개정 · 추정가격 = 기초÷1.1 기준) ─────── */
 function autoL(){
-  const b = st.base;
-  if (st.kind==='goods') return st.region==='전국' ? 80.495 : 84.245;
-  if (st.kind==='small') return 88.0;
-  if (st.kind==='bld')   return b >= 1e9 ? 88.7455 : 89.7455;
-  return 89.7455;
+  const est = st.base / 1.1;                  // 추정가격
+  if (st.kind==='goods') return est < 230000000 ? 84.245 : 80.495;  // 고시금액 2.3억
+  if (st.kind==='small') return 89.745;       // 2인 이상 견적(공사) — 2025-07-01 상향
+  if (est >= 10e9) return 81.995;             // 100억 이상
+  if (est >= 5e9)  return 87.495;             // 50~100억
+  if (est >= 1e9)  return 88.745;             // 10~50억
+  return 89.745;                              // 10억 미만
 }
 
 /* ───────── 표본 그룹 ───────── */
@@ -605,35 +646,43 @@ function Phi(z){                       // 표준정규 누적분포 (Abramowitz-
 }
 
 /*
-  ε = 우리 r′의 추정오차 ~ N(0, σ)  (한 공고당 한 번)
-  유효: (r′+ε)(1+b/100) ≥ r_i        →  ε ≥ A,  A = r_i/(1+b/100) − r′
-  낙찰: (r′+ε)·L·(1+b/100) < p_i      →  ε <  B,  B = p_i/(L·(1+b/100)) − r′
-  → 탈락률 = E[Φ(A/σ)],   1순위 대체율 = E[Φ(B/σ) − Φ(A/σ)]
+  정본 하한가: H = (예가 − A값) × L + A값,  투찰가 = floor((예가 − A값) × L × (1+b) + A값)
+  ε = 우리 r′의 추정오차 ~ N(0, σ)
+  유효: (r′+ε)·H_L·(1+b) ≥ r_i·H_i        → ε ≥ r_i·H_i / (H_L·(1+b)) − r′
+  낙찰: (r′+ε)·H_L·(1+b) < r_i·q_i        → ε <  r_i·q_i / (H_L·(1+b)) − r′
+  (H = 하한가/예가, q = 1순위금액/예가, i = 그 공고의 하한율·A값)
+  → 탈락률 = E[Φ(eMin/σ)],  1순위 대체율 = E[Φ(eMax/σ) − Φ(eMin/σ)]
 */
 function evaluate(bVal){
   const g = group();
   const sd = sigmaNow();
   const rHat = st.rHat;
-  const m = 1 + bVal/100;
-  const L = st.L/100;
+  const w = 1 + bVal/100;
   let drop = 0, win = 0;
   for (const r of g.rows){
-    const ri = r[3], pi = r[4], Li = DATA.L.table[r[5]]/100;
-    const A = ri/m - rHat;
-    const B = pi/(L*m) - rHat;          // 우리 L 기준(같은 공고 유형이므로 동일 L 가정)
-    const pA = Phi(A/sd);
-    const pB = Phi(B/sd);
+    const ri = r[3];                          // 사정률(%)
+    const q  = r[4] / r[3];                   // 1순위금액 ÷ 예가
+    const ai = r[6] === 1 ? A_RATE_MED : 0;   // 그 공고의 A값 비율
+    const Li = DATA.L.table[r[5]] / 100;
+    const h1 = (1-ai)*Li + ai;                // 그 공고의 하한가 ÷ 예가
+    const f  = h1 * w;                        // '그 공고 하한가 × (1+b)' = 우리 투찰가 ÷ 예가
+    const eMin = ri * h1 / f - rHat;          // 무효 경계 (= ri/(1+b) − r′, A값은 약분됨)
+    const eMax = ri * q / f - rHat;           // 1순위 추월 경계
+    const pA = Phi(eMin/sd), pB = Phi(eMax/sd);
     drop += pA;
     win  += Math.max(0, pB - pA);
   }
   const n = g.rows.length;
-  const pricePct = rHat * L * m;
+  const P = st.base * rHat/100;               // 추정 예정가격
+  const A = st.aval || 0;
+  const L = st.L/100;
+  const han = (P - A)*L + A;                  // 정본 낙찰하한가
+  const price = Math.floor((P - A)*L*w + A);  // 원단위 내림
   return {
     drop: drop/n*100,
     win: win/n*100,
-    price: Math.floor(st.base * pricePct/100),
-    rate: pricePct,
-    han: st.base * rHat/100 * L,
+    price, rate: price/st.base*100,
+    han, P, A,
     n, scope: g.scope, sd
   };
 }
@@ -641,12 +690,12 @@ function evaluate(bVal){
 /* ───────── 기준값 ───────── */
 function recB(){
   if (st.kind==='goods') return 0;      // 물품은 하한가 정확(b=0)이 관행
-  return 0.5;                            // 시설·소액: 시장 합의점 0.50%
+  return 0.30;                           // 시설·소액: 정정 백테스트 정점 0.1~0.3% → +0.30%
 }
 function consB(){
   // 탈락률이 10% 이하가 되는 가장 낮은 b를 실제 곡선에서 찾는다
   let best = 1.5;
-  for (let b = 0.6; b <= 1.5001; b += 0.05){
+  for (let b = 0.4; b <= 1.5001; b += 0.05){
     if (evaluate(Math.round(b*100)/100).drop <= 10.5){ best = Math.round(b*100)/100; break; }
   }
   return best;
@@ -662,18 +711,25 @@ function render(){
   $('#outRate').textContent = '기초금액 대비 ' + pct(rec.rate,3) + '% · 하한가 대비 +' + pct(st.b,2) + '%';
   $('#outR').textContent = pct(st.rHat,3) + '%';
   $('#outB').textContent = (st.b>=0?'+':'') + pct(st.b,2) + '%';
+  $('#outA').textContent = (rec.A > 0 ? fmt(rec.A) : '0') + ' 원';
   $('#outHan').textContent = fmt(rec.han) + ' 원';
+  $('#hanFormula').innerHTML = (rec.A > 0)
+    ? '(예가 ' + fmt(rec.P) + ' − A값 ' + fmt(rec.A) + ') × ' + pct(st.L,3) + '% + ' + fmt(rec.A) + ' = <b>낙찰하한가 ' + fmt(rec.han) + '원</b>'
+    : 'A값 0 → 하한가 = 예가 ' + fmt(rec.P) + ' × ' + pct(st.L,3) + '% = <b>' + fmt(rec.han) + '원</b>';
   $('#scopeNote').innerHTML = '비교 표본: <b>' + rec.scope + '</b> ' + rec.n + '건 · 사정률 오차 가정 σ=' +
       pct(sd,3) + '%p' + (st.reserve ? ' (예비가격 공개)' : ' (정보 없음)');
 
   // A값
   const av = $('#avNote');
   if (st.aval && st.aval > 0){
-    const est = rec.han / (st.L/100);           // 추정 예정가격
-    const ratio = (rec.price - st.aval) / Math.max(1, (est - st.aval)) * 100;
     av.classList.remove('hide');
-    av.innerHTML = 'A값 반영: 추정 예가 ' + fmt(est) + '원 − A값 ' + fmt(st.aval) +
-      '원 기준 입찰가격 평가비율 <b>' + pct(ratio,2) + '%</b> (사이트 표시 투찰률은 A값 때문에 0.54%p 어긋날 수 있습니다)';
+    av.className = 'hint';
+    av.innerHTML = 'A값 <b>' + fmt(st.aval) + '원</b>(예가의 ' + pct(st.aval/rec.P*100,2) + '%) 적용 — 하한가·투찰가 모두 정본식으로 계산했습니다. ' +
+      '입찰가격 평가비율 (입찰가 − A값)/(예가 − A값) = <b>' + pct((rec.price - st.aval)/Math.max(1,(rec.P - st.aval))*100,2) + '%</b>';
+  } else if (st.kind!=='goods'){
+    av.classList.remove('hide');
+    av.className = 'warnbox';
+    av.innerHTML = '<b>A값 미입력</b> — 지금 하한가는 A값을 0으로 본 값입니다. A값 공고라면 실제 하한가가 더 높아(예가의 중위 4.68% → 5억 기준 약 220만원) 그대로 투찰하면 <b>무효</b>입니다. 공고문 A값을 입력하세요.';
   } else av.classList.add('hide');
 
   // 전략 카드
@@ -723,10 +779,11 @@ function render(){
   $('#bkName').textContent = bk + ' 구간';
   if (bs){
     $('#bkModeR').textContent = bs.modeR!=null ? bs.modeR.toFixed(1)+'~'+(bs.modeR+0.1).toFixed(1)+'%' : '—';
-    $('#bkModeY').textContent = bs.modeY!=null ? bs.modeY.toFixed(1)+'~'+(bs.modeY+0.1).toFixed(1)+'%' : '—';
-    $('#bkMedY').textContent = bs.ymed!=null ? pct(bs.ymed,3)+'%' : '—';
+    const segName = DATA.segments[KIND2SEG[st.kind]];
+    const mkt = MKT_MARGIN[segName];
+    $('#bkMedY').textContent = mkt!=null ? (mkt>=0?'+':'') + mkt.toFixed(4) + '%' : '—';
     $('#bkN').textContent = bs.n + '건 (시설 ' + bs.nFac + '건)';
-    $('#bkB').textContent = (bs.b>=0?'+':'') + pct(bs.b,2) + '%';
+    $('#bkB').textContent = (recB()>=0?'+':'') + pct(recB(),2) + '%';
   }
 
   // 라이브
@@ -741,16 +798,19 @@ function render(){
 
   // 단계
   const g2 = group();
+  const estPrice = st.base / 1.1;
+  const safeLo = (((st.base*(st.rHat-0.3)/100) - rec.A) * (st.L/100)) + rec.A;
+  const safeHi = (((st.base*(st.rHat+0.8)/100) - rec.A) * (st.L/100)) + rec.A;
   $('#stepsOut').innerHTML = `
     <table>
-      <tr><th style="width:120px">Step</th><th style="text-align:left">계산</th><th style="width:150px">결과</th></tr>
-      <tr><td><b>1. 하한율</b></td><td style="text-align:left">${kindLabel()} · ${st.region} · 기초 ${ (st.base/1e8).toFixed(2) }억</td><td>${pct(st.L,4)}%</td></tr>
-      <tr><td><b>2. A값</b></td><td style="text-align:left">${st.aval? '적용 ('+fmt(st.aval)+'원) — 하한가 계산은 금액 기준' : '없음 / 미입력'}</td><td>${st.aval?'확인':'—'}</td></tr>
+      <tr><th style="width:120px">Step</th><th style="text-align:left">계산</th><th style="width:170px">결과</th></tr>
+      <tr><td><b>1. 하한율</b></td><td style="text-align:left">${kindLabel()} · 추정가격 ${fmt(estPrice)}원(기초÷1.1) · 기초 ${ (st.base/1e8).toFixed(2) }억</td><td>${pct(st.L,3)}%</td></tr>
+      <tr><td><b>2. A값</b></td><td style="text-align:left">${rec.A>0 ? '적용 '+fmt(rec.A)+'원 — (예가 − A값) × 하한율 + A값' : '없음 / 미입력 → A값 0으로 계산'}</td><td>${rec.A>0? '하한 '+fmt(rec.han) : '—'}</td></tr>
       <tr><td><b>3. 사정률 r′</b></td><td style="text-align:left">${st.reserve? '예비가격 15개 평균 '+pct(st.reserve,3)+'%' : (groupStat()? bucketOf(st.base)+' 구간 평균 ':'업종 평균 ')+pct(st.rHat,3)+'%'} (σ ${pct(sd,3)}%p)</td><td>${pct(st.rHat,3)}%</td></tr>
-      <tr><td><b>4. 마크업 b</b></td><td style="text-align:left">${st.strategy==='rec'?'추천(시장 합의점)':st.strategy==='cons'?'보수적(탈락 10% 지점)':'공격적(하한가 근접)'}</td><td>+${pct(st.b,2)}%</td></tr>
-      <tr><td><b>5. 투찰금액</b></td><td style="text-align:left" class="mono">floor(${fmt(st.base)} × ${pct(st.rHat,3)}% × ${pct(st.L,4)}% × ${(1+st.b/100).toFixed(5)})</td><td><b>${fmt(rec.price)}</b></td></tr>
+      <tr><td><b>4. 마크업 b</b></td><td style="text-align:left">${st.strategy==='rec'?'추천(정정 백테스트 정점 0.1~0.3%)':st.strategy==='cons'?'보수적(탈락 10% 지점)':'공격적(하한가 근접)'}</td><td>+${pct(st.b,2)}%</td></tr>
+      <tr><td><b>5. 투찰금액</b></td><td style="text-align:left" class="mono">floor((${fmt(rec.P)} − ${fmt(rec.A)}) × ${pct(st.L,3)}% × ${(1+st.b/100).toFixed(4)} + ${fmt(rec.A)})</td><td><b>${fmt(rec.price)}</b></td></tr>
     </table>
-    <div class="hint" style="margin-top:8px">안전장치 범위: ${fmt(st.base*((st.rHat-0.3)/100)*(st.L/100))} ~ ${fmt(st.base*((st.rHat+0.8)/100)*(st.L/100))} 원 ${ (rec.price>=st.base*((st.rHat-0.3)/100)*(st.L/100) && rec.price<=st.base*((st.rHat+0.8)/100)*(st.L/100)) ? '✓ 범위 내' : '⚠ 범위 밖' }</div>`;
+    <div class="hint" style="margin-top:8px">안전장치 범위(A값 반영): ${fmt(safeLo)} ~ ${fmt(safeHi)} 원 ${ (rec.price>=safeLo && rec.price<=safeHi) ? '✓ 범위 내' : '⚠ 범위 밖' }</div>`;
 }
 function kindLabel(){
   return {mech:'기계설비', bld:'건축', goods:'냉난방기 물품', small:'수의·견적'}[st.kind];
@@ -781,8 +841,15 @@ function syncFromForm(){
   }
   const rv = parseFloat($('#reserve').value);
   st.reserve = isFinite(rv) && rv > 90 && rv < 110 ? rv : null;
-  const av = parseFloat($('#aval').value);
-  st.aval = isFinite(av) && av > 0 ? av : null;
+  if (st.avalAuto){
+    // 사용자가 A값을 고치기 전까지: 예가의 4.3% 예시값 (5억 → 21,492,475원)
+    const avDefault = Math.round(st.base * (st.rHat == null ? baseRhat() : st.rHat) / 100 * st.avalRate);
+    if (st.kind === 'goods') { $('#aval').value = ''; st.aval = null; }
+    else { $('#aval').value = avDefault; st.aval = avDefault; }
+  } else {
+    const av = parseFloat($('#aval').value);
+    st.aval = isFinite(av) && av > 0 ? av : null;
+  }
   // rHat: 예비가격 > 사용자 슬라이더 > 업종/구간 평균
   if (st.reserve){
     st.rHat = +st.reserve.toFixed(3);
@@ -790,21 +857,64 @@ function syncFromForm(){
     st.rHat = baseRhat();
   }
   if (st.b == null) st.b = recB();
+  const avHint = $('#avalHint');
+  if (avHint) avHint.textContent = st.kind === 'goods'
+    ? '물품은 대개 A값 없음 (공고문 확인)'
+    : (st.avalAuto ? '예가의 ' + (st.avalRate*100).toFixed(2) + '% 가정 · 공고문 A값으로 바꾸세요' : '입력값 적용 · 비우면 A=0으로 계산');
+  const avEmpty = $('#avalEmpty');
+  if (avEmpty) avEmpty.style.display = (st.kind !== 'goods' && !(st.aval > 0)) ? 'block' : 'none';
   $('#rSlider').value = st.rHat;
   $('#bSlider').value = st.b;
+  syncLwltPreset();
   render();
 }
 
 $('#lowrate').addEventListener('input', () => { $('#lowrate').dataset.touched = '1'; });
 ['#office','#kind','#region','#base'].forEach(s => $(s).addEventListener('change', () => {
   if (s === '#kind' || s === '#base') { st.rHat = null; st.b = null; st.strategy='rec'; }
+  if (s === '#kind') {
+    const isGoods = $('#kind').value === 'goods';
+    st.avalAuto = !isGoods;
+    if (isGoods) { $('#aval').value = ''; }
+    $('#aval').dataset.touched = '';
+  }
   syncFromForm();
 }));
-$('#base').addEventListener('input', () => { $('#baseHint').textContent = '= ' + ((parseInt($('#base').value||'0',10))/1e8).toFixed(2) + '억원'; });
+$('#base').addEventListener('input', () => {
+  $('#baseHint').textContent = '= ' + ((parseInt($('#base').value||'0',10))/1e8).toFixed(2) + '억원';
+  if (st.avalAuto && $('#kind').value !== 'goods'){
+    const bb = parseInt($('#base').value||'0',10) || 0;
+    if (bb > 0) $('#aval').value = Math.round(bb * (st.rHat==null?baseRhat():st.rHat) / 100 * st.avalRate);
+  }
+});
 ['#lowrate','#aval','#reserve'].forEach(s => $(s).addEventListener('change', () => {
   if (s === '#reserve') { st.rHat = null; }
+  if (s === '#aval') { st.avalAuto = false; }
   syncFromForm();
 }));
+
+/* 낙찰하한율 프리셋 (2026 개정 기준 · 収기 계산기와 동일) */
+const LWLT_PRESETS = [
+  ['89.745','공사·추정 10억 미만 / 2인 이상 견적'], ['88.745','공사·추정 10억~50억'],
+  ['87.495','공사·추정 50억~100억'], ['81.995','공사·추정 100억 이상'],
+  ['84.245','물품 적격심사·추정 2.3억 미만'], ['80.495','물품 적격심사·추정 2.3억 이상'],
+  ['90.0','물품·용역 소액 견적'], ['88.0','물품·용역 일반 적격심사'], ['89.995','용역·조달청 시설용역']
+];
+function syncLwltPreset(){
+  const sel = $('#lwltPreset');
+  if (!sel) return;
+  const v = $('#lowrate').dataset.touched ? parseFloat($('#lowrate').value) : NaN;
+  const hit = LWLT_PRESETS.find(p => Math.abs(parseFloat(p[0]) - v) < 1e-9);
+  sel.value = hit ? hit[0] : '';
+}
+const lwltSel = $('#lwltPreset');
+if (lwltSel) lwltSel.addEventListener('change', () => {
+  if (!lwltSel.value) return;
+  $('#lowrate').value = lwltSel.value;
+  $('#lowrate').dataset.touched = '1';
+  st.L = parseFloat(lwltSel.value);
+  syncFromForm();
+});
 $('#rSlider').addEventListener('input', e => { st.rHat = parseFloat(e.target.value); st.strategy = 'custom'; render(); });
 $('#bSlider').addEventListener('input', e => { st.b = parseFloat(e.target.value); st.strategy = 'custom'; render(); });
 $('#resetBtn').onclick = () => {
@@ -906,6 +1016,8 @@ function applyNotice(n, fromUserClick){
   $('#reserve').value = '';
   $('#aval').value = '';
   $('#lowrate').dataset.touched = '';
+  // 공고에 A값이 있으면 그 값을, 없으면(불품·A값 미공개) A=0으로 — 자동 예시값은 쓰지 않는다
+  st.avalAuto = false;
   st.rHat = null; st.b = null; st.strategy = 'rec';
   syncFromForm();
   // 공고의 투찰률이 하한율이면 반영
@@ -916,6 +1028,14 @@ function applyNotice(n, fromUserClick){
   if (n.aval && Number(n.aval) > 0){
     $('#aval').value = Number(n.aval);
     st.aval = Number(n.aval);
+    st.avalAuto = false;
+  } else if (String(n.tag || '').includes('A값')){
+    // A값 금액이 공개되지 않은 공고 → 표본 중위 4.68%로 추정 (공고문 확인 안내)
+    st.avalRate = A_RATE_MED;
+    st.avalAuto = true;
+    syncFromForm();
+  } else {
+    $('#aval').value = ''; st.aval = null; st.avalAuto = false;
   }
   if (n.lwlt && Number(n.lwlt) > 50 && Number(n.lwlt) <= 100){
     $('#lowrate').value = Number(n.lwlt);
