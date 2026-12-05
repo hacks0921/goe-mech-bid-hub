@@ -914,7 +914,6 @@ if (lwltSel) lwltSel.addEventListener('change', () => {
   if (!lwltSel.value) return;
   $('#lowrate').value = lwltSel.value;
   $('#lowrate').dataset.touched = '1';
-  st.L = parseFloat(lwltSel.value);
   syncFromForm();
 });
 $('#rSlider').addEventListener('input', e => { st.rHat = parseFloat(e.target.value); st.strategy = 'custom'; render(); });
