@@ -1,12 +1,12 @@
 window.__GOE_BID_DATA__ = {
-  "updated_at": "2026-12-04 19:01 KST",
+  "updated_at": "2026-12-05 11:07 KST",
   "my_city": "파주시",
   "neighbor_cities": [
     "고양시",
     "김포시"
   ],
-  "fetched_raw": 8585,
-  "matched_now": 146,
+  "fetched_raw": 7923,
+  "matched_now": 145,
   "total": 154,
   "items": [
     {
@@ -16,12 +16,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도파주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-12-01 16:35:34",
       "bssamt": 98435000,
       "presmpt_prce": 89486363,
       "a_value": 4608013,
       "lwlt_rate": 89.745,
       "priority": 1,
       "priority_label": "1순위 (파주시 관내·소액)",
+      "contract_method": "수의",
+      "sector_tag": "위생·배관·보일러",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01870298&bidPbancOrd=000",
       "options": [
@@ -41,13 +46,8 @@ window.__GOE_BID_DATA__ = {
           "price": 89210576
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "수의",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -56,12 +56,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도의정부교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-12-01 17:18:58",
       "bssamt": 61867000,
       "presmpt_prce": 56242727,
       "a_value": 2963814,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "위생·배관·보일러",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01870306&bidPbancOrd=000",
       "options": [
@@ -81,13 +86,8 @@ window.__GOE_BID_DATA__ = {
           "price": 56076331
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "수의",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -96,12 +96,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도여주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 10:00:00",
+      "open_dt": "2026-12-08 11:00:00",
+      "notice_dt": "2026-12-02 10:37:37",
       "bssamt": 83990000,
       "presmpt_prce": 76354546,
       "a_value": 4004983,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "위생·배관·보일러",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01872059&bidPbancOrd=000",
       "options": [
@@ -121,13 +126,8 @@ window.__GOE_BID_DATA__ = {
           "price": 76126733
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "수의",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -136,12 +136,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도의정부교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-03 14:30:42",
       "bssamt": 30426000,
       "presmpt_prce": 27660000,
       "a_value": 1410270,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "위생·배관·보일러",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875904&bidPbancOrd=000",
       "options": [
@@ -161,13 +166,8 @@ window.__GOE_BID_DATA__ = {
           "price": 27573314
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -176,12 +176,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 청심국제고등학교",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-01 10:16:30",
       "bssamt": 167739711,
       "presmpt_prce": 152490647,
       "a_value": 3277434,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01867762&bidPbancOrd=000",
       "options": [
@@ -201,13 +206,8 @@ window.__GOE_BID_DATA__ = {
           "price": 151551526
         }
       ],
-      "updated_at": "2026-12-01 12:24 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-01",
-      "contract_method": "수의",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -216,12 +216,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 11:00:00",
+      "open_dt": "2026-12-10 13:00:00",
+      "notice_dt": "2026-12-04 16:38:06",
       "bssamt": 107415000,
       "presmpt_prce": 97650000,
       "a_value": 8150188,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878585&bidPbancOrd=000",
       "options": [
@@ -241,13 +246,8 @@ window.__GOE_BID_DATA__ = {
           "price": 97669193
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -256,12 +256,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 11:00:00",
+      "open_dt": "2026-12-10 13:00:00",
+      "notice_dt": "2026-12-04 16:38:48",
       "bssamt": 140593000,
       "presmpt_prce": 127811818,
       "a_value": 11614868,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878664&bidPbancOrd=000",
       "options": [
@@ -281,13 +286,8 @@ window.__GOE_BID_DATA__ = {
           "price": 127934081
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -296,12 +296,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도용인교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-11-27 14:32:26",
       "bssamt": 519948000,
       "presmpt_prce": 472680000,
       "a_value": 20878438,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861013&bidPbancOrd=000",
       "options": [
@@ -321,13 +326,8 @@ window.__GOE_BID_DATA__ = {
           "price": 470868240
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-11-30",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -336,12 +336,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도용인교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-12-01 10:53:05",
       "bssamt": 468271000,
       "presmpt_prce": 444690000,
       "a_value": 19000867,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01868330&bidPbancOrd=000",
       "options": [
@@ -361,13 +366,8 @@ window.__GOE_BID_DATA__ = {
           "price": 424089473
         }
       ],
-      "updated_at": "2026-12-01 12:24 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-01",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -376,12 +376,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-12-01 15:33:28",
       "bssamt": 393567000,
       "presmpt_prce": 357788182,
       "a_value": 14297464,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869836&bidPbancOrd=000",
       "options": [
@@ -401,13 +406,8 @@ window.__GOE_BID_DATA__ = {
           "price": 356262340
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -416,12 +416,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-12-01 15:41:29",
       "bssamt": 541932000,
       "presmpt_prce": 492665455,
       "a_value": 21706202,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869923&bidPbancOrd=000",
       "options": [
@@ -441,13 +446,8 @@ window.__GOE_BID_DATA__ = {
           "price": 490771451
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -456,12 +456,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도부천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-12-01 16:27:30",
       "bssamt": 445976000,
       "presmpt_prce": 405432727,
       "a_value": 16491715,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01870192&bidPbancOrd=000",
       "options": [
@@ -481,13 +486,8 @@ window.__GOE_BID_DATA__ = {
           "price": 403733472
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -496,12 +496,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도부천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-12-01 16:42:26",
       "bssamt": 525767000,
       "presmpt_prce": 477970000,
       "a_value": 21188562,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01870350&bidPbancOrd=000",
       "options": [
@@ -521,13 +526,8 @@ window.__GOE_BID_DATA__ = {
           "price": 476145805
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -536,12 +536,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-12-01 20:02:48",
       "bssamt": 372446000,
       "presmpt_prce": 338587273,
       "a_value": 15418371,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871278&bidPbancOrd=000",
       "options": [
@@ -561,13 +566,8 @@ window.__GOE_BID_DATA__ = {
           "price": 337336950
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -576,12 +576,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 10:00:00",
+      "open_dt": "2026-12-07 11:00:00",
+      "notice_dt": "2026-12-01 20:29:55",
       "bssamt": 445881000,
       "presmpt_prce": 405346364,
       "a_value": 17329421,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871358&bidPbancOrd=000",
       "options": [
@@ -601,13 +606,8 @@ window.__GOE_BID_DATA__ = {
           "price": 403733737
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -616,12 +616,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도성남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 12:00:00",
+      "open_dt": "2026-12-07 13:00:00",
+      "notice_dt": "2026-12-01 14:14:28",
       "bssamt": 475863000,
       "presmpt_prce": 432602727,
       "a_value": 20211701,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863981&bidPbancOrd=000",
       "options": [
@@ -641,13 +646,8 @@ window.__GOE_BID_DATA__ = {
           "price": 431057745
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -656,12 +656,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도성남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 12:00:00",
+      "open_dt": "2026-12-07 13:00:00",
+      "notice_dt": "2026-12-01 14:15:05",
       "bssamt": 453300000,
       "presmpt_prce": 412090909,
       "a_value": 18617564,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01865602&bidPbancOrd=000",
       "options": [
@@ -681,13 +686,8 @@ window.__GOE_BID_DATA__ = {
           "price": 410553980
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -696,12 +696,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도성남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 14:00:00",
+      "open_dt": "2026-12-07 15:00:00",
+      "notice_dt": "2026-12-01 14:15:44",
       "bssamt": 384955000,
       "presmpt_prce": 349959091,
       "a_value": 15581054,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01866304&bidPbancOrd=000",
       "options": [
@@ -721,13 +726,8 @@ window.__GOE_BID_DATA__ = {
           "price": 348630353
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -736,12 +736,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도성남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 14:00:00",
+      "open_dt": "2026-12-07 15:00:00",
+      "notice_dt": "2026-12-01 14:16:48",
       "bssamt": 441619000,
       "presmpt_prce": 401471818,
       "a_value": 18625663,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01866741&bidPbancOrd=000",
       "options": [
@@ -761,13 +766,8 @@ window.__GOE_BID_DATA__ = {
           "price": 400024524
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -776,12 +776,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도성남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 14:00:00",
+      "open_dt": "2026-12-07 15:00:00",
+      "notice_dt": "2026-12-01 14:16:14",
       "bssamt": 464313000,
       "presmpt_prce": 422102727,
       "a_value": 19048166,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01867118&bidPbancOrd=000",
       "options": [
@@ -801,13 +806,8 @@ window.__GOE_BID_DATA__ = {
           "price": 420526231
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -816,12 +816,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도성남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-07 14:00:00",
+      "open_dt": "2026-12-07 15:00:00",
+      "notice_dt": "2026-12-01 14:17:22",
       "bssamt": 371148000,
       "presmpt_prce": 337407273,
       "a_value": 15752014,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01867364&bidPbancOrd=000",
       "options": [
@@ -841,13 +846,8 @@ window.__GOE_BID_DATA__ = {
           "price": 336201033
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -856,12 +856,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 10:00:00",
+      "open_dt": "2026-12-08 11:00:00",
+      "notice_dt": "2026-11-30 13:19:10",
       "bssamt": 383464000,
       "presmpt_prce": 348603637,
       "a_value": 15750920,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863408&bidPbancOrd=000",
       "options": [
@@ -881,13 +886,8 @@ window.__GOE_BID_DATA__ = {
           "price": 347303653
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-11-30",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -896,12 +896,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 10:00:00",
+      "open_dt": "2026-12-08 11:00:00",
+      "notice_dt": "2026-11-30 13:20:43",
       "bssamt": 523287000,
       "presmpt_prce": 475715455,
       "a_value": 21029871,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863418&bidPbancOrd=000",
       "options": [
@@ -921,13 +926,8 @@ window.__GOE_BID_DATA__ = {
           "price": 473893840
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-11-30",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -936,12 +936,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 10:00:00",
+      "open_dt": "2026-12-08 11:00:00",
+      "notice_dt": "2026-11-30 13:22:05",
       "bssamt": 381094000,
       "presmpt_prce": 346449091,
       "a_value": 15653807,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863425&bidPbancOrd=000",
       "options": [
@@ -961,13 +966,8 @@ window.__GOE_BID_DATA__ = {
           "price": 345157166
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-11-30",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -976,12 +976,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 10:00:00",
+      "open_dt": "2026-12-08 11:00:00",
+      "notice_dt": "2026-11-30 15:03:19",
       "bssamt": 398506000,
       "presmpt_prce": 362278182,
       "a_value": 16850508,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01865842&bidPbancOrd=000",
       "options": [
@@ -1001,13 +1006,8 @@ window.__GOE_BID_DATA__ = {
           "price": 360976606
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-11-30",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1016,12 +1016,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 10:00:00",
+      "open_dt": "2026-12-08 11:00:00",
+      "notice_dt": "2026-11-30 17:04:08",
       "bssamt": 376808000,
       "presmpt_prce": 342552727,
       "a_value": 15536635,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01866700&bidPbancOrd=000",
       "options": [
@@ -1041,13 +1046,8 @@ window.__GOE_BID_DATA__ = {
           "price": 341281371
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-11-30",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1056,12 +1056,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도양평교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 11:00:00",
+      "open_dt": "2026-12-08 12:00:00",
+      "notice_dt": "2026-12-02 15:58:26",
       "bssamt": 401462000,
       "presmpt_prce": 364965455,
       "a_value": 17120378,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01872640&bidPbancOrd=000",
       "options": [
@@ -1081,13 +1086,8 @@ window.__GOE_BID_DATA__ = {
           "price": 363669081
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1096,12 +1096,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도동두천양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 11:00:00",
+      "open_dt": "2026-12-08 12:00:00",
+      "notice_dt": "2026-12-02 13:17:58",
       "bssamt": 286591260,
       "presmpt_prce": 260537509,
       "a_value": 11414544,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01872800&bidPbancOrd=000",
       "options": [
@@ -1121,13 +1126,8 @@ window.__GOE_BID_DATA__ = {
           "price": 259529295
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1136,12 +1136,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도동두천양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 11:00:00",
+      "open_dt": "2026-12-08 12:00:00",
+      "notice_dt": "2026-12-02 13:32:24",
       "bssamt": 284953440,
       "presmpt_prce": 259048582,
       "a_value": 9330345,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01872908&bidPbancOrd=000",
       "options": [
@@ -1161,13 +1166,8 @@ window.__GOE_BID_DATA__ = {
           "price": 257839083
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1176,12 +1176,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 11:00:00",
+      "open_dt": "2026-12-08 12:00:00",
+      "notice_dt": "2026-12-02 16:33:53",
       "bssamt": 459588000,
       "presmpt_prce": 417807273,
       "a_value": 17593897,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01874187&bidPbancOrd=000",
       "options": [
@@ -1201,13 +1206,8 @@ window.__GOE_BID_DATA__ = {
           "price": 416117563
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1216,12 +1216,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 11:00:00",
+      "open_dt": "2026-12-08 12:00:00",
+      "notice_dt": "2026-12-02 16:47:03",
       "bssamt": 536916000,
       "presmpt_prce": 488105455,
       "a_value": 20625918,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01874288&bidPbancOrd=000",
       "options": [
@@ -1241,13 +1246,8 @@ window.__GOE_BID_DATA__ = {
           "price": 486138801
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1256,12 +1256,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도성남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 12:00:00",
+      "open_dt": "2026-12-08 13:00:00",
+      "notice_dt": "2026-12-02 11:46:25",
       "bssamt": 310712000,
       "presmpt_prce": 282465455,
       "a_value": 12242689,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869412&bidPbancOrd=000",
       "options": [
@@ -1281,13 +1286,8 @@ window.__GOE_BID_DATA__ = {
           "price": 281358791
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1296,12 +1296,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도성남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-08 12:00:00",
+      "open_dt": "2026-12-08 13:00:00",
+      "notice_dt": "2026-12-02 11:51:32",
       "bssamt": 449418000,
       "presmpt_prce": 408561818,
       "a_value": 18911962,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871399&bidPbancOrd=000",
       "options": [
@@ -1321,13 +1326,8 @@ window.__GOE_BID_DATA__ = {
           "price": 407084592
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1336,12 +1336,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도평택교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-01 13:42:39",
       "bssamt": 383123000,
       "presmpt_prce": 348293637,
       "a_value": 16554514,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01868140&bidPbancOrd=000",
       "options": [
@@ -1361,13 +1366,8 @@ window.__GOE_BID_DATA__ = {
           "price": 347078655
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1376,12 +1376,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도평택교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-01 13:43:41",
       "bssamt": 531246000,
       "presmpt_prce": 482950910,
       "a_value": 22074017,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01868941&bidPbancOrd=000",
       "options": [
@@ -1401,13 +1406,8 @@ window.__GOE_BID_DATA__ = {
           "price": 481175864
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1416,12 +1416,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도평택교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-01 13:49:05",
       "bssamt": 357000000,
       "presmpt_prce": 324545455,
       "a_value": 15233100,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869002&bidPbancOrd=000",
       "options": [
@@ -1441,13 +1446,8 @@ window.__GOE_BID_DATA__ = {
           "price": 323393558
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1456,12 +1456,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도평택교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-01 14:14:02",
       "bssamt": 309652000,
       "presmpt_prce": 281501819,
       "a_value": 12330587,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869058&bidPbancOrd=000",
       "options": [
@@ -1481,13 +1486,8 @@ window.__GOE_BID_DATA__ = {
           "price": 280412227
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1496,12 +1496,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도평택교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-01 14:11:25",
       "bssamt": 370163000,
       "presmpt_prce": 336511819,
       "a_value": 15007181,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869111&bidPbancOrd=000",
       "options": [
@@ -1521,13 +1526,8 @@ window.__GOE_BID_DATA__ = {
           "price": 335236684
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1536,12 +1536,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도평택교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-01 14:25:16",
       "bssamt": 386098000,
       "presmpt_prce": 350998182,
       "a_value": 15932974,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869239&bidPbancOrd=000",
       "options": [
@@ -1561,13 +1566,8 @@ window.__GOE_BID_DATA__ = {
           "price": 349696844
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1576,12 +1576,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도평택교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-01 14:28:52",
       "bssamt": 459568000,
       "presmpt_prce": 417789091,
       "a_value": 19370060,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869305&bidPbancOrd=000",
       "options": [
@@ -1601,13 +1606,8 @@ window.__GOE_BID_DATA__ = {
           "price": 416281679
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1616,12 +1616,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-01 19:48:40",
       "bssamt": 389646000,
       "presmpt_prce": 354223637,
       "a_value": 15005390,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871222&bidPbancOrd=000",
       "options": [
@@ -1641,13 +1646,8 @@ window.__GOE_BID_DATA__ = {
           "price": 352800201
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1656,12 +1656,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-01 19:53:55",
       "bssamt": 423680000,
       "presmpt_prce": 385163637,
       "a_value": 17688475,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871266&bidPbancOrd=000",
       "options": [
@@ -1681,13 +1686,8 @@ window.__GOE_BID_DATA__ = {
           "price": 383756612
         }
       ],
-      "updated_at": "2026-12-02 07:00 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-02",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1696,12 +1696,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안양과천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-03 16:01:08",
       "bssamt": 393943000,
       "presmpt_prce": 358130000,
       "a_value": 15920475,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875474&bidPbancOrd=000",
       "options": [
@@ -1721,13 +1726,8 @@ window.__GOE_BID_DATA__ = {
           "price": 356767740
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1736,12 +1736,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도동두천양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-03 11:50:59",
       "bssamt": 292614180,
       "presmpt_prce": 266012891,
       "a_value": 11022400,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876408&bidPbancOrd=000",
       "options": [
@@ -1761,13 +1766,8 @@ window.__GOE_BID_DATA__ = {
           "price": 264918673
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1776,12 +1776,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도동두천양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-03 11:58:21",
       "bssamt": 295892360,
       "presmpt_prce": 268993055,
       "a_value": 11479888,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876469&bidPbancOrd=000",
       "options": [
@@ -1801,13 +1806,8 @@ window.__GOE_BID_DATA__ = {
           "price": 267920831
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1816,12 +1816,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도양평교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-03 14:09:49",
       "bssamt": 333173000,
       "presmpt_prce": 302884546,
       "a_value": 12530061,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876526&bidPbancOrd=000",
       "options": [
@@ -1841,13 +1846,8 @@ window.__GOE_BID_DATA__ = {
           "price": 301636594
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1856,12 +1856,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안양과천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-03 16:35:59",
       "bssamt": 396707000,
       "presmpt_prce": 360642728,
       "a_value": 16317707,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01877693&bidPbancOrd=000",
       "options": [
@@ -1881,13 +1886,8 @@ window.__GOE_BID_DATA__ = {
           "price": 359300190
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1896,12 +1896,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-03 16:44:32",
       "bssamt": 363297000,
       "presmpt_prce": 330270000,
       "a_value": 13510179,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01877895&bidPbancOrd=000",
       "options": [
@@ -1921,13 +1926,8 @@ window.__GOE_BID_DATA__ = {
           "price": 328893546
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1936,12 +1936,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도부천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-03 17:25:57",
       "bssamt": 536938000,
       "presmpt_prce": 488125455,
       "a_value": 19893177,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878105&bidPbancOrd=000",
       "options": [
@@ -1961,13 +1966,8 @@ window.__GOE_BID_DATA__ = {
           "price": 486083491
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -1976,12 +1976,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안양과천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 10:00:00",
+      "open_dt": "2026-12-09 11:00:00",
+      "notice_dt": "2026-12-03 18:08:15",
       "bssamt": 422456000,
       "presmpt_prce": 384050910,
       "a_value": 17243873,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878277&bidPbancOrd=000",
       "options": [
@@ -2001,13 +2006,8 @@ window.__GOE_BID_DATA__ = {
           "price": 382607596
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2016,12 +2016,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안양과천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 11:00:00",
+      "open_dt": "2026-12-09 12:00:00",
+      "notice_dt": "2026-12-03 19:33:41",
       "bssamt": 383391000,
       "presmpt_prce": 348537273,
       "a_value": 14901247,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878576&bidPbancOrd=000",
       "options": [
@@ -2041,13 +2046,8 @@ window.__GOE_BID_DATA__ = {
           "price": 347150711
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2056,12 +2056,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안양과천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 11:00:00",
+      "open_dt": "2026-12-09 12:00:00",
+      "notice_dt": "2026-12-03 20:00:50",
       "bssamt": 508289000,
       "presmpt_prce": 462080910,
       "a_value": 21883633,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878663&bidPbancOrd=000",
       "options": [
@@ -2081,13 +2086,8 @@ window.__GOE_BID_DATA__ = {
           "price": 460460867
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2096,12 +2096,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도김포교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 14:00:00",
+      "open_dt": "2026-12-09 15:00:00",
+      "notice_dt": "2026-12-03 09:11:15",
       "bssamt": 550283000,
       "presmpt_prce": 500257273,
       "a_value": 21778865,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875200&bidPbancOrd=000",
       "options": [
@@ -2121,13 +2126,8 @@ window.__GOE_BID_DATA__ = {
           "price": 498307234
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2136,12 +2136,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도김포교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-09 14:00:00",
+      "open_dt": "2026-12-09 15:00:00",
+      "notice_dt": "2026-12-03 10:58:16",
       "bssamt": 443965000,
       "presmpt_prce": 403604546,
       "a_value": 16547944,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876064&bidPbancOrd=000",
       "options": [
@@ -2161,13 +2166,8 @@ window.__GOE_BID_DATA__ = {
           "price": 401926345
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2176,12 +2176,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광명교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-02 14:19:57",
       "bssamt": 466137000,
       "presmpt_prce": 423760910,
       "a_value": 18500540,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01868503&bidPbancOrd=000",
       "options": [
@@ -2201,13 +2206,8 @@ window.__GOE_BID_DATA__ = {
           "price": 422114387
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2216,12 +2216,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광명교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-02 14:38:17",
       "bssamt": 483852000,
       "presmpt_prce": 439865455,
       "a_value": 19283376,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869119&bidPbancOrd=000",
       "options": [
@@ -2241,13 +2246,8 @@ window.__GOE_BID_DATA__ = {
           "price": 438164537
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2256,12 +2256,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-02 13:36:47",
       "bssamt": 482572000,
       "presmpt_prce": 438701818,
       "a_value": 18848468,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869685&bidPbancOrd=000",
       "options": [
@@ -2281,13 +2286,8 @@ window.__GOE_BID_DATA__ = {
           "price": 436966031
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2296,22 +2296,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-03 10:45:23",
       "bssamt": 0,
       "presmpt_prce": 438701818,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869685&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2320,12 +2320,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-02 14:44:13",
       "bssamt": 445057000,
       "presmpt_prce": 404597273,
       "a_value": 18982438,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871099&bidPbancOrd=000",
       "options": [
@@ -2345,13 +2350,8 @@ window.__GOE_BID_DATA__ = {
           "price": 403160428
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2360,22 +2360,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-03 11:12:19",
       "bssamt": 0,
       "presmpt_prce": 404597273,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871099&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2384,12 +2384,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-02 14:58:03",
       "bssamt": 437463280,
       "presmpt_prce": 397693891,
       "a_value": 18190076,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871188&bidPbancOrd=000",
       "options": [
@@ -2409,13 +2414,8 @@ window.__GOE_BID_DATA__ = {
           "price": 396233520
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2424,22 +2424,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-03 11:13:19",
       "bssamt": 0,
       "presmpt_prce": 397693891,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871188&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2448,12 +2448,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-02 14:51:23",
       "bssamt": 458629000,
       "presmpt_prce": 416935455,
       "a_value": 19060983,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871318&bidPbancOrd=000",
       "options": [
@@ -2473,13 +2478,8 @@ window.__GOE_BID_DATA__ = {
           "price": 415403485
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2488,22 +2488,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-03 11:14:06",
       "bssamt": 0,
       "presmpt_prce": 416935455,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01871318&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2512,12 +2512,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-02 10:32:54",
       "bssamt": 382124000,
       "presmpt_prce": 347385455,
       "a_value": 17716955,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01872229&bidPbancOrd=000",
       "options": [
@@ -2537,13 +2542,8 @@ window.__GOE_BID_DATA__ = {
           "price": 346297275
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2552,12 +2552,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안성교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-04 10:20:02",
       "bssamt": 510988000,
       "presmpt_prce": 464534546,
       "a_value": 19453137,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875560&bidPbancOrd=000",
       "options": [
@@ -2577,13 +2582,8 @@ window.__GOE_BID_DATA__ = {
           "price": 462644738
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2592,12 +2592,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안성교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-04 10:22:18",
       "bssamt": 387573000,
       "presmpt_prce": 352339092,
       "a_value": 13859983,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875611&bidPbancOrd=000",
       "options": [
@@ -2617,13 +2622,8 @@ window.__GOE_BID_DATA__ = {
           "price": 350813953
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2632,22 +2632,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-04 10:31:08",
       "bssamt": 0,
       "presmpt_prce": 415814546,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01879368&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2656,22 +2656,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-04 11:24:53",
       "bssamt": 0,
       "presmpt_prce": 415814546,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01879368&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2680,22 +2680,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-04 11:25:40",
       "bssamt": 0,
       "presmpt_prce": 356444546,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01879530&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2704,22 +2704,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-04 11:24:31",
       "bssamt": 0,
       "presmpt_prce": 394940000,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01879786&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2728,12 +2728,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안양과천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-04 17:29:21",
       "bssamt": 419029000,
       "presmpt_prce": 380935455,
       "a_value": 16372898,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881428&bidPbancOrd=000",
       "options": [
@@ -2753,13 +2758,8 @@ window.__GOE_BID_DATA__ = {
           "price": 379428876
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2768,12 +2768,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안양과천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-04 17:47:26",
       "bssamt": 387685000,
       "presmpt_prce": 352440910,
       "a_value": 14701153,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881500&bidPbancOrd=000",
       "options": [
@@ -2793,13 +2798,8 @@ window.__GOE_BID_DATA__ = {
           "price": 351001182
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2808,12 +2808,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안양과천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 10:00:00",
+      "open_dt": "2026-12-10 11:00:00",
+      "notice_dt": "2026-12-04 17:58:40",
       "bssamt": 468832000,
       "presmpt_prce": 426210910,
       "a_value": 17697181,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881533&bidPbancOrd=000",
       "options": [
@@ -2833,13 +2838,8 @@ window.__GOE_BID_DATA__ = {
           "price": 424461515
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2848,12 +2848,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도구리남양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 11:00:00",
+      "open_dt": "2026-12-10 12:00:00",
+      "notice_dt": "2026-12-04 14:58:59",
       "bssamt": 449118000,
       "presmpt_prce": 408289090,
       "a_value": 17774707,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863012&bidPbancOrd=000",
       "options": [
@@ -2873,13 +2878,8 @@ window.__GOE_BID_DATA__ = {
           "price": 406697520
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2888,12 +2888,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도구리남양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 11:00:00",
+      "open_dt": "2026-12-10 12:00:00",
+      "notice_dt": "2026-12-04 15:07:03",
       "bssamt": 405307000,
       "presmpt_prce": 368460909,
       "a_value": 15659120,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863145&bidPbancOrd=000",
       "options": [
@@ -2913,13 +2918,8 @@ window.__GOE_BID_DATA__ = {
           "price": 366985453
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2928,12 +2928,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도구리남양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 11:00:00",
+      "open_dt": "2026-12-10 12:00:00",
+      "notice_dt": "2026-12-04 15:27:47",
       "bssamt": 411450000,
       "presmpt_prce": 374045454,
       "a_value": 15384348,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863264&bidPbancOrd=000",
       "options": [
@@ -2953,13 +2958,8 @@ window.__GOE_BID_DATA__ = {
           "price": 372495119
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -2968,12 +2968,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도구리남양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 11:00:00",
+      "open_dt": "2026-12-10 12:00:00",
+      "notice_dt": "2026-12-04 15:31:32",
       "bssamt": 359473000,
       "presmpt_prce": 326793636,
       "a_value": 14341214,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863287&bidPbancOrd=000",
       "options": [
@@ -2993,13 +2998,8 @@ window.__GOE_BID_DATA__ = {
           "price": 325531476
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3008,12 +3008,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도구리남양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 11:00:00",
+      "open_dt": "2026-12-10 12:00:00",
+      "notice_dt": "2026-12-04 15:38:46",
       "bssamt": 427090000,
       "presmpt_prce": 388263636,
       "a_value": 16088377,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01863300&bidPbancOrd=000",
       "options": [
@@ -3033,13 +3038,8 @@ window.__GOE_BID_DATA__ = {
           "price": 386666598
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3048,12 +3048,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도구리남양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-10 11:00:00",
+      "open_dt": "2026-12-10 12:00:00",
+      "notice_dt": "2026-12-04 13:54:02",
       "bssamt": 652136000,
       "presmpt_prce": 592850909,
       "a_value": 35617814,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01874374&bidPbancOrd=000",
       "options": [
@@ -3073,13 +3078,8 @@ window.__GOE_BID_DATA__ = {
           "price": 591545728
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3088,12 +3088,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도파주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 10:00:00",
+      "open_dt": "2026-12-11 11:00:00",
+      "notice_dt": "2026-11-30 16:07:15",
       "bssamt": 274527000,
       "presmpt_prce": 249570000,
       "a_value": 16315735,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01866305&bidPbancOrd=000",
       "options": [
@@ -3113,13 +3118,8 @@ window.__GOE_BID_DATA__ = {
           "price": 249156120
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-11-30",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3128,12 +3128,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 10:00:00",
+      "open_dt": "2026-12-11 11:00:00",
+      "notice_dt": "2026-12-03 15:15:43",
       "bssamt": 369673000,
       "presmpt_prce": 336066364,
       "a_value": 15224147,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01873837&bidPbancOrd=000",
       "options": [
@@ -3153,13 +3158,8 @@ window.__GOE_BID_DATA__ = {
           "price": 334817204
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3168,12 +3168,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도의정부교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 10:00:00",
+      "open_dt": "2026-12-11 11:00:00",
+      "notice_dt": "2026-12-03 14:43:24",
       "bssamt": 228691000,
       "presmpt_prce": 207900910,
       "a_value": 12010727,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875797&bidPbancOrd=000",
       "options": [
@@ -3193,13 +3198,8 @@ window.__GOE_BID_DATA__ = {
           "price": 207394013
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3208,12 +3208,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도파주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 10:00:00",
+      "open_dt": "2026-12-11 11:00:00",
+      "notice_dt": "2026-12-03 11:20:40",
       "bssamt": 577235000,
       "presmpt_prce": 524759092,
       "a_value": 32102645,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876283&bidPbancOrd=000",
       "options": [
@@ -3233,13 +3238,8 @@ window.__GOE_BID_DATA__ = {
           "price": 523662856
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3248,12 +3248,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도군포의왕교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 10:00:00",
+      "open_dt": "2026-12-11 11:00:00",
+      "notice_dt": "2026-12-03 14:00:46",
       "bssamt": 471301000,
       "presmpt_prce": 428455455,
       "a_value": 19354161,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876777&bidPbancOrd=000",
       "options": [
@@ -3273,13 +3278,8 @@ window.__GOE_BID_DATA__ = {
           "price": 426857213
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3288,12 +3288,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도군포의왕교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 10:00:00",
+      "open_dt": "2026-12-11 11:00:00",
+      "notice_dt": "2026-12-03 14:04:15",
       "bssamt": 491594000,
       "presmpt_prce": 446903637,
       "a_value": 22017522,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876825&bidPbancOrd=000",
       "options": [
@@ -3313,13 +3318,8 @@ window.__GOE_BID_DATA__ = {
           "price": 445424247
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3328,22 +3328,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도고양교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 10:00:00",
+      "open_dt": "2026-12-11 11:00:00",
+      "notice_dt": "2026-12-03 17:19:09",
       "bssamt": 0,
       "presmpt_prce": 258913637,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01877991&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3352,12 +3352,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 11:00:00",
+      "open_dt": "2026-12-11 13:00:00",
+      "notice_dt": "2026-12-03 15:33:42",
       "bssamt": 482572000,
       "presmpt_prce": 438701818,
       "a_value": 18848468,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876105&bidPbancOrd=000",
       "options": [
@@ -3377,13 +3382,8 @@ window.__GOE_BID_DATA__ = {
           "price": 436966031
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3392,12 +3392,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 11:00:00",
+      "open_dt": "2026-12-11 13:00:00",
+      "notice_dt": "2026-12-03 15:39:41",
       "bssamt": 445057000,
       "presmpt_prce": 404597273,
       "a_value": 18982438,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876356&bidPbancOrd=000",
       "options": [
@@ -3417,13 +3422,8 @@ window.__GOE_BID_DATA__ = {
           "price": 403160428
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3432,12 +3432,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 11:00:00",
+      "open_dt": "2026-12-11 13:00:00",
+      "notice_dt": "2026-12-03 15:44:58",
       "bssamt": 437463280,
       "presmpt_prce": 397693891,
       "a_value": 18190076,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876427&bidPbancOrd=000",
       "options": [
@@ -3457,13 +3462,8 @@ window.__GOE_BID_DATA__ = {
           "price": 396233520
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3472,12 +3472,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도광주하남교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-11 11:00:00",
+      "open_dt": "2026-12-11 13:00:00",
+      "notice_dt": "2026-12-03 15:48:42",
       "bssamt": 458629000,
       "presmpt_prce": 416935455,
       "a_value": 19060983,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01876590&bidPbancOrd=000",
       "options": [
@@ -3497,13 +3502,8 @@ window.__GOE_BID_DATA__ = {
           "price": 415403485
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3512,12 +3512,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도파주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 14:34:30",
       "bssamt": 641437000,
       "presmpt_prce": 583124547,
       "a_value": 34534305,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01873704&bidPbancOrd=000",
       "options": [
@@ -3537,13 +3542,8 @@ window.__GOE_BID_DATA__ = {
           "price": 581789588
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3552,12 +3552,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도의정부교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 15:34:16",
       "bssamt": 282110000,
       "presmpt_prce": 256463637,
       "a_value": 15458377,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01880858&bidPbancOrd=000",
       "options": [
@@ -3577,13 +3582,8 @@ window.__GOE_BID_DATA__ = {
           "price": 255904185
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3592,12 +3592,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도의정부교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 15:51:22",
       "bssamt": 383239000,
       "presmpt_prce": 348399091,
       "a_value": 20399138,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01880924&bidPbancOrd=000",
       "options": [
@@ -3617,13 +3622,8 @@ window.__GOE_BID_DATA__ = {
           "price": 347577493
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3632,12 +3632,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도의정부교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 16:15:24",
       "bssamt": 355128000,
       "presmpt_prce": 322843637,
       "a_value": 20001891,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881062&bidPbancOrd=000",
       "options": [
@@ -3657,13 +3662,8 @@ window.__GOE_BID_DATA__ = {
           "price": 322195011
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3672,12 +3672,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 16:24:50",
       "bssamt": 553781000,
       "presmpt_prce": 503437273,
       "a_value": 22428547,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881112&bidPbancOrd=000",
       "options": [
@@ -3697,13 +3702,8 @@ window.__GOE_BID_DATA__ = {
           "price": 501527264
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3712,12 +3712,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 16:37:33",
       "bssamt": 544789000,
       "presmpt_prce": 495262727,
       "a_value": 23603869,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881182&bidPbancOrd=000",
       "options": [
@@ -3737,13 +3742,8 @@ window.__GOE_BID_DATA__ = {
           "price": 493541609
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3752,12 +3752,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 16:47:10",
       "bssamt": 508369000,
       "presmpt_prce": 462153636,
       "a_value": 20748182,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881242&bidPbancOrd=000",
       "options": [
@@ -3777,13 +3782,8 @@ window.__GOE_BID_DATA__ = {
           "price": 460416546
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3792,12 +3792,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 17:07:51",
       "bssamt": 500836000,
       "presmpt_prce": 455305455,
       "a_value": 19973375,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881324&bidPbancOrd=000",
       "options": [
@@ -3817,13 +3822,8 @@ window.__GOE_BID_DATA__ = {
           "price": 453546177
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3832,12 +3832,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 17:24:49",
       "bssamt": 369663000,
       "presmpt_prce": 336057273,
       "a_value": 14925455,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881377&bidPbancOrd=000",
       "options": [
@@ -3857,13 +3862,8 @@ window.__GOE_BID_DATA__ = {
           "price": 334777559
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3872,12 +3872,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 17:37:28",
       "bssamt": 405881000,
       "presmpt_prce": 368982727,
       "a_value": 16380588,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881455&bidPbancOrd=000",
       "options": [
@@ -3897,13 +3902,8 @@ window.__GOE_BID_DATA__ = {
           "price": 367576893
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3912,12 +3912,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 17:51:24",
       "bssamt": 373089000,
       "presmpt_prce": 339171818,
       "a_value": 15735002,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881504&bidPbancOrd=000",
       "options": [
@@ -3937,13 +3942,8 @@ window.__GOE_BID_DATA__ = {
           "price": 337949077
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3952,22 +3952,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-04 18:12:28",
       "bssamt": 0,
       "presmpt_prce": 433394545,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881545&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -3976,12 +3976,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도평택교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-15 10:00:00",
+      "open_dt": "2026-12-15 11:00:00",
+      "notice_dt": "2026-12-04 16:36:00",
       "bssamt": 386098000,
       "presmpt_prce": 350998182,
       "a_value": 15932974,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01869239&bidPbancOrd=001",
       "options": [
@@ -4001,13 +4006,8 @@ window.__GOE_BID_DATA__ = {
           "price": 349696844
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -4016,12 +4016,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도의정부교육지원청",
       "region": "경기도",
       "close_dt": "2027-12-07 10:00:00",
+      "open_dt": "2027-12-07 11:00:00",
+      "notice_dt": "2026-11-27 13:20:27",
       "bssamt": 282110000,
       "presmpt_prce": 256463637,
       "a_value": 15458377,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861734&bidPbancOrd=000",
       "options": [
@@ -4041,13 +4046,8 @@ window.__GOE_BID_DATA__ = {
           "price": 255904185
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-11-30",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -4056,22 +4056,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도의정부교육지원청",
       "region": "경기도",
       "close_dt": "2027-12-07 10:00:00",
+      "open_dt": "2027-12-07 11:00:00",
+      "notice_dt": "2026-12-02 15:57:18",
       "bssamt": 0,
       "presmpt_prce": 256463637,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861734&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 0,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
     },
     {
       "source_system": "G2B",
@@ -4160,12 +4160,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도교육청미래과학교육원",
       "region": "경기도",
       "close_dt": "2026-12-01 10:00:00",
+      "open_dt": "2026-12-01 11:00:00",
+      "notice_dt": "2026-11-25 15:04:31",
       "bssamt": 27184000,
       "presmpt_prce": 24712728,
       "a_value": 2020682,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "기계설비일반",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01855688&bidPbancOrd=000",
       "options": [
@@ -4185,13 +4190,8 @@ window.__GOE_BID_DATA__ = {
           "price": 24713286
         }
       ],
-      "updated_at": "2026-12-01 12:24 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-01",
-      "contract_method": "수의",
-      "sector_tag": "기계설비일반",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4200,12 +4200,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도교육청미래과학교육원",
       "region": "경기도",
       "close_dt": "2026-12-01 10:00:00",
+      "open_dt": "2026-12-01 11:00:00",
+      "notice_dt": "2026-11-25 15:29:18",
       "bssamt": 42889000,
       "presmpt_prce": 38990000,
       "a_value": 2692079,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "기계설비일반",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856035&bidPbancOrd=000",
       "options": [
@@ -4225,13 +4230,8 @@ window.__GOE_BID_DATA__ = {
           "price": 38940014
         }
       ],
-      "updated_at": "2026-12-01 12:24 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-01",
-      "contract_method": "수의",
-      "sector_tag": "기계설비일반",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4240,12 +4240,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-02 10:00:00",
+      "open_dt": "2026-12-02 11:00:00",
+      "notice_dt": "2026-11-25 14:19:13",
       "bssamt": 162838000,
       "presmpt_prce": 148034546,
       "a_value": 7990449,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "기계설비일반",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01854967&bidPbancOrd=000",
       "options": [
@@ -4265,13 +4270,8 @@ window.__GOE_BID_DATA__ = {
           "price": 147616009
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "수의",
-      "sector_tag": "기계설비일반",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4280,12 +4280,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-02 10:00:00",
+      "open_dt": "2026-12-02 11:00:00",
+      "notice_dt": "2026-11-25 17:44:39",
       "bssamt": 23100000,
       "presmpt_prce": 21000000,
       "a_value": 1555072,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856847&bidPbancOrd=000",
       "options": [
@@ -4305,13 +4310,8 @@ window.__GOE_BID_DATA__ = {
           "price": 20983858
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4320,22 +4320,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 군포고등학교",
       "region": "경기도",
       "close_dt": "2026-12-02 10:00:00",
+      "open_dt": "2026-12-02 11:00:00",
+      "notice_dt": "2026-11-26 14:52:34",
       "bssamt": 0,
       "presmpt_prce": 21292728,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4344,12 +4344,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-26 15:19:31",
       "bssamt": 38945000,
       "presmpt_prce": 35404546,
       "a_value": 2636530,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858579&bidPbancOrd=000",
       "options": [
@@ -4369,13 +4374,8 @@ window.__GOE_BID_DATA__ = {
           "price": 35378847
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4384,12 +4384,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-26 15:19:10",
       "bssamt": 101017000,
       "presmpt_prce": 91833637,
       "a_value": 8402118,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858660&bidPbancOrd=000",
       "options": [
@@ -4409,13 +4414,8 @@ window.__GOE_BID_DATA__ = {
           "price": 91927304
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4424,12 +4424,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-26 15:18:48",
       "bssamt": 26553000,
       "presmpt_prce": 24139091,
       "a_value": 1563244,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858722&bidPbancOrd=000",
       "options": [
@@ -4449,13 +4454,8 @@ window.__GOE_BID_DATA__ = {
           "price": 24097536
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4464,12 +4464,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-26 15:18:25",
       "bssamt": 55486000,
       "presmpt_prce": 50441818,
       "a_value": 3886996,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858794&bidPbancOrd=000",
       "options": [
@@ -4489,13 +4494,8 @@ window.__GOE_BID_DATA__ = {
           "price": 50418604
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4504,12 +4504,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-26 15:17:54",
       "bssamt": 146668000,
       "presmpt_prce": 133334547,
       "a_value": 11618545,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858867&bidPbancOrd=000",
       "options": [
@@ -4529,13 +4534,8 @@ window.__GOE_BID_DATA__ = {
           "price": 133411001
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4544,22 +4544,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 군포고등학교",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-27 10:51:55",
       "bssamt": 0,
       "presmpt_prce": 21292728,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4568,22 +4568,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 군포고등학교",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-27 11:12:03",
       "bssamt": 0,
       "presmpt_prce": 21292728,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=002",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4592,22 +4592,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 군포고등학교",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-27 12:12:31",
       "bssamt": 0,
       "presmpt_prce": 21292728,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01859204&bidPbancOrd=003",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4616,12 +4616,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-27 10:00:08",
       "bssamt": 94357000,
       "presmpt_prce": 85779091,
       "a_value": 6383537,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861003&bidPbancOrd=000",
       "options": [
@@ -4641,13 +4646,8 @@ window.__GOE_BID_DATA__ = {
           "price": 85716385
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4656,12 +4656,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도시흥교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-27 10:18:59",
       "bssamt": 73840000,
       "presmpt_prce": 67127273,
       "a_value": 5191745,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "냉난방·공조",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861080&bidPbancOrd=000",
       "options": [
@@ -4681,13 +4686,8 @@ window.__GOE_BID_DATA__ = {
           "price": 67098327
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "냉난방·공조",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -4696,12 +4696,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 효양고등학교",
       "region": "경기도",
       "close_dt": "2026-12-04 10:00:00",
+      "open_dt": "2026-12-04 11:00:00",
+      "notice_dt": "2026-11-27 14:42:42",
       "bssamt": 91779520,
       "presmpt_prce": 83435923,
       "a_value": 1269667,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (도내 소액)",
+      "contract_method": "수의",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861357&bidPbancOrd=000",
       "options": [
@@ -4721,13 +4726,8 @@ window.__GOE_BID_DATA__ = {
           "price": 82868389
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "수의",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5016,12 +5016,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도수원교육지원청",
       "region": "경기도",
       "close_dt": "2026-11-30 10:00:00",
+      "open_dt": "2026-11-30 11:00:00",
+      "notice_dt": "2026-11-24 10:37:51",
       "bssamt": 1102539000,
       "presmpt_prce": 1002308182,
       "a_value": 42013048,
       "lwlt_rate": 88.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850217&bidPbancOrd=001",
       "options": [
@@ -5041,13 +5046,8 @@ window.__GOE_BID_DATA__ = {
           "price": 987579822
         }
       ],
-      "updated_at": "2026-11-30 21:56 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-11-30",
-      "contract_method": "제한",
-      "sector_tag": "기계설비일반",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5056,12 +5056,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도동두천양주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-01 10:00:00",
+      "open_dt": "2026-12-01 11:00:00",
+      "notice_dt": "2026-11-25 10:05:26",
       "bssamt": 294861240,
       "presmpt_prce": 268055673,
       "a_value": 12332527,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01854490&bidPbancOrd=000",
       "options": [
@@ -5081,13 +5086,8 @@ window.__GOE_BID_DATA__ = {
           "price": 267078726
         }
       ],
-      "updated_at": "2026-12-01 12:24 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-01",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5096,12 +5096,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도부천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-01 10:00:00",
+      "open_dt": "2026-12-01 11:00:00",
+      "notice_dt": "2026-11-25 13:59:37",
       "bssamt": 605959000,
       "presmpt_prce": 550871819,
       "a_value": 22722633,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01854830&bidPbancOrd=000",
       "options": [
@@ -5121,13 +5126,8 @@ window.__GOE_BID_DATA__ = {
           "price": 548595292
         }
       ],
-      "updated_at": "2026-12-01 12:24 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-01",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5136,12 +5136,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도김포교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-01 10:00:00",
+      "open_dt": "2026-12-01 11:00:00",
+      "notice_dt": "2026-11-25 13:42:49",
       "bssamt": 382455000,
       "presmpt_prce": 347686364,
       "a_value": 13968722,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01855152&bidPbancOrd=000",
       "options": [
@@ -5161,13 +5166,8 @@ window.__GOE_BID_DATA__ = {
           "price": 346211287
         }
       ],
-      "updated_at": "2026-12-01 12:24 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-01",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5176,12 +5176,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도의정부교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-02 10:00:00",
+      "open_dt": "2026-12-02 11:00:00",
+      "notice_dt": "2026-11-24 17:28:32",
       "bssamt": 261091000,
       "presmpt_prce": 237355455,
       "a_value": 14252483,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01853462&bidPbancOrd=000",
       "options": [
@@ -5201,13 +5206,8 @@ window.__GOE_BID_DATA__ = {
           "price": 236832134
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "위생·배관·보일러",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5216,12 +5216,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도여주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-02 10:00:00",
+      "open_dt": "2026-12-02 11:00:00",
+      "notice_dt": "2026-11-26 11:42:11",
       "bssamt": 459223000,
       "presmpt_prce": 417475455,
       "a_value": 19487824,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858251&bidPbancOrd=000",
       "options": [
@@ -5241,13 +5246,8 @@ window.__GOE_BID_DATA__ = {
           "price": 415982742
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5256,12 +5256,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도여주교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-02 10:00:00",
+      "open_dt": "2026-12-02 11:00:00",
+      "notice_dt": "2026-11-26 14:11:11",
       "bssamt": 390704000,
       "presmpt_prce": 355185455,
       "a_value": 14644661,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858934&bidPbancOrd=000",
       "options": [
@@ -5281,13 +5286,8 @@ window.__GOE_BID_DATA__ = {
           "price": 353716983
         }
       ],
-      "updated_at": "2026-12-03 02:55 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-03",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5296,22 +5296,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-25 17:26:56",
       "bssamt": 0,
       "presmpt_prce": 245300000,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856737&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5320,22 +5320,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-25 18:16:56",
       "bssamt": 0,
       "presmpt_prce": 245300000,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856737&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5344,22 +5344,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-25 17:49:09",
       "bssamt": 0,
       "presmpt_prce": 321562728,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856883&bidPbancOrd=000",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5368,22 +5368,22 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-25 18:18:00",
       "bssamt": 0,
       "presmpt_prce": 321562728,
       "a_value": 0,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 1,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856883&bidPbancOrd=001",
       "options": [],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5392,12 +5392,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-25 17:57:59",
       "bssamt": 394238000,
       "presmpt_prce": 358398182,
       "a_value": 16529674,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856938&bidPbancOrd=000",
       "options": [
@@ -5417,13 +5422,8 @@ window.__GOE_BID_DATA__ = {
           "price": 357096152
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5432,12 +5432,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-25 18:12:35",
       "bssamt": 430142160,
       "presmpt_prce": 391038328,
       "a_value": 18704322,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01856978&bidPbancOrd=000",
       "options": [
@@ -5457,13 +5462,8 @@ window.__GOE_BID_DATA__ = {
           "price": 389686350
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5472,12 +5472,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-25 18:22:27",
       "bssamt": 269830000,
       "presmpt_prce": 245300000,
       "a_value": 12403755,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01857021&bidPbancOrd=000",
       "options": [
@@ -5497,13 +5502,8 @@ window.__GOE_BID_DATA__ = {
           "price": 244520654
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5512,12 +5512,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도화성오산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-25 18:27:53",
       "bssamt": 353719000,
       "presmpt_prce": 321562728,
       "a_value": 16798592,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01857034&bidPbancOrd=000",
       "options": [
@@ -5537,13 +5542,8 @@ window.__GOE_BID_DATA__ = {
           "price": 320596316
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5552,12 +5552,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도이천교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-26 15:17:01",
       "bssamt": 555991000,
       "presmpt_prce": 505446364,
       "a_value": 22524536,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01858310&bidPbancOrd=000",
       "options": [
@@ -5577,13 +5582,8 @@ window.__GOE_BID_DATA__ = {
           "price": 503529399
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5592,12 +5592,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도김포교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-27 10:04:17",
       "bssamt": 501280000,
       "presmpt_prce": 455709091,
       "a_value": 18654570,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01860831&bidPbancOrd=000",
       "options": [
@@ -5617,13 +5622,8 @@ window.__GOE_BID_DATA__ = {
           "price": 453811194
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5632,12 +5632,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-27 15:15:31",
       "bssamt": 452109000,
       "presmpt_prce": 411008182,
       "a_value": 17914906,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01862233&bidPbancOrd=000",
       "options": [
@@ -5657,13 +5662,8 @@ window.__GOE_BID_DATA__ = {
           "price": 409408249
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5672,12 +5672,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도안산교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-03 10:00:00",
+      "open_dt": "2026-12-03 11:00:00",
+      "notice_dt": "2026-11-27 15:33:06",
       "bssamt": 437006000,
       "presmpt_prce": 397278182,
       "a_value": 18033033,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 1,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01862404&bidPbancOrd=000",
       "options": [
@@ -5697,13 +5702,8 @@ window.__GOE_BID_DATA__ = {
           "price": 395805182
         }
       ],
-      "updated_at": "2026-12-04 04:08 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 1
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5712,12 +5712,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도군포의왕교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-04 10:00:00",
+      "open_dt": "2026-12-04 11:00:00",
+      "notice_dt": "2026-11-26 09:29:32",
       "bssamt": 450046000,
       "presmpt_prce": 409132728,
       "a_value": 16588250,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01853765&bidPbancOrd=000",
       "options": [
@@ -5737,13 +5742,8 @@ window.__GOE_BID_DATA__ = {
           "price": 407412430
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5752,12 +5752,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도군포의왕교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-04 10:00:00",
+      "open_dt": "2026-12-04 11:00:00",
+      "notice_dt": "2026-11-26 09:38:54",
       "bssamt": 458559000,
       "presmpt_prce": 416871819,
       "a_value": 18338422,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01853787&bidPbancOrd=000",
       "options": [
@@ -5777,13 +5782,8 @@ window.__GOE_BID_DATA__ = {
           "price": 415266283
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5792,12 +5792,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도용인교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-04 10:00:00",
+      "open_dt": "2026-12-04 11:00:00",
+      "notice_dt": "2026-11-26 18:54:43",
       "bssamt": 531510000,
       "presmpt_prce": 483190910,
       "a_value": 21114345,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01860396&bidPbancOrd=000",
       "options": [
@@ -5817,13 +5822,8 @@ window.__GOE_BID_DATA__ = {
           "price": 481315443
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     },
     {
       "source_system": "G2B",
@@ -5832,12 +5832,17 @@ window.__GOE_BID_DATA__ = {
       "agency": "경기도교육청 경기도용인교육지원청",
       "region": "경기도",
       "close_dt": "2026-12-04 10:00:00",
+      "open_dt": "2026-12-04 11:00:00",
+      "notice_dt": "2026-11-26 19:00:35",
       "bssamt": 545987000,
       "presmpt_prce": 496351819,
       "a_value": 21680990,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01860410&bidPbancOrd=000",
       "options": [
@@ -5857,13 +5862,8 @@ window.__GOE_BID_DATA__ = {
           "price": 494424402
         }
       ],
-      "updated_at": "2026-12-04 19:01 KST",
-      "is_closed": 1,
-      "open_dt": "",
-      "notice_dt": "2026-12-04",
-      "contract_method": "제한",
-      "sector_tag": "급식·환기",
-      "is_urgent": 0
+      "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 1
     }
   ]
 };
