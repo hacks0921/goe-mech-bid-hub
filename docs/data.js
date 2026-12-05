@@ -1,13 +1,13 @@
 window.__GOE_BID_DATA__ = {
-  "updated_at": "2026-12-05 11:07 KST",
+  "updated_at": "2026-12-05 20:15 KST",
   "my_city": "파주시",
   "neighbor_cities": [
     "고양시",
     "김포시"
   ],
-  "fetched_raw": 7923,
-  "matched_now": 145,
-  "total": 154,
+  "fetched_raw": 7929,
+  "matched_now": 146,
+  "total": 155,
   "items": [
     {
       "source_system": "G2B",
@@ -3903,6 +3903,30 @@ window.__GOE_BID_DATA__ = {
         }
       ],
       "updated_at": "2026-12-05 11:07 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01881455-001",
+      "title": "운흥초 조리실 환기설비 개선 기계설비공사 제한경쟁 입찰공고",
+      "agency": "경기도교육청 경기도시흥교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-14 10:00:00",
+      "open_dt": "2026-12-14 11:00:00",
+      "notice_dt": "2026-12-05 19:22:33",
+      "bssamt": 0,
+      "presmpt_prce": 368982727,
+      "a_value": 0,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "급식·환기",
+      "is_urgent": 0,
+      "is_revised": 1,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881455&bidPbancOrd=001",
+      "options": [],
+      "updated_at": "2026-12-05 20:15 KST",
       "is_closed": 0
     },
     {
