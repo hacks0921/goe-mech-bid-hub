@@ -173,3 +173,63 @@ create policy "goe_feedback_admin_update" on public.goe_feedback_requests
   for update to authenticated
   using (public.goe_is_admin())
   with check (public.goe_is_admin());
+
+-- 7) 관리자 전용 즉시 비밀번호 재설정 및 회원 완전 삭제 RPC (재가입 허용)
+create or replace function public.goe_admin_reset_password(
+  target_user_id uuid,
+  new_password text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if not public.goe_is_admin() then
+    raise exception '관리자 권한이 필요합니다.';
+  end if;
+  if length(coalesce(new_password, '')) < 6 then
+    raise exception '새 비밀번호는 6자 이상이어야 합니다.';
+  end if;
+
+  update auth.users
+  set encrypted_password = extensions.crypt(new_password, extensions.gen_salt('bf')),
+      email_confirmed_at = coalesce(email_confirmed_at, now()),
+      updated_at = now()
+  where id = target_user_id;
+
+  if not found then
+    raise exception '대상 회원을 찾을 수 없습니다.';
+  end if;
+end;
+$$;
+
+revoke all on function public.goe_admin_reset_password(uuid, text) from public, anon;
+grant execute on function public.goe_admin_reset_password(uuid, text) to authenticated;
+
+create or replace function public.goe_admin_delete_user(
+  target_user_id uuid
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.goe_is_admin() then
+    raise exception '관리자 권한이 필요합니다.';
+  end if;
+  if target_user_id = (select auth.uid()) then
+    raise exception '관리자 본인 계정은 삭제할 수 없습니다.';
+  end if;
+
+  delete from auth.users where id = target_user_id;
+
+  if not found then
+    raise exception '대상 회원을 찾을 수 없습니다.';
+  end if;
+end;
+$$;
+
+revoke all on function public.goe_admin_delete_user(uuid) from public, anon;
+grant execute on function public.goe_admin_delete_user(uuid) to authenticated;

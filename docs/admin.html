@@ -213,8 +213,14 @@ async function loadAdminData() {
             <button type="button" data-toggle-status="${esc(u.id)}" data-next-status="${u.status === 'active' ? 'suspended' : 'active'}" class="px-2 py-1 rounded border ${u.status === 'active' ? 'border-rose-200 text-rose-700 hover:bg-rose-50' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'} font-semibold mr-1">
               ${u.status === 'active' ? '이용 정지' : '정지 해제'}
             </button>
-            <button type="button" data-toggle-role="${esc(u.id)}" data-next-role="${u.role === 'admin' ? 'member' : 'admin'}" class="px-2 py-1 rounded border border-indigo-200 text-indigo-800 hover:bg-indigo-50 font-semibold">
+            <button type="button" data-toggle-role="${esc(u.id)}" data-next-role="${u.role === 'admin' ? 'member' : 'admin'}" class="px-2 py-1 rounded border border-indigo-200 text-indigo-800 hover:bg-indigo-50 font-semibold mr-1">
               ${u.role === 'admin' ? '권한 해제' : '관리자 지정'}
+            </button>
+            <button type="button" data-reset-pw="${esc(u.id)}" data-user-label="${esc(u.full_name || u.email)}" class="px-2 py-1 rounded border border-amber-300 text-amber-800 hover:bg-amber-50 font-semibold mr-1">
+              비번 재설정
+            </button>
+            <button type="button" data-delete-user="${esc(u.id)}" data-user-label="${esc(u.full_name || u.email)}" class="px-2 py-1 rounded border border-slate-300 text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 font-semibold">
+              삭제
             </button>
           `}
         </td>
@@ -268,6 +274,32 @@ document.addEventListener('click', async (e) => {
     const { error } = await sb.from('goe_profiles').update({ role: next }).eq('id', id);
     if (error) { showToast('권한 변경 실패: ' + error.message); return; }
     showToast('회원 권한을 변경했습니다.');
+    await loadAdminData();
+    return;
+  }
+  const resetBtn = e.target.closest('[data-reset-pw]');
+  if (resetBtn) {
+    const id = resetBtn.getAttribute('data-reset-pw');
+    const label = resetBtn.getAttribute('data-user-label') || '해당 회원';
+    const newPw = window.prompt(`[${label}] 님의 새 임시 비밀번호를 입력해 주세요 (6자 이상):`);
+    if (newPw === null) return;
+    if (newPw.trim().length < 6) { showToast('비밀번호는 6자 이상 입력해 주세요.'); return; }
+    const { error } = await sb.rpc('goe_admin_reset_password', {
+      target_user_id: id,
+      new_password: newPw.trim(),
+    });
+    if (error) { showToast('비밀번호 재설정 실패: ' + error.message); return; }
+    showToast(`${label} 님의 비밀번호를 즉시 재설정했습니다.`);
+    return;
+  }
+  const delBtn = e.target.closest('[data-delete-user]');
+  if (delBtn) {
+    const id = delBtn.getAttribute('data-delete-user');
+    const label = delBtn.getAttribute('data-user-label') || '해당 회원';
+    if (!window.confirm(`[${label}] 계정을 완전히 삭제하시겠습니까?\n삭제 후에는 같은 이메일로 다시 회원가입할 수 있습니다.`)) return;
+    const { error } = await sb.rpc('goe_admin_delete_user', { target_user_id: id });
+    if (error) { showToast('회원 삭제 실패: ' + error.message); return; }
+    showToast(`${label} 계정을 삭제했습니다.`);
     await loadAdminData();
     return;
   }
