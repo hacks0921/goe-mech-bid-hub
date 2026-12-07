@@ -125,14 +125,35 @@ create policy "goe_profiles_insert_own" on public.goe_profiles
   for insert to authenticated
   with check ((select auth.uid()) = id and role = 'member' and status = 'active');
 
+create or replace function public.goe_own_role_status_unchanged(
+  p_role text,
+  p_status text
+)
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1 from public.goe_profiles
+    where id = (select auth.uid())
+      and role = p_role
+      and status = p_status
+  );
+$$;
+
+revoke all on function public.goe_own_role_status_unchanged(text, text) from public, anon;
+grant execute on function public.goe_own_role_status_unchanged(text, text) to authenticated;
+
 drop policy if exists "goe_profiles_update_own_last_login" on public.goe_profiles;
-create policy "goe_profiles_update_own_last_login" on public.goe_profiles
+drop policy if exists "goe_profiles_update_own" on public.goe_profiles;
+create policy "goe_profiles_update_own" on public.goe_profiles
   for update to authenticated
   using ((select auth.uid()) = id)
   with check (
     (select auth.uid()) = id
-    and role = (select role from public.goe_profiles where id = (select auth.uid()))
-    and status = (select status from public.goe_profiles where id = (select auth.uid()))
+    and public.goe_own_role_status_unchanged(role, status)
   );
 
 drop policy if exists "goe_profiles_admin_update_all" on public.goe_profiles;
