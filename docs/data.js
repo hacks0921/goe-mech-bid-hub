@@ -1,12 +1,12 @@
 window.__GOE_BID_DATA__ = {
-  "updated_at": "2026-12-05 20:15 KST",
+  "updated_at": "2026-12-07 09:45 KST",
   "my_city": "파주시",
   "neighbor_cities": [
     "고양시",
     "김포시"
   ],
-  "fetched_raw": 7929,
-  "matched_now": 146,
+  "fetched_raw": 6421,
+  "matched_now": 129,
   "total": 155,
   "items": [
     {
@@ -3330,9 +3330,9 @@ window.__GOE_BID_DATA__ = {
       "close_dt": "2026-12-11 10:00:00",
       "open_dt": "2026-12-11 11:00:00",
       "notice_dt": "2026-12-03 17:19:09",
-      "bssamt": 0,
+      "bssamt": 284805000,
       "presmpt_prce": 258913637,
-      "a_value": 0,
+      "a_value": 17505389,
       "lwlt_rate": 89.745,
       "priority": 3,
       "priority_label": "3순위 (2억 초과·광역)",
@@ -3341,8 +3341,24 @@ window.__GOE_BID_DATA__ = {
       "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01877991&bidPbancOrd=000",
-      "options": [],
-      "updated_at": "2026-12-05 11:07 KST",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 256498831
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 257521224
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 258543617
+        }
+      ],
+      "updated_at": "2026-12-07 09:45 KST",
       "is_closed": 0
     },
     {
