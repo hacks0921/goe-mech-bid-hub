@@ -21,6 +21,17 @@
     && String(cfg.anonKey || '').trim().length > 20
   );
 
+  function currentPageFile() {
+    const seg = (window.location.pathname || '').split('/').pop();
+    return seg || 'index.html';
+  }
+
+  // 비밀번호 재설정 링크가 기본 Site URL(index.html 등)로 진입한 경우 새 비밀번호 설정 화면으로 자동 이동
+  if (currentPageFile() !== 'auth.html' && (window.location.hash || '').includes('type=recovery')) {
+    window.location.replace(`./auth.html?mode=recovery${window.location.hash}`);
+    return;
+  }
+
   let client = null;
   if (isConfigured && window.supabase && typeof window.supabase.createClient === 'function') {
     client = window.supabase.createClient(cfg.url.trim(), cfg.anonKey.trim(), {
@@ -30,11 +41,13 @@
         detectSessionInUrl: true,
       },
     });
-  }
-
-  function currentPageFile() {
-    const seg = (window.location.pathname || '').split('/').pop();
-    return seg || 'index.html';
+    if (currentPageFile() !== 'auth.html' && client.auth && typeof client.auth.onAuthStateChange === 'function') {
+      client.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          window.location.replace('./auth.html?mode=recovery');
+        }
+      });
+    }
   }
 
   function escapeAuthHtml(str) {
