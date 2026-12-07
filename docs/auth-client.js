@@ -11,6 +11,16 @@
 (function initGoeAuthModule() {
   const ACCESS_LOG_COOLDOWN_MS = 3 * 60 * 1000;
   const LOG_CACHE_PREFIX = 'goe_last_access_log_';
+  const LS_MY_CITY = 'goe_my_city_v1';
+  const GYEONGGI_CITIES = [
+    '가평군', '고양시', '과천시', '광명시', '광주시', '구리시', '군포시', '김포시',
+    '남양주시', '동두천시', '부천시', '성남시', '수원시', '시흥시', '안산시', '안성시',
+    '안양시', '양주시', '양평군', '여주시', '연천군', '오산시', '용인시', '의왕시',
+    '의정부시', '이천시', '파주시', '평택시', '포천시', '하남시', '화성시',
+  ];
+  let currentState = { configured: false, session: null, profile: null };
+  let syncSaveTimer = null;
+  let pendingSyncPatch = {};
 
   const cfg = (window.__SUPABASE_CONFIG__ && typeof window.__SUPABASE_CONFIG__ === 'object')
     ? window.__SUPABASE_CONFIG__
@@ -82,23 +92,32 @@
       const user = sessData.session.user;
       const { data: prof } = await client
         .from('goe_profiles')
-        .select('id, email, full_name, company, phone, role, status, created_at, last_login_at')
+        .select('id, email, full_name, company, phone, my_city, user_sync, role, status, created_at, last_login_at')
         .eq('id', user.id)
         .maybeSingle();
 
+      const metaCity = (user.user_metadata && user.user_metadata.my_city) || '';
       const fallbackProfile = {
         id: user.id,
         email: user.email || '',
         full_name: (user.user_metadata && user.user_metadata.full_name) || '',
         company: (user.user_metadata && user.user_metadata.company) || '',
         phone: (user.user_metadata && user.user_metadata.phone) || '',
+        my_city: metaCity,
+        user_sync: {},
         role: 'member',
         status: 'active',
       };
-      return { configured: true, session: sessData.session, profile: prof || fallbackProfile };
+      const resolvedProfile = prof || fallbackProfile;
+      if (resolvedProfile.my_city) {
+        try { localStorage.setItem(LS_MY_CITY, resolvedProfile.my_city); } catch {}
+      }
+      currentState = { configured: true, session: sessData.session, profile: resolvedProfile };
+      return currentState;
     } catch (err) {
       console.warn('인증 세션 조회 실패:', err);
-      return { configured: true, session: null, profile: null };
+      currentState = { configured: true, session: null, profile: null };
+      return currentState;
     }
   }
 
@@ -131,56 +150,211 @@
     }
   }
 
+  function getMyCity() {
+    if (currentState && currentState.profile && currentState.profile.my_city) {
+      return String(currentState.profile.my_city).trim();
+    }
+    try {
+      return String(localStorage.getItem(LS_MY_CITY) || '').trim();
+    } catch {
+      return '';
+    }
+  }
+
+  async function updateMyCity(cityName) {
+    const cleanCity = String(cityName || '').trim();
+    try { localStorage.setItem(LS_MY_CITY, cleanCity); } catch {}
+    if (currentState && currentState.profile) {
+      currentState.profile.my_city = cleanCity;
+    }
+    if (client && currentState && currentState.profile && currentState.profile.id) {
+      try {
+        const { error } = await client
+          .from('goe_profiles')
+          .update({ my_city: cleanCity })
+          .eq('id', currentState.profile.id);
+        if (error) throw error;
+      } catch (err) {
+        console.warn('내 지역 DB 저장 실패 (로컬은 반영됨):', err);
+      }
+    }
+    renderHeaderAuthControls(currentState);
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('goe-profile-updated', { detail: { my_city: cleanCity } }));
+    }
+    return cleanCity;
+  }
+
+  async function loadUserSync() {
+    if (!client || !currentState || !currentState.profile || !currentState.profile.id) return null;
+    try {
+      const { data, error } = await client
+        .from('goe_profiles')
+        .select('user_sync')
+        .eq('id', currentState.profile.id)
+        .maybeSingle();
+      if (error || !data || !data.user_sync || typeof data.user_sync !== 'object') return null;
+      return data.user_sync;
+    } catch (err) {
+      console.warn('클라우드 동기화 조회 실패:', err);
+      return null;
+    }
+  }
+
+  function saveUserSync(patch) {
+    if (!client || !currentState || !currentState.profile || !currentState.profile.id) return;
+    pendingSyncPatch = { ...pendingSyncPatch, ...(patch || {}) };
+    if (syncSaveTimer) clearTimeout(syncSaveTimer);
+    syncSaveTimer = setTimeout(async () => {
+      const uid = currentState && currentState.profile && currentState.profile.id;
+      if (!client || !uid) return;
+      const merged = {
+        ...((currentState.profile && currentState.profile.user_sync) || {}),
+        ...pendingSyncPatch,
+        updated_at: new Date().toISOString(),
+      };
+      pendingSyncPatch = {};
+      if (currentState.profile) currentState.profile.user_sync = merged;
+      try {
+        await client.from('goe_profiles').update({ user_sync: merged }).eq('id', uid);
+      } catch (err) {
+        console.warn('클라우드 동기화 저장 실패:', err);
+      }
+    }, 500);
+  }
+
+  function openCityPickerModal() {
+    if (!document || !document.body) return;
+    let backdrop = document.getElementById('goe-city-modal-backdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'goe-city-modal-backdrop';
+      backdrop.className = 'goe-city-modal-backdrop';
+      const optionsHtml = '<option value="">경기도 전체 (기본 파주시 우선)</option>'
+        + GYEONGGI_CITIES.map((c) => `<option value="${escapeAuthHtml(c)}">${escapeAuthHtml(c)}</option>`).join('');
+      backdrop.innerHTML = `
+        <div class="goe-city-modal" role="dialog" aria-modal="true" aria-label="내 주력 지역 설정">
+          <h3>📍 내 주력 지역(시·군) 설정</h3>
+          <p>소재 시·군을 지정하면 공고 리스트에서 해당 지역 공고가 <strong>관내 1순위</strong>로 자동 분류·우선 정렬됩니다.</p>
+          <select id="goe-city-select">${optionsHtml}</select>
+          <div class="goe-city-modal-actions">
+            <button type="button" id="goe-city-cancel" class="goe-city-btn-cancel">취소</button>
+            <button type="button" id="goe-city-save" class="goe-city-btn-save">저장 적용</button>
+          </div>
+        </div>`;
+      document.body.appendChild(backdrop);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+      document.getElementById('goe-city-cancel').addEventListener('click', () => {
+        backdrop.classList.remove('open');
+      });
+      document.getElementById('goe-city-save').addEventListener('click', async () => {
+        const val = document.getElementById('goe-city-select').value;
+        await updateMyCity(val);
+        backdrop.classList.remove('open');
+      });
+    }
+    const sel = document.getElementById('goe-city-select');
+    if (sel) sel.value = getMyCity();
+    backdrop.classList.add('open');
+  }
+
+  function renderMobileBottomNav(state) {
+    if (!document || !document.body || currentPageFile() === 'auth.html') return;
+    const existing = document.getElementById('goe-mobile-bottom-nav');
+    if (existing) existing.remove();
+    const cur = currentPageFile();
+    const isAdmin = Boolean(state && state.profile && state.profile.role === 'admin');
+    const items = [
+      { href: './index.html', file: 'index.html', ico: '🏠', label: '홈' },
+      { href: './v2.html', file: 'v2.html', ico: '📋', label: '공고' },
+      { href: './sim.html', file: 'sim.html', ico: '🎯', label: '시뮬' },
+      { href: './feedback.html', file: 'feedback.html', ico: '💬', label: '요청' },
+      isAdmin
+        ? { href: './admin.html', file: 'admin.html', ico: '⚙️', label: '관리' }
+        : { href: './guide.html', file: 'guide.html', ico: '📖', label: '용어집' },
+    ];
+    const bar = document.createElement('nav');
+    bar.id = 'goe-mobile-bottom-nav';
+    bar.className = 'mobile-bottom-nav';
+    bar.setAttribute('aria-label', '모바일 하단 메뉴');
+    bar.innerHTML = items.map((it) => `
+      <a href="${it.href}" class="${cur === it.file ? 'is-active' : ''}">
+        <span class="mnav-ico">${it.ico}</span>
+        <span>${it.label}</span>
+      </a>`).join('');
+    document.body.appendChild(bar);
+  }
+
   function renderHeaderAuthControls(state) {
+    renderMobileBottomNav(state);
     const nav = document.querySelector('.site-nav');
     if (!nav) return;
 
     // 기존에 주입된 동적 회원 요소 제거 후 재렌더링
     nav.querySelectorAll('[data-auth-injected="1"]').forEach((el) => el.remove());
 
-    if (!state.configured) {
+    if (!state.configured || !state.session || !state.profile) {
       const loginLink = document.createElement('a');
       loginLink.href = './auth.html';
       loginLink.setAttribute('data-auth-injected', '1');
       if (currentPageFile() === 'auth.html') loginLink.classList.add('is-active');
-      loginLink.textContent = '🔐 로그인';
+      loginLink.textContent = !state.configured ? '🔐 로그인' : '🔐 로그인 · 가입';
       nav.appendChild(loginLink);
       return;
     }
 
-    if (!state.session || !state.profile) {
-      const loginLink = document.createElement('a');
-      loginLink.href = './auth.html';
-      loginLink.setAttribute('data-auth-injected', '1');
-      if (currentPageFile() === 'auth.html') loginLink.classList.add('is-active');
-      loginLink.textContent = '🔐 로그인 · 가입';
-      nav.appendChild(loginLink);
-      return;
-    }
-
-    if (state.profile.role === 'admin') {
-      const adminLink = document.createElement('a');
-      adminLink.href = './admin.html';
-      adminLink.setAttribute('data-auth-injected', '1');
-      if (currentPageFile() === 'admin.html') adminLink.classList.add('is-active');
-      adminLink.textContent = '⚙️ 회원관리';
-      nav.appendChild(adminLink);
-    }
-
-    const userPill = document.createElement('span');
-    userPill.setAttribute('data-auth-injected', '1');
-    userPill.className = 'site-user-pill';
     const displayName = escapeAuthHtml(state.profile.full_name || state.profile.email.split('@')[0]);
-    const roleTag = state.profile.role === 'admin' ? ' (관리자)' : '';
-    userPill.innerHTML = `<span>👤 ${displayName}${roleTag}</span><button type="button" id="btn-site-logout" class="site-logout-btn">로그아웃</button>`;
-    nav.appendChild(userPill);
+    const roleTag = state.profile.role === 'admin' ? ' · 관리자' : '';
+    const cityLabel = escapeAuthHtml(getMyCity() || '경기도 전체');
+    const isAdmin = state.profile.role === 'admin';
+
+    const wrap = document.createElement('div');
+    wrap.setAttribute('data-auth-injected', '1');
+    wrap.className = 'site-user-menu';
+    wrap.innerHTML = `
+      <button type="button" id="btn-site-user-trigger" class="site-user-trigger ${currentPageFile() === 'admin.html' ? 'is-active' : ''}">
+        <span>👤 ${displayName}${roleTag}</span>
+        <span style="font-size:10px;opacity:.85">▾</span>
+      </button>
+      <div id="site-user-dropdown" class="site-user-dropdown">
+        <div class="site-user-dropdown-head">
+          <strong>${displayName}${roleTag}</strong>
+          <span>${escapeAuthHtml(state.profile.company || state.profile.email)}</span>
+        </div>
+        <button type="button" id="btn-menu-mycity"><span>📍 내 지역 설정</span><span style="font-size:11px;color:#2b5fa8">${cityLabel}</span></button>
+        <a href="./v2.html#bids"><span>🎯 내 투찰함 · 복기</span></a>
+        <a href="./v2.html#folder"><span>📁 내 서류함</span></a>
+        ${isAdmin ? '<a href="./admin.html"><span>⚙️ 회원관리 · 이력</span></a>' : ''}
+        <button type="button" id="btn-site-logout" class="is-danger"><span>🚪 로그아웃</span></button>
+      </div>`;
+    nav.appendChild(wrap);
+
+    const trigger = document.getElementById('btn-site-user-trigger');
+    const dropdown = document.getElementById('site-user-dropdown');
+    if (trigger && dropdown) {
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) dropdown.classList.remove('open');
+      });
+    }
+
+    const cityBtn = document.getElementById('btn-menu-mycity');
+    if (cityBtn) {
+      cityBtn.addEventListener('click', () => {
+        if (dropdown) dropdown.classList.remove('open');
+        openCityPickerModal();
+      });
+    }
 
     const logoutBtn = document.getElementById('btn-site-logout');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
-        try {
-          await client.auth.signOut();
-        } catch {}
+        try { await client.auth.signOut(); } catch {}
         window.location.href = './auth.html';
       });
     }
@@ -229,6 +403,12 @@
     getState: fetchCurrentSessionAndProfile,
     guardAndInit,
     escapeHtml: escapeAuthHtml,
+    GYEONGGI_CITIES,
+    getMyCity,
+    updateMyCity,
+    openCityModal: openCityPickerModal,
+    loadUserSync,
+    saveUserSync,
   };
 
   // 페이지에서 수동 호출하지 않아도 일반 페이지(index/v2/sim/guide)는 자동 인증 체크 및 접속 이력 기록 수행

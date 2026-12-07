@@ -44,6 +44,11 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python notify_telegram.py
 
+      - name: Keep Supabase project active (prevent Free-tier hibernation)
+        run: |
+          curl -fsS --max-time 10 "https://aoymvpbghpnhyujjifla.supabase.co/auth/v1/health" \
+            -H "apikey: sb_publishable_woN0LLwXoxbN8IyjBl3xrg_LjQqBE8J" >/dev/null || true
+
       - name: Commit and push data files if changed
         run: |
           git config --local user.email "action@github.com"

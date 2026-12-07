@@ -201,7 +201,7 @@ async function loadAdminData() {
     return `
       <tr class="hover:bg-slate-50">
         <td class="px-4 py-2.5 font-bold text-slate-900">${esc(u.full_name || '-')}</td>
-        <td class="px-4 py-2.5 text-slate-700">${esc(u.company || '-')}</td>
+        <td class="px-4 py-2.5 text-slate-700">${esc(u.company || '-')}${u.my_city ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 text-[10px] font-semibold">${esc(u.my_city)}</span>` : ''}</td>
         <td class="px-4 py-2.5 font-mono text-slate-700 whitespace-nowrap">${esc(u.phone || '-')}</td>
         <td class="px-4 py-2.5 font-mono text-slate-600">${esc(u.email)}</td>
         <td class="px-4 py-2.5">${roleBadge}</td>

@@ -132,6 +132,21 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
 .copy-btn:hover{background:rgba(255,255,255,.28)}
 .right-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:1180px){.right-two-col{grid-template-columns:1fr}}
+.sim-sticky-bar{position:fixed;top:0;left:0;right:0;z-index:35;background:rgba(18,48,92,.96);backdrop-filter:blur(8px);
+  color:#fff;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 4px 14px rgba(15,23,42,.22);border-bottom:1px solid rgba(255,255,255,.16)}
+.sim-sticky-bar.hide{display:none}
+.sim-sticky-bar .swon{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.sim-sticky-bar .smeta{font-size:11.5px;color:#dbeafe}
+.hist-wrap{margin-top:12px;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fafbfe}
+.hist-bars{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;align-items:end;height:78px;padding-top:10px}
+.hist-col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.hist-bar{width:100%;min-height:3px;border-radius:4px 4px 0 0;background:#cbd5e1;transition:height .2s}
+.hist-bar.active{background:#2b5fa8}
+.hist-bar-cnt{font-size:9px;color:#64748b;margin-bottom:2px;font-variant-numeric:tabular-nums}
+.hist-axis{display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:5px;font-family:ui-monospace,Menlo,monospace}
+.okbox{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;font-size:12px;color:#065f46}
+.errbox{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:12px;color:#991b1b}
 </style>
 </head>
 <body>
@@ -163,6 +178,15 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
     </div>
   </div>
 </header>
+
+<div id="simStickyBar" class="sim-sticky-bar hide">
+  <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0">
+    <span class="smeta">추천 투찰가</span>
+    <span class="swon" id="stickyOutPrice">- 원</span>
+    <span class="smeta" id="stickyOutMeta">-</span>
+  </div>
+  <button type="button" id="btnStickyCopy" class="copy-btn" style="white-space:nowrap">📋 복사</button>
+</div>
 
 <div class="wrap">
   <div id="tab-calc" class="sim-layout">
@@ -238,7 +262,7 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
                 <div>
                   <label>낙찰하한율 (%)</label>
                   <input id="lowrate" type="number" step="0.001" value="89.745">
-                  <div class="hint">구간은 기초금액이 아니라 추정가격(기초÷1.1) 기준</div>
+                  <div class="hint">구간은 기초금액이 아니라 추정가격(기초÷1.1) 기준 · 면세·관급자재 포함 공고는 공고문 추정가격 우선</div>
                 </div>
                 <div>
                   <label>A값 (원)</label>
@@ -253,6 +277,17 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
             <div>
               <label>복수예비가격 15개 평균 사정률 (%, 선택)</label>
               <input id="reserve" type="number" step="0.001" placeholder="예: 99.71 (공개 시 정확도 향상)">
+            </div>
+            <div style="border-top:1px dashed var(--line);padding-top:9px">
+              <label>순공사원가 98% 방어선 (원, 선택 · 100억 미만 공사)</label>
+              <div class="grid" style="gap:8px">
+                <input id="sunganCost" type="number" min="0" step="1000" placeholder="공고문 순공사원가 (원)">
+                <select id="sunganBasis">
+                  <option value="base" selected>기초금액 중 순공사원가</option>
+                  <option value="presumed">예정가격 중 순공사원가</option>
+                </select>
+              </div>
+              <div class="hint">지방계약법상 추정 100억 미만 공사는 순공사원가 98% 미만 투찰 시 무효</div>
             </div>
           </div>
         </div>
@@ -271,7 +306,7 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
         <div class="big">
           <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px">
             <div>
-              <div class="lab">추천 투찰금액 (원단위 내림)</div>
+              <div class="lab">추천 투찰금액 (원단위 올림 · 하한 미만 방지)</div>
               <div class="won" id="outPrice">452,059,838 원</div>
               <div class="rate" id="outRate">기초금액 대비 90.412% · 하한가 대비 +0.30%</div>
             </div>
@@ -286,6 +321,7 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
         </div>
         <div class="ex" id="hanFormula" style="margin-top:12px"></div>
         <div id="avNote" class="warnbox hide" style="margin-top:10px"></div>
+        <div id="sunganNote" class="hide" style="margin-top:10px"></div>
         <div class="hint" id="scopeNote" style="margin-top:10px"></div>
       </div>
 
@@ -328,6 +364,7 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
           <div class="hint" style="margin-top:8px">여유율 = (1순위금액 − A값) ÷ (예가 − A값) − 하한율. A값을 빼고 재면 시장은 하한가에 사실상 딱 붙어 있습니다(중위 전체 +0.0066% · 시설 +0.0047% · 물품 +0.0079%).</div>
         </div>
       </div>
+      <div id="histChart" class="hist-wrap"></div>
     </div>
 
     <div class="card">
@@ -373,20 +410,19 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
         <tr><td>사정률을 맞힐 수 있나?</td><td style="text-align:left">아니오. 추첨값이다(평균 99.93%, σ 0.72%p, 정규분포)</td></tr>
         <tr><td>무엇으로 이기나?</td><td style="text-align:left">하한가에 얼마나 가깝게, 무효 없이 들어가는가</td></tr>
         <tr><td>시장의 합의점</td><td style="text-align:left">A값 반영 하한가에 사실상 딱 붙는다 — 시설 <b>+0.0047%</b> · 물품 <b>+0.0079%</b> (중위). 승부는 예가 정확도</td></tr>
-        <tr><td>실무 순서</td><td style="text-align:left">① 하한율 확정 → ② 사정률 추정 → ③ 마크업 → ④ <b>원단위 내림</b></td></tr>
+        <tr><td>실무 순서</td><td style="text-align:left">① 하한율 확정 → ② 사정률 추정 → ③ 마크업 → ④ <b>원단위 올림 (1원 미만 무효 방지)</b></td></tr>
       </table>
     </div>
 
     <div class="card">
       <h2><span class="n">1</span> 용어집</h2>
 
-      <details open><summary>기초금액 · 복수예비가격 15개(±2%) · 예정가격</summary>
+      <details open><summary>기초금액 · 복수예비가격 15개(±3% / ±2%) · 예정가격</summary>
         <div class="body">
-          <p><b>기초금액</b>은 공고문에 적힌 예산 기준액. 모든 계산의 출발점입니다.</p>
-          <p><b>복수예비가격 15개</b>는 기초금액의 −2%~+2% 구간을 15등분한 후보입니다(98.00%, 98.29%, …, 102.00%). 입찰자가 이 중 4개를 추첨하고 그 평균이 <b>예정가격</b>이 됩니다.</p>
-          <div class="ex">기초금액 500,000,000원 → 예비가격 후보 15개(490,000,000 ~ 510,000,000)<br>→ 4개 추첨 평균 499,825,000원 = 예정가격(사정률 99.965%)</div>
-          <p>우리 데이터는 ±3% 구조보다 <b>±2%/15개/4추첨</b> 구조에 훨씬 가깝습니다(관측 σ 0.72%p vs 이론 0.59%p).</p>
-          <p>👉 공고문에 15개가 공개되면 <b>그 평균을 r′로 쓰면 오차가 0.72%p → 0.51%p</b>로 줄어듭니다.</p>
+          <p><b>기초금액</b>은 공고문에 적힌 예산 기준액. 모든 계산의 출발점입니다. (면세 공사·관급자재 포함 공고는 공고문에 표기된 추정가격을 우선 확인하세요.)</p>
+          <p><b>복수예비가격 15개</b>는 <b>지방계약법(경기도교육청·지원청 발주) 원칙상 기초금액 ±3%</b>, <b>국가계약법(조달청 중앙조달·일부 물품)은 ±2%</b> 범위에서 15개 후보를 만든 뒤, 입찰자가 4개를 추첨해 평균낸 값이 <b>예정가격</b>이 됩니다.</p>
+          <div class="ex">기초금액 500,000,000원 → 예비가격 후보 15개 생성(공고문 범위 ±3% 또는 ±2%)<br>→ 4개 추첨 평균 499,825,000원 = 예정가격(사정률 99.965%)</div>
+          <p>우리 교육청 개찰 표본(569건)의 실제 사정률 분포는 σ 0.72%p로 집중되어 있으며, 공고문에 15개가 공개되면 <b>그 평균을 r′로 쓸 때 오차가 0.72%p → 0.51%p</b>로 줄어듭니다.</p>
         </div>
       </details>
 
@@ -547,8 +583,8 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
 
   <div class="foot">
     데이터: HKBID 입찰결과 576건(분석 569건) · 2026-01-02 ~ 2026-11-27 · 발주처 "경기도교육청"<br>
-    정정본: 2026-11-30 07:33 · A값 반영 하한가 (예가 − A값) × 하한율 + A값 · 2026 개정 낙찰하한율<br>
-    이 도구는 과거 분포에 기반한 참고 자료입니다. 최종 투찰 판단과 책임은 투찰자에게 있습니다.
+    A값 반영 하한가 (예가 − A값) × 하한율 + A값 · 2026 개정 낙찰하한율 · 원단위 올림(ceil)<br>
+    <strong>면책 고지:</strong> 본 서비스의 추천 투찰가·사정률·하한가 계산 결과는 과거 개찰 통계 기반의 참고용 자료이며, 최종 투찰 금액 확인 및 낙찰·실격에 대한 책임은 입찰자 본인에게 있습니다.
   </div>
 </div>
 
@@ -590,7 +626,9 @@ const st = {
   reserve: null,
   rHat: null,
   b: null,
-  strategy: 'rec'
+  strategy: 'rec',
+  sunganCost: 0,
+  sunganBasis: 'base'
 };
 
 /* 정정본 상수 (2026-11-30 07:33 · 경기도교육청-기계설비-입찰전략분석-2026.xlsx '6. 정정·검증') */
@@ -678,7 +716,7 @@ function evaluate(bVal){
   const A = st.aval || 0;
   const L = st.L/100;
   const han = (P - A)*L + A;                  // 정본 낙찰하한가
-  const price = Math.floor((P - A)*L*w + A);  // 원단위 내림
+  const price = Math.ceil(han * w);           // 원단위 올림 (b=0일 때도 하한 미달 무효 방지 및 백테스트 일치)
   return {
     drop: drop/n*100,
     win: win/n*100,
@@ -732,6 +770,31 @@ function render(){
     av.className = 'warnbox';
     av.innerHTML = '<b>A값 미입력</b> — 지금 하한가는 A값을 0으로 본 값입니다. A값 공고라면 실제 하한가가 더 높아(예가의 중위 4.68% → 5억 기준 약 220만원) 그대로 투찰하면 <b>무효</b>입니다. 공고문 A값을 입력하세요.';
   } else av.classList.add('hide');
+
+  // 순공사원가 98% 법정 방어선 점검
+  const sn = $('#sunganNote');
+  if (sn){
+    if (st.sunganCost > 0 && st.kind !== 'goods'){
+      const sgFloor = st.sunganBasis === 'presumed'
+        ? Math.ceil(st.sunganCost * 0.98)
+        : Math.ceil(Math.ceil(st.sunganCost * st.rHat / 100) * 0.98);
+      sn.classList.remove('hide');
+      if (rec.price < sgFloor){
+        sn.className = 'errbox';
+        sn.innerHTML = `⚠️ <b>순공사원가 98% 방어선 미달 위험</b> — 예상 98% 하한선 <b>${fmt(sgFloor)}원</b>보다 <b>${fmt(sgFloor - rec.price)}원</b> 낮아 투찰 시 부적격(무효) 가능성이 높습니다. 최소 ${fmt(sgFloor)}원 이상으로 마크업 또는 사정률을 높여 주세요.`;
+      } else {
+        sn.className = 'okbox';
+        sn.innerHTML = `✅ <b>순공사원가 98% 방어선 안전</b> — 예상 98% 하한선 <b>${fmt(sgFloor)}원</b> 대비 <b>+${fmt(rec.price - sgFloor)}원</b> 여유가 있습니다.`;
+      }
+    } else {
+      sn.classList.add('hide');
+    }
+  }
+
+  // 상단 스티키 요약바 갱신
+  const sp = $('#stickyOutPrice'), sm = $('#stickyOutMeta');
+  if (sp) sp.textContent = fmt(rec.price) + ' 원';
+  if (sm) sm.textContent = `기초 대비 ${pct(rec.rate,3)}% · 하한 +${pct(st.b,2)}% · r′ ${pct(st.rHat,3)}%`;
 
   // 전략 카드
   const list = [
@@ -787,6 +850,38 @@ function render(){
     $('#bkB').textContent = (recB()>=0?'+':'') + pct(recB(),2) + '%';
   }
 
+  // 사정률 분포 미니 히스토그램 (98.4 ~ 101.6%, 0.2%p 16구간)
+  const histEl = $('#histChart');
+  if (histEl){
+    const grp = group();
+    const bins = [];
+    for (let i = 0; i < 16; i++){
+      const lo = +(98.4 + i * 0.2).toFixed(1);
+      const hi = +(lo + 0.2).toFixed(1);
+      bins.push({ lo, hi, cnt: 0 });
+    }
+    for (const r of grp.rows){
+      const val = r[3];
+      const idx = Math.max(0, Math.min(15, Math.floor((val - 98.4) / 0.2)));
+      bins[idx].cnt += 1;
+    }
+    const maxCnt = Math.max(1, ...bins.map(x => x.cnt));
+    const activeIdx = Math.max(0, Math.min(15, Math.floor((st.rHat - 98.4) / 0.2)));
+    const colsHtml = bins.map((b, i) => {
+      const hPct = b.cnt > 0 ? Math.max(8, Math.round((b.cnt / maxCnt) * 100)) : 4;
+      return `<div class="hist-col" title="${b.lo.toFixed(1)}~${b.hi.toFixed(1)}%: ${b.cnt}건">
+        <span class="hist-bar-cnt">${b.cnt > 0 ? b.cnt : ''}</span>
+        <div class="hist-bar ${i === activeIdx ? 'active' : ''}" style="height:${hPct}%"></div>
+      </div>`;
+    }).join('');
+    histEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:var(--navy);font-weight:700">
+        <span>📊 ${grp.scope} 실제 사정률 분포 (${grp.n}건)</span>
+        <span style="font-weight:600;color:var(--blue)">파란 막대 = 현재 예상 r′ (${pct(st.rHat,3)}%)</span>
+      </div>
+      <div class="hist-bars">${colsHtml}</div>
+      <div class="hist-axis"><span>98.4%</span><span>99.2%</span><span>100.0%</span><span>100.8%</span><span>101.6%</span></div>`;
+  }
+
   // 라이브
   $('#lbR').textContent = pct(st.rHat,3) + '%';
   $('#lbB').textContent = (st.b>=0?'+':'') + pct(st.b,2) + '%';
@@ -809,7 +904,7 @@ function render(){
       <tr><td><b>2. A값</b></td><td style="text-align:left">${rec.A>0 ? '적용 '+fmt(rec.A)+'원 — (예가 − A값) × 하한율 + A값' : '없음 / 미입력 → A값 0으로 계산'}</td><td>${rec.A>0? '하한 '+fmt(rec.han) : '—'}</td></tr>
       <tr><td><b>3. 사정률 r′</b></td><td style="text-align:left">${st.reserve? '예비가격 15개 평균 '+pct(st.reserve,3)+'%' : (groupStat()? bucketOf(st.base)+' 구간 평균 ':'업종 평균 ')+pct(st.rHat,3)+'%'} (σ ${pct(sd,3)}%p)</td><td>${pct(st.rHat,3)}%</td></tr>
       <tr><td><b>4. 마크업 b</b></td><td style="text-align:left">${st.strategy==='rec'?'추천(정정 백테스트 정점 0.1~0.3%)':st.strategy==='cons'?'보수적(탈락 10% 지점)':'공격적(하한가 근접)'}</td><td>+${pct(st.b,2)}%</td></tr>
-      <tr><td><b>5. 투찰금액</b></td><td style="text-align:left" class="mono">floor((${fmt(rec.P)} − ${fmt(rec.A)}) × ${pct(st.L,3)}% × ${(1+st.b/100).toFixed(4)} + ${fmt(rec.A)})</td><td><b>${fmt(rec.price)}</b></td></tr>
+      <tr><td><b>5. 투찰금액</b></td><td style="text-align:left" class="mono">ceil(낙찰하한가 ${fmt(rec.han)} × ${(1+st.b/100).toFixed(4)}) [원단위 올림]</td><td><b>${fmt(rec.price)}</b></td></tr>
     </table>
     <div class="hint" style="margin-top:8px">안전장치 범위(A값 반영): ${fmt(safeLo)} ~ ${fmt(safeHi)} 원 ${ (rec.price>=safeLo && rec.price<=safeHi) ? '✓ 범위 내' : '⚠ 범위 밖' }</div>`;
 }
@@ -949,7 +1044,7 @@ document.querySelectorAll('#quickFilterChips .qchip').forEach(chip => chip.oncli
 });
 
 const btnCopyOut = $('#btnCopyOutPrice');
-if (btnCopyOut) btnCopyOut.onclick = () => {
+function copyRecommendedPrice(targetBtn, defaultLabel){
   const rawNum = ($('#outPrice').textContent || '').replace(/[^0-9]/g, '');
   if (!rawNum) return;
   if (navigator.clipboard && window.isSecureContext) {
@@ -964,9 +1059,27 @@ if (btnCopyOut) btnCopyOut.onclick = () => {
     try { document.execCommand('copy'); } catch {}
     document.body.removeChild(ta);
   }
-  btnCopyOut.textContent = '✓ 복사됨 (' + fmt(+rawNum) + ')';
-  setTimeout(() => { btnCopyOut.textContent = '📋 추천금액 복사'; }, 1800);
-};
+  if (targetBtn) {
+    targetBtn.textContent = '✓ 복사됨 (' + fmt(+rawNum) + ')';
+    setTimeout(() => { targetBtn.textContent = defaultLabel; }, 1800);
+  }
+}
+if (btnCopyOut) btnCopyOut.onclick = () => copyRecommendedPrice(btnCopyOut, '📋 추천금액 복사');
+const btnStickyCopy = $('#btnStickyCopy');
+if (btnStickyCopy) btnStickyCopy.onclick = () => copyRecommendedPrice(btnStickyCopy, '📋 복사');
+
+const sgInput = $('#sunganCost');
+const sgBasis = $('#sunganBasis');
+if (sgInput) sgInput.addEventListener('input', () => { st.sunganCost = Number(sgInput.value) || 0; render(); });
+if (sgBasis) sgBasis.addEventListener('change', () => { st.sunganBasis = sgBasis.value === 'presumed' ? 'presumed' : 'base'; render(); });
+
+window.addEventListener('scroll', () => {
+  const bar = $('#simStickyBar');
+  const outEl = $('#outPrice');
+  if (!bar || !outEl) return;
+  const rect = outEl.getBoundingClientRect();
+  bar.classList.toggle('hide', rect.bottom > 10);
+}, { passive: true });
 
 /* 공고 목록 */
 function populateSimOfficeFilter(){

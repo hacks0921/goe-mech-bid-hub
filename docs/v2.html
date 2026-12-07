@@ -103,7 +103,12 @@
       <div class="site-subbar" style="padding-top:2px;">
         <div>
           <h1 class="site-page-title">공고 리스트</h1>
-          <p id="sub-status" class="site-page-desc">데이터 불러오는 중...</p>
+          <div class="flex flex-wrap items-center gap-2 mt-0.5">
+            <p id="sub-status" class="site-page-desc" style="margin:0;">데이터 불러오는 중...</p>
+            <button id="btn-change-mycity" type="button" class="px-2 py-0.5 rounded bg-white/15 border border-white/30 text-[11px] font-semibold text-blue-100 hover:bg-white/25 hover:text-white">
+              📍 기준 지역 변경
+            </button>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="btn-calc" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 border border-white/30 text-white hover:bg-white/25">
@@ -167,7 +172,7 @@
       </div>
       <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between">
         <div>
-          <p class="text-xs text-slate-500">투찰 완료 (이 기기)</p>
+          <p class="text-xs text-slate-500">투찰 완료 (계정 연동)</p>
           <p id="stat-bidded" class="text-xl font-bold text-emerald-700 mt-0.5">-</p>
         </div>
         <span class="text-xs px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold">완료</span>
@@ -451,7 +456,7 @@
       <div id="bids-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       <div id="bids-filter" class="flex flex-wrap gap-1.5"></div>
       <p class="text-[11px] text-slate-400 leading-snug">
-        내 투찰함은 이 브라우저(localStorage)에만 저장되며 다른 기기와 공유되지 않습니다. 개찰 결과는 2026-01-02~11-27 수집분 569건 기준이고, 결과가 없는 공고는 직접 입력해 복기할 수 있습니다.
+        내 투찰함·서류함은 로그인 계정에 클라우드 자동 동기화되어 PC와 스마트폰에서 함께 확인할 수 있습니다(비로그인 시 이 브라우저에 임시 저장). 개찰 결과는 2026-01-02~11-27 수집분 569건 기준이고, 결과가 없는 공고는 직접 입력해 복기할 수 있습니다.
       </p>
     </section>
     <div id="bids-demo-banner" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-2">
@@ -461,8 +466,9 @@
     <div id="bids-list" class="space-y-3"></div>
    </div>
 
-    <footer class="text-center text-xs text-slate-400 py-6">
-      매시간 정각 자동 점검 및 변동 시 갱신 (GitHub Actions) · 투찰가는 참고치이며 최종 투찰 전 반드시 나라장터 원문을 확인하세요.
+    <footer class="text-center text-xs text-slate-400 py-6 space-y-1">
+      <p>매시간 정각 자동 점검 및 변동 시 갱신 (GitHub Actions) · 투찰가는 참고치이며 최종 투찰 전 반드시 나라장터 원문을 확인하세요.</p>
+      <p class="text-[11px] text-slate-400/90">면책 고지: 본 서비스의 계산 결과·우선순위·통계 자료는 입찰 의사결정을 돕기 위한 참고용이며, 최종 투찰 금액 결정 및 낙찰·실격에 대한 책임은 입찰자 본인에게 있습니다.</p>
     </footer>
   </main>
 
@@ -548,7 +554,7 @@
         <input id="b-memo" placeholder="예: A값 확인, 동가 회피 적용..." class="mt-1 w-full px-3 py-2 text-sm border rounded-lg" />
       </label>
       <div class="flex items-center justify-between gap-2 pt-1">
-        <p class="text-[10px] text-slate-400">이 기기(localStorage)에만 저장됩니다.</p>
+        <p class="text-[10px] text-slate-400">로그인 계정에 클라우드 자동 동기화(PC·모바일 연동)됩니다.</p>
         <div class="flex gap-2">
           <button type="button" id="btn-cancel-bid" class="px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-100">취소</button>
           <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800">저장</button>
@@ -638,6 +644,11 @@ function saveLocal(key, val) {
     localStorage.setItem(key, JSON.stringify(val));
   } catch {
     showToast('브라우저 저장소 접근에 실패했습니다.');
+  }
+  if (window.GoeAuth && typeof window.GoeAuth.saveUserSync === 'function') {
+    if (key === LS_FOLDER) window.GoeAuth.saveUserSync({ folder_keys: val });
+    else if (key === LS_MY_BIDS) window.GoeAuth.saveUserSync({ my_bids: val });
+    else if (key === LS_STATE) window.GoeAuth.saveUserSync({ bid_states: val });
   }
 }
 
@@ -1438,16 +1449,54 @@ function renderPagination(totalItems, pageSize) {
   box.innerHTML = pages.join('');
 }
 
+function resolveActiveCity() {
+  const userCity = (window.GoeAuth && typeof window.GoeAuth.getMyCity === 'function')
+    ? window.GoeAuth.getMyCity()
+    : '';
+  return userCity || serverData.my_city || '파주시';
+}
+
+function updateSubStatusBanner() {
+  const el = document.getElementById('sub-status');
+  if (!el) return;
+  const modeLabel = window.location.protocol === 'file:' ? ' · 로컬 파일 모드' : '';
+  const statsLabel = agencyStats.overall && agencyStats.overall.count
+    ? ` · 기관 사정률 통계 ${agencyStats.overall.count}건` : '';
+  const awardLabel = awardsState.source && awardsState.source.rows
+    ? ` · 개찰 결과 ${awardsState.source.rows}건` : '';
+  el.textContent =
+    `기준 지역: ${resolveActiveCity()} · 최근 반영: ${serverData.updated_at || '아직 없음'}${statsLabel}${awardLabel}${modeLabel}`;
+}
+
 function buildEnrichedAllItems() {
   const stateMap = loadLocal(LS_STATE, {});
   const manualItems = loadLocal(LS_MANUAL, []).map((it) => ({ ...it, is_manual_local: true }));
+  const activeCity = resolveActiveCity();
+  const baseCity = serverData.my_city || '파주시';
+  const needReclassify = Boolean(activeCity && activeCity !== baseCity);
   return [...manualItems, ...(serverData.items || [])].map((it) => {
     const st = stateMap[it.bid_key] || {};
     const closed = isClosedByNow(it.close_dt);
     const sectorLabel = inferSectorTag(it);
     const contractTag = inferContractMethod(it);
+    let priority = it.priority;
+    let priorityLabel = it.priority_label;
+    if (needReclassify) {
+      const re = classifyManualPriority(
+        Number(it.bssamt) || Number(it.presmpt_prce) || 0,
+        it.region || '',
+        it.agency || '',
+        it.title || '',
+        activeCity,
+        []
+      );
+      priority = re.priority;
+      priorityLabel = re.priorityLabel;
+    }
     return {
       ...it,
+      priority,
+      priority_label: priorityLabel,
       is_closed_now: closed,
       sector_label: sectorLabel,
       contract_tag: contractTag,
@@ -2520,15 +2569,61 @@ async function init() {
   // 화면 폭이 좁은 모바일에서는 초기 뷰를 카드로 자동 최적화
   if (window.innerWidth && window.innerWidth < 768) {
     listMode = 'card';
+    const tblBtn = document.getElementById('btn-mode-table');
+    const crdBtn = document.getElementById('btn-mode-card');
+    if (tblBtn && crdBtn) {
+      tblBtn.className = 'px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100';
+      crdBtn.className = 'px-2.5 py-1 text-xs font-bold bg-slate-800 text-white';
+    }
   }
 
-  const modeLabel = window.location.protocol === 'file:' ? ' · 로컬 파일 모드' : '';
-  const statsLabel = agencyStats.overall && agencyStats.overall.count
-    ? ` · 기관 사정률 통계 ${agencyStats.overall.count}건` : '';
-  const awardLabel = awardsState.source && awardsState.source.rows
-    ? ` · 개찰 결과 ${awardsState.source.rows}건` : '';
-  document.getElementById('sub-status').textContent =
-    `기준 지역: ${serverData.my_city || '파주시'} · 최근 반영: ${serverData.updated_at || '아직 없음'}${statsLabel}${awardLabel}${modeLabel}`;
+  // 로그인 계정의 클라우드 데이터(서류함·내 투찰함·상태) 병합 및 맞춤 지역 반영
+  if (window.GoeAuth && typeof window.GoeAuth.loadUserSync === 'function') {
+    try {
+      const cloud = await window.GoeAuth.loadUserSync();
+      if (cloud && typeof cloud === 'object') {
+        let pushedNeeded = false;
+        const localFolder = loadFolderKeys();
+        const cloudFolder = Array.isArray(cloud.folder_keys) ? cloud.folder_keys.filter(Boolean) : [];
+        const mergedFolder = Array.from(new Set([...cloudFolder, ...localFolder]));
+        if (mergedFolder.length > cloudFolder.length) pushedNeeded = true;
+        try { localStorage.setItem(LS_FOLDER, JSON.stringify(mergedFolder)); } catch {}
+        const fBadge = document.getElementById('tab-folder-count');
+        if (fBadge) fBadge.textContent = String(mergedFolder.length);
+
+        const localBids = loadMyBids();
+        const cloudBids = Array.isArray(cloud.my_bids) ? cloud.my_bids.filter((b) => b && b.my_price) : [];
+        const bidsMap = new Map();
+        cloudBids.forEach((b) => bidsMap.set(b.bid_key || b.id, b));
+        localBids.forEach((b) => {
+          const k = b.bid_key || b.id;
+          const prev = bidsMap.get(k);
+          if (!prev || String(b.updated_at || '') > String(prev.updated_at || '')) {
+            bidsMap.set(k, b);
+            pushedNeeded = true;
+          }
+        });
+        const mergedBids = Array.from(bidsMap.values());
+        try { localStorage.setItem(LS_MY_BIDS, JSON.stringify(mergedBids)); } catch {}
+
+        const localStates = loadLocal(LS_STATE, {});
+        const cloudStates = (cloud.bid_states && typeof cloud.bid_states === 'object') ? cloud.bid_states : {};
+        const mergedStates = { ...cloudStates, ...localStates };
+        if (Object.keys(localStates).length > 0 && Object.keys(mergedStates).length > Object.keys(cloudStates).length) {
+          pushedNeeded = true;
+        }
+        try { localStorage.setItem(LS_STATE, JSON.stringify(mergedStates)); } catch {}
+
+        if (pushedNeeded && typeof window.GoeAuth.saveUserSync === 'function') {
+          window.GoeAuth.saveUserSync({ folder_keys: mergedFolder, my_bids: mergedBids, bid_states: mergedStates });
+        }
+      }
+    } catch (err) {
+      console.warn('클라우드 동기화 병합 중 오류:', err);
+    }
+  }
+
+  updateSubStatusBanner();
   syncLwltPreset(document.getElementById('c-lwlt').value);
   renderLwltHint();
   renderCalc();
@@ -2736,6 +2831,22 @@ if (window.addEventListener) {
     else if (window.location.hash === '#folder') switchView('folder');
     else switchView('list');
   });
+  window.addEventListener('goe-profile-updated', () => {
+    updateSubStatusBanner();
+    renderList();
+    renderFolderView();
+    showToast(`📍 기준 지역이 '${resolveActiveCity()}'(으)로 변경되었습니다.`);
+  });
+}
+const btnChangeCity = document.getElementById('btn-change-mycity');
+if (btnChangeCity) {
+  btnChangeCity.onclick = () => {
+    if (window.GoeAuth && typeof window.GoeAuth.openCityModal === 'function') {
+      window.GoeAuth.openCityModal();
+    } else {
+      showToast('로그인 후 주력 지역을 설정할 수 있습니다.');
+    }
+  };
 }
 
 init();

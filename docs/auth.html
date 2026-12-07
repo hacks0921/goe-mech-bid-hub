@@ -136,6 +136,24 @@
           <input id="s-phone" type="tel" required minlength="9" maxlength="20" placeholder="010-1234-5678" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600" />
         </div>
         <div>
+          <label for="s-region" class="block text-xs font-bold text-slate-700 mb-1">주력 지역 (경기도 시·군) *</label>
+          <select id="s-region" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-blue-600">
+            <option value="">경기도 전체 (기본)</option>
+            <option value="가평군">가평군</option><option value="고양시">고양시</option><option value="과천시">과천시</option>
+            <option value="광명시">광명시</option><option value="광주시">광주시</option><option value="구리시">구리시</option>
+            <option value="군포시">군포시</option><option value="김포시">김포시</option><option value="남양주시">남양주시</option>
+            <option value="동두천시">동두천시</option><option value="부천시">부천시</option><option value="성남시">성남시</option>
+            <option value="수원시">수원시</option><option value="시흥시">시흥시</option><option value="안산시">안산시</option>
+            <option value="안성시">안성시</option><option value="안양시">안양시</option><option value="양주시">양주시</option>
+            <option value="양평군">양평군</option><option value="여주시">여주시</option><option value="연천군">연천군</option>
+            <option value="오산시">오산시</option><option value="용인시">용인시</option><option value="의왕시">의왕시</option>
+            <option value="의정부시">의정부시</option><option value="이천시">이천시</option><option value="파주시" selected>파주시</option>
+            <option value="평택시">평택시</option><option value="포천시">포천시</option><option value="하남시">하남시</option>
+            <option value="화성시">화성시</option>
+          </select>
+          <p class="text-[11px] text-slate-400 mt-1">선택한 시·군 공고를 '관내 1순위'로 우선 정렬해 드립니다.</p>
+        </div>
+        <div>
           <label for="s-email" class="block text-xs font-bold text-slate-700 mb-1">이메일 *</label>
           <input id="s-email" type="email" required placeholder="name@company.co.kr" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600" />
         </div>
@@ -143,12 +161,37 @@
           <label for="s-pass" class="block text-xs font-bold text-slate-700 mb-1">비밀번호 (6자 이상) *</label>
           <input id="s-pass" type="password" required minlength="6" placeholder="6자 이상 입력" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600" />
         </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-xs text-slate-700 flex items-start gap-2">
+          <input id="s-agree-privacy" type="checkbox" required class="mt-0.5 rounded border-slate-400 text-blue-700" />
+          <label for="s-agree-privacy" class="leading-snug cursor-pointer">
+            <strong>[필수]</strong> 개인정보 수집·이용 및 투찰 참고용 면책 고지에 동의합니다.
+            <button type="button" id="btn-open-privacy" class="text-blue-700 underline ml-1 font-semibold">내용 보기</button>
+          </label>
+        </div>
         <button id="btn-signup-submit" type="submit" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold transition shadow-sm">
           회원가입 완료
         </button>
       </form>
     </section>
   </main>
+
+  <!-- 개인정보 수집·이용 및 면책 고지 모달 -->
+  <div id="privacy-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl text-xs text-slate-700 leading-relaxed">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h2 class="text-sm font-extrabold text-[#12305c]">개인정보 수집·이용 및 서비스 이용 고지</h2>
+        <button type="button" id="btn-close-privacy" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+      </div>
+      <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+        <p><strong>1. 수집 항목 및 목적:</strong> 이름, 회사명/소속, 전화번호, 주력 지역, 이메일 — 회원 식별, 관내 공고 맞춤 제공, 서비스 공지 및 요청·개선사항 답변 처리.</p>
+        <p><strong>2. 보유 및 파기:</strong> 회원 탈퇴 또는 관리자 삭제 시 지체 없이 파기합니다. 비밀번호는 단방향 암호화되어 관리자도 열람할 수 없습니다.</p>
+        <p><strong>3. 투찰 계산 면책 고지:</strong> 본 사이트에서 제공하는 추천 투찰가·예상 사정률·낙찰하한가·순공사원가 98% 계산 결과는 과거 개찰 통계에 기반한 참고 자료입니다. 실제 입찰 시 반드시 나라장터(G2B) 공고문의 최신 기초금액·A값·낙찰하한율·산정범위를 직접 확인하시기 바라며, 최종 투찰 금액 결정 및 낙찰·실격에 대한 법적 책임은 입찰자 본인에게 있습니다.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btn-accept-privacy" class="px-4 py-2 rounded-lg bg-[#12305c] text-white font-bold hover:bg-[#1e4680]">확인 및 동의</button>
+      </div>
+    </div>
+  </div>
 
   <footer class="site-footer">
     경기도교육청 기계설비 입찰 비서 · 안전한 Supabase Auth 기반 회원 관리
@@ -322,8 +365,29 @@ document.getElementById('s-phone').addEventListener('input', (e) => {
   else e.target.value = `${digits.slice(0, 3)}-${digits.slice(3, digits.length - 4)}-${digits.slice(-4)}`;
 });
 
+document.getElementById('btn-open-privacy').onclick = () => {
+  const m = document.getElementById('privacy-modal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+};
+document.getElementById('btn-close-privacy').onclick = () => {
+  const m = document.getElementById('privacy-modal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+};
+document.getElementById('btn-accept-privacy').onclick = () => {
+  document.getElementById('s-agree-privacy').checked = true;
+  const m = document.getElementById('privacy-modal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+};
+
 document.getElementById('form-signup').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!document.getElementById('s-agree-privacy').checked) {
+    showAlert('개인정보 수집·이용 및 투찰 참고용 면책 고지에 동의해 주세요.', 'err');
+    return;
+  }
   const sb = window.GoeAuth.getClient();
   if (!sb) {
     showAlert('먼저 docs/supabase-config.js에 Supabase URL과 Anon Key를 설정해 주세요.', 'err');
@@ -336,12 +400,13 @@ document.getElementById('form-signup').addEventListener('submit', async (e) => {
     const fullName = document.getElementById('s-name').value.trim();
     const company = document.getElementById('s-company').value.trim();
     const phone = document.getElementById('s-phone').value.trim();
+    const myCity = document.getElementById('s-region').value.trim();
     const email = document.getElementById('s-email').value.trim();
     const password = document.getElementById('s-pass').value;
     const { data, error } = await sb.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, company, phone } },
+      options: { data: { full_name: fullName, company, phone, my_city: myCity } },
     });
     if (error) throw error;
     if (data && data.session) {

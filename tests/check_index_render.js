@@ -13,21 +13,40 @@ assert.ok(homeHtml.includes('href="./guide.html"'), '메인 홈에 용어집(./g
 assert.ok(homeHtml.includes('공고 리스트') && homeHtml.includes('시뮬레이션') && homeHtml.includes('용어집'), '메인 홈 3대 카드 타이틀 누락');
 console.log('[ok] 메인 홈페이지(index.html) 3대 카드(공고 리스트·시뮬레이션·용어집) 검증');
 
-// 0-b) 시뮬레이션(docs/sim.html) 및 회원·요청개선·관리자 페이지 구문 검증
+// 0-b) 시뮬레이션(docs/sim.html) 및 회원·요청개선·관리자·가이드 검증
 const simHtml = fs.readFileSync(path.join(REPO, 'docs/sim.html'), 'utf8');
 const simScript = simHtml.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g, '');
 new Function(simScript);
 assert.ok(simHtml.includes('class="sim-layout"') && simHtml.includes('id="simOfficeFilter"'), '시뮬레이션 2단 분할·교육지원청 리스트박스 누락');
+assert.ok(simHtml.includes('Math.ceil(han * w)'), 'sim.html 원단위 올림(Math.ceil) 산식 누락');
+assert.ok(!simHtml.includes('Math.floor((P - A)'), 'sim.html 구식 원단위 내림 수식 잔존');
+assert.ok(simHtml.includes('id="sunganCost"') && simHtml.includes('id="histChart"') && simHtml.includes('id="simStickyBar"'), 'sim.html 순공사원가·히스토그램·스티키바 누락');
+assert.ok(simHtml.includes('면책 고지'), 'sim.html 면책 고지 누락');
 
+const guideHtml = fs.readFileSync(path.join(REPO, 'docs/guide.html'), 'utf8');
+assert.ok(guideHtml.includes('±3%') && guideHtml.includes('±2%'), 'guide.html ±3% / ±2% 법령 구분 표기 누락');
+
+const authClientSrc = fs.readFileSync(path.join(REPO, 'docs/auth-client.js'), 'utf8');
 new Function(fs.readFileSync(path.join(REPO, 'docs/supabase-config.js'), 'utf8'));
-new Function(fs.readFileSync(path.join(REPO, 'docs/auth-client.js'), 'utf8'));
+new Function(authClientSrc);
+assert.ok(
+  authClientSrc.includes('loadUserSync')
+    && authClientSrc.includes('saveUserSync')
+    && authClientSrc.includes('updateMyCity')
+    && authClientSrc.includes('mobile-bottom-nav'),
+  'auth-client.js 클라우드 동기화·지역 설정·모바일 하단 탭바 누락'
+);
+
 for (const page of ['docs/auth.html', 'docs/feedback.html', 'docs/admin.html']) {
   const pageHtml = fs.readFileSync(path.join(REPO, page), 'utf8');
   const pageScript = pageHtml.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g, '');
   new Function(pageScript);
   assert.ok(pageHtml.includes('href="./feedback.html"'), `${page}에 요청·개선 탭 누락`);
+  if (page === 'docs/auth.html') {
+    assert.ok(pageHtml.includes('id="s-agree-privacy"') && pageHtml.includes('id="s-region"'), 'auth.html 개인정보 동의 또는 주력 지역 선택 누락');
+  }
 }
-console.log('[ok] 시뮬레이션 · auth-client · auth/feedback/admin JS 구문 및 메뉴 검증');
+console.log('[ok] 시뮬레이션 · 가이드 · auth-client · auth/feedback/admin JS 구문 및 신규 기능 검증');
 
 // 공고 리스트(docs/v2.html) 전체 산식·렌더링 검증
 const html = fs.readFileSync(path.join(REPO, 'docs/v2.html'), 'utf8');

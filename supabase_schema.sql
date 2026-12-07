@@ -10,6 +10,9 @@ create table if not exists public.goe_profiles (
   full_name text not null default '',
   company text not null default '',
   phone text not null default '',
+  my_city text not null default '',
+  privacy_agreed_at timestamptz,
+  user_sync jsonb not null default '{}'::jsonb,
   role text not null default 'member' check (role in ('member', 'admin')),
   status text not null default 'active' check (status in ('active', 'suspended')),
   created_at timestamptz not null default now(),
@@ -80,13 +83,15 @@ begin
   select count(*) into v_existing_count from public.goe_profiles;
   v_role := case when v_existing_count = 0 then 'admin' else 'member' end;
 
-  insert into public.goe_profiles (id, email, full_name, company, phone, role, status, last_login_at)
+  insert into public.goe_profiles (id, email, full_name, company, phone, my_city, privacy_agreed_at, role, status, last_login_at)
   values (
     new.id,
     coalesce(new.email, ''),
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
     coalesce(new.raw_user_meta_data ->> 'company', ''),
     coalesce(new.raw_user_meta_data ->> 'phone', ''),
+    coalesce(new.raw_user_meta_data ->> 'my_city', ''),
+    now(),
     v_role,
     'active',
     now()

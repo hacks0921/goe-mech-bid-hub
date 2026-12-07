@@ -178,3 +178,232 @@ body {
   background: rgba(255, 255, 255, 0.3);
 }
 
+/* 상단 회원 드롭다운 메뉴 */
+.site-user-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.site-user-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.site-user-trigger:hover,
+.site-user-trigger.is-active {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.site-user-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 210px;
+  background: #ffffff;
+  color: var(--ink-main);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+  padding: 6px;
+  z-index: 60;
+  display: none;
+}
+
+.site-user-dropdown.open {
+  display: block;
+}
+
+.site-user-dropdown-head {
+  padding: 7px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  color: var(--ink-sub);
+}
+
+.site-user-dropdown-head strong {
+  display: block;
+  color: var(--ink-main);
+  font-size: 12.5px;
+}
+
+.site-user-dropdown a,
+.site-user-dropdown button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.site-user-dropdown a:hover,
+.site-user-dropdown button:hover {
+  background: var(--brand-sky);
+  color: var(--brand-navy);
+}
+
+.site-user-dropdown .is-danger {
+  color: #b91c1c;
+}
+
+.site-user-dropdown .is-danger:hover {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+/* 내 지역 설정 모달 */
+.goe-city-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(15, 23, 42, 0.52);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.goe-city-modal-backdrop.open {
+  display: flex;
+}
+
+.goe-city-modal {
+  background: #ffffff;
+  border-radius: 16px;
+  max-width: 420px;
+  width: 100%;
+  padding: 20px;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+  color: var(--ink-main);
+}
+
+.goe-city-modal h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--brand-navy);
+}
+
+.goe-city-modal p {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--ink-sub);
+  line-height: 1.5;
+}
+
+.goe-city-modal select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+  background: #ffffff;
+  color: var(--ink-main);
+}
+
+.goe-city-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.goe-city-btn-cancel {
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.goe-city-btn-save {
+  padding: 8px 16px;
+  border-radius: 9px;
+  border: 0;
+  background: var(--brand-navy);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 모바일 하단 고정 탭바 */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 68px;
+  }
+
+  .site-nav a:not([data-auth-injected="1"]) {
+    display: none;
+  }
+
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line-soft);
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .mobile-bottom-nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 2px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+
+  .mobile-bottom-nav a .mnav-ico {
+    font-size: 16px;
+    line-height: 1.1;
+  }
+
+  .mobile-bottom-nav a.is-active {
+    color: var(--brand-navy);
+    font-weight: 800;
+    background: var(--brand-sky);
+  }
+}
+
