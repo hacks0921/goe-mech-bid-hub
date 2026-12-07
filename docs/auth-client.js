@@ -69,7 +69,7 @@
       const user = sessData.session.user;
       const { data: prof } = await client
         .from('goe_profiles')
-        .select('id, email, full_name, company, role, status, created_at, last_login_at')
+        .select('id, email, full_name, company, phone, role, status, created_at, last_login_at')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -78,6 +78,7 @@
         email: user.email || '',
         full_name: (user.user_metadata && user.user_metadata.full_name) || '',
         company: (user.user_metadata && user.user_metadata.company) || '',
+        phone: (user.user_metadata && user.user_metadata.phone) || '',
         role: 'member',
         status: 'active',
       };

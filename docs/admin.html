@@ -77,6 +77,7 @@
               <tr>
                 <th class="px-4 py-2.5">이름</th>
                 <th class="px-4 py-2.5">회사명/소속</th>
+                <th class="px-4 py-2.5">전화번호</th>
                 <th class="px-4 py-2.5">이메일</th>
                 <th class="px-4 py-2.5">권한</th>
                 <th class="px-4 py-2.5">상태</th>
@@ -201,6 +202,7 @@ async function loadAdminData() {
       <tr class="hover:bg-slate-50">
         <td class="px-4 py-2.5 font-bold text-slate-900">${esc(u.full_name || '-')}</td>
         <td class="px-4 py-2.5 text-slate-700">${esc(u.company || '-')}</td>
+        <td class="px-4 py-2.5 font-mono text-slate-700 whitespace-nowrap">${esc(u.phone || '-')}</td>
         <td class="px-4 py-2.5 font-mono text-slate-600">${esc(u.email)}</td>
         <td class="px-4 py-2.5">${roleBadge}</td>
         <td class="px-4 py-2.5">${stBadge}</td>
