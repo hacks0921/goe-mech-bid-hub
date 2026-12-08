@@ -1,13 +1,13 @@
 window.__GOE_BID_DATA__ = {
-  "updated_at": "2026-12-08 17:45 KST",
+  "updated_at": "2026-12-09 05:58 KST",
   "my_city": "파주시",
   "neighbor_cities": [
     "고양시",
     "김포시"
   ],
-  "fetched_raw": 7203,
-  "matched_now": 148,
-  "total": 187,
+  "fetched_raw": 6638,
+  "matched_now": 141,
+  "total": 191,
   "items": [
     {
       "source_system": "G2B",
@@ -306,9 +306,9 @@ window.__GOE_BID_DATA__ = {
       "close_dt": "2026-12-14 10:00:00",
       "open_dt": "2026-12-14 11:00:00",
       "notice_dt": "2026-12-08 15:36:08",
-      "bssamt": 0,
+      "bssamt": 108911000,
       "presmpt_prce": 99010000,
-      "a_value": 0,
+      "a_value": 7470878,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (인접 시·군 소액)",
@@ -317,8 +317,24 @@ window.__GOE_BID_DATA__ = {
       "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01886598&bidPbancOrd=000",
-      "options": [],
-      "updated_at": "2026-12-08 17:45 KST",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 98166219
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 98557188
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 98948156
+        }
+      ],
+      "updated_at": "2026-12-09 05:58 KST",
       "is_closed": 0
     },
     {
@@ -330,9 +346,9 @@ window.__GOE_BID_DATA__ = {
       "close_dt": "2026-12-14 10:00:00",
       "open_dt": "2026-12-14 11:00:00",
       "notice_dt": "2026-12-08 15:50:41",
-      "bssamt": 0,
+      "bssamt": 176750000,
       "presmpt_prce": 160681819,
-      "a_value": 0,
+      "a_value": 12270239,
       "lwlt_rate": 89.745,
       "priority": 2,
       "priority_label": "2순위 (인접 시·군 소액)",
@@ -341,8 +357,24 @@ window.__GOE_BID_DATA__ = {
       "is_urgent": 0,
       "is_revised": 0,
       "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01888821&bidPbancOrd=000",
-      "options": [],
-      "updated_at": "2026-12-08 17:45 KST",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 159327416
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 159961913
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 160596410
+        }
+      ],
+      "updated_at": "2026-12-09 05:58 KST",
       "is_closed": 0
     },
     {
@@ -3343,6 +3375,166 @@ window.__GOE_BID_DATA__ = {
         }
       ],
       "updated_at": "2026-12-08 08:25 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01882428-000",
+      "title": "남양주양지초 교사동 화장실개선 기계설비공사",
+      "agency": "경기도교육청 경기도구리남양주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-14 11:00:00",
+      "open_dt": "2026-12-14 12:00:00",
+      "notice_dt": "2026-12-08 19:20:02",
+      "bssamt": 354781000,
+      "presmpt_prce": 322528181,
+      "a_value": 19785707,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882428&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 319312839
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 320586432
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 321860025
+        }
+      ],
+      "updated_at": "2026-12-09 05:58 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01882448-000",
+      "title": "화봉초 전관동 좌측 및 후관동 화장실개선 기계설비공사",
+      "agency": "경기도교육청 경기도구리남양주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-14 11:00:00",
+      "open_dt": "2026-12-14 12:00:00",
+      "notice_dt": "2026-12-08 19:23:56",
+      "bssamt": 267711000,
+      "presmpt_prce": 243373636,
+      "a_value": 14157194,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882448&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 240868158
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 241829187
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 242790216
+        }
+      ],
+      "updated_at": "2026-12-09 05:58 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01882458-000",
+      "title": "장승초 화장실개선 기계설비공사",
+      "agency": "경기도교육청 경기도구리남양주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-14 11:00:00",
+      "open_dt": "2026-12-14 12:00:00",
+      "notice_dt": "2026-12-08 19:27:14",
+      "bssamt": 242414000,
+      "presmpt_prce": 220376363,
+      "a_value": 14247514,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882458&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 218254087
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 219124305
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 219994522
+        }
+      ],
+      "updated_at": "2026-12-09 05:58 KST",
+      "is_closed": 0
+    },
+    {
+      "source_system": "G2B",
+      "bid_key": "G2B-R26BK01882464-000",
+      "title": "진건초 화장실개선 기계설비공사",
+      "agency": "경기도교육청 경기도구리남양주교육지원청",
+      "region": "경기도",
+      "close_dt": "2026-12-14 11:00:00",
+      "open_dt": "2026-12-14 12:00:00",
+      "notice_dt": "2026-12-08 19:30:54",
+      "bssamt": 296844000,
+      "presmpt_prce": 269858181,
+      "a_value": 16262862,
+      "lwlt_rate": 89.745,
+      "priority": 3,
+      "priority_label": "3순위 (2억 초과·광역)",
+      "contract_method": "제한",
+      "sector_tag": "가스설비",
+      "is_urgent": 0,
+      "is_revised": 0,
+      "detail_url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882464&bidPbancOrd=000",
+      "options": [
+        {
+          "label": "보수안",
+          "rate": 99.65,
+          "price": 267137996
+        },
+        {
+          "label": "표준안",
+          "rate": 100.05,
+          "price": 268203606
+        },
+        {
+          "label": "상단안",
+          "rate": 100.45,
+          "price": 269269217
+        }
+      ],
+      "updated_at": "2026-12-09 05:58 KST",
       "is_closed": 0
     },
     {
