@@ -18,7 +18,7 @@ import fetch_bids
 @pytest.fixture(autouse=True)
 def _stub_prtcpt_region_api(monkeypatch: pytest.MonkeyPatch) -> None:
     """참가가능지역 API 호출을 빈 결과 스텁으로 대체한다."""
-    monkeypatch.setattr(fetch_bids, "fetch_prtcpt_region_window", lambda **kwargs: {})
+    monkeypatch.setattr(fetch_bids, "fetch_prtcpt_region_window", lambda **kwargs: ({}, False))
     monkeypatch.setattr(fetch_bids, "fetch_prtcpt_region_detail", lambda **kwargs: [])
-    monkeypatch.setattr(web_app, "fetch_prtcpt_region_window", lambda **kwargs: {})
+    monkeypatch.setattr(web_app, "fetch_prtcpt_region_window", lambda **kwargs: ({}, False))
     monkeypatch.setattr(web_app, "fetch_prtcpt_region_detail", lambda **kwargs: [])

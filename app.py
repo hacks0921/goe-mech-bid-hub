@@ -46,6 +46,7 @@ from bid_core import (
     LWLT_UNDER_10EOK,
     MAIN_CATEGORY_ORDER,
     MY_REGION_GYEONGGI,
+    REGION_LIMIT_NATIONWIDE,
     REGION_LIMIT_ORDER,
     REGION_LIMIT_UNKNOWN,
     VAT_DIVISOR,
@@ -97,6 +98,8 @@ BSIS_RETRY_COOLDOWN_HOURS = int(os.environ.get("BSIS_RETRY_COOLDOWN_HOURS", "12"
 MAX_REGION_LOOKUPS = int(os.environ.get("MAX_REGION_LOOKUPS", "20") or 20)
 MAX_REGION_ATTEMPTS = int(os.environ.get("MAX_REGION_ATTEMPTS", "3") or 3)
 REGION_RETRY_COOLDOWN_HOURS = int(os.environ.get("REGION_RETRY_COOLDOWN_HOURS", "24") or 24)
+# 참가가능지역 구간 수집 전용 호출 한도
+MAX_REGION_WINDOW_CALLS = int(os.environ.get("MAX_REGION_WINDOW_CALLS", "30") or 30)
 
 _sync_lock = threading.Lock()
 _last_sync_info: dict[str, Any] = {
@@ -725,19 +728,23 @@ def sync_from_g2b(
                 raise G2BApiError(f"모든 업무구분 수집에 실패했습니다: {type_errors}")
 
             # 참가 가능 지역(지역제한) 정보를 조회 구간별로 한 번에 모은다.
-            for start_dt, end_dt in windows:
-                if api_budget["calls"] >= api_budget["max"]:
-                    break
-                region_by_key.update(
-                    fetch_prtcpt_region_window(
-                        session=session,
-                        api_key=api_key,
-                        start_dt=start_dt,
-                        end_dt=end_dt,
-                        logger=logger,
-                        api_budget=api_budget,
-                    )
+            region_windows = list(windows)
+            if len(region_windows) > 1:
+                offset = now_kst.hour % len(region_windows)
+                region_windows = region_windows[offset:] + region_windows[:offset]
+            region_budget: dict[str, int] = {"calls": 0, "max": MAX_REGION_WINDOW_CALLS}
+            region_complete = True
+            for start_dt, end_dt in region_windows:
+                collected, complete = fetch_prtcpt_region_window(
+                    session=session,
+                    api_key=api_key,
+                    start_dt=start_dt,
+                    end_dt=end_dt,
+                    logger=logger,
+                    api_budget=region_budget,
                 )
+                region_by_key.update(collected)
+                region_complete = region_complete and complete
 
             normalized_items: list[dict[str, Any]] = []
             for bid_type, item in matched:
@@ -787,6 +794,10 @@ def sync_from_g2b(
                     continue
                 if f"{ntce_no}-{ntce_ord}" in region_by_key:
                     normalized["region_limit_checked_at"] = now_iso
+                elif region_complete and normalized.get("region_limit_type") == REGION_LIMIT_UNKNOWN:
+                    # 구간을 끝까지 읽었는데 행이 없으면 지역제한 자체가 없는 공고다.
+                    normalized["region_limit_type"] = REGION_LIMIT_NATIONWIDE
+                    normalized["eligible_regions"] = []
                 normalized["is_closed"] = 1 if is_notice_closed(normalized["close_dt"], now_kst=now_kst) else 0
                 if lookup_done:
                     normalized["bsis_attempts"] = 1

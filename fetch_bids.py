@@ -89,6 +89,8 @@ BSIS_RETRY_COOLDOWN_HOURS = int(os.environ.get("BSIS_RETRY_COOLDOWN_HOURS", "12"
 MAX_REGION_LOOKUPS = int(os.environ.get("MAX_REGION_LOOKUPS", "40") or 40)
 MAX_REGION_ATTEMPTS = int(os.environ.get("MAX_REGION_ATTEMPTS", "3") or 3)
 REGION_RETRY_COOLDOWN_HOURS = int(os.environ.get("REGION_RETRY_COOLDOWN_HOURS", "24") or 24)
+# 참가가능지역 구간 수집 전용 호출 한도(공고 목록·기초금액 호출 예산을 잠식하지 않게 따로 둔다)
+MAX_REGION_WINDOW_CALLS = int(os.environ.get("MAX_REGION_WINDOW_CALLS", "30") or 30)
 # 실행 1회당 나라장터 API 호출 총 예산(일일 트래픽 한도 보호, 기본 40회/시간 ≒ 960회/일)
 MAX_API_CALLS_PER_RUN = int(os.environ.get("MAX_API_CALLS_PER_RUN", "80") or 80)
 COMPARE_KEYS: tuple[str, ...] = (
@@ -689,6 +691,7 @@ def collect_and_save(
     max_bsis_lookups: int = MAX_BSIS_LOOKUPS,
     max_bsis_refresh: int = MAX_BSIS_REFRESH_LOOKUPS,
     max_region_lookups: int = MAX_REGION_LOOKUPS,
+    max_region_window_calls: int = MAX_REGION_WINDOW_CALLS,
 ) -> dict[str, Any]:
     """나라장터 공고(공사·물품·용역)를 수집·정규화하고 변동 사항이 있으면 JSON 파일로 저장한다."""
     resolved_neighbors = neighbor_cities if neighbor_cities is not None else ["고양시", "김포시"]
@@ -782,19 +785,24 @@ def collect_and_save(
 
         # 참가 가능 지역(지역제한) 정보를 조회 구간별로 한 번에 모은다(업무구분 공통 오퍼레이션).
         region_by_key: dict[str, list[str]] = {}
-        for start_dt, end_dt in windows:
-            if api_budget["calls"] >= api_budget["max"]:
-                break
-            region_by_key.update(
-                fetch_prtcpt_region_window(
-                    session=session,
-                    api_key=api_key,
-                    start_dt=start_dt,
-                    end_dt=end_dt,
-                    logger=logger,
-                    api_budget=api_budget,
-                )
+        region_complete = True
+        region_windows = list(windows)
+        if len(region_windows) > 1:
+            # 예산이 모자랄 때 매번 같은 구간만 밀리지 않도록 실행 시각에 따라 구간 순서를 돌린다.
+            offset = now_kst.hour % len(region_windows)
+            region_windows = region_windows[offset:] + region_windows[:offset]
+        region_budget: dict[str, int] = {"calls": 0, "max": max_region_window_calls}
+        for start_dt, end_dt in region_windows:
+            collected, complete = fetch_prtcpt_region_window(
+                session=session,
+                api_key=api_key,
+                start_dt=start_dt,
+                end_dt=end_dt,
+                logger=logger,
+                api_budget=region_budget,
             )
+            region_by_key.update(collected)
+            region_complete = region_complete and complete
 
         old_payload, merged = load_existing_payload(data_path=data_path)
         bsis_lookups = 0
@@ -865,6 +873,10 @@ def collect_and_save(
                 ):
                     if existing and existing.get(key) not in (None, "", []):
                         normalized[key] = existing[key]
+                # 구간을 끝까지 다 읽었는데 행이 없으면 지역제한 자체가 없는 공고다.
+                if region_complete and normalized.get("region_limit_type") == REGION_LIMIT_UNKNOWN:
+                    normalized["region_limit_type"] = REGION_LIMIT_NATIONWIDE
+                    normalized["eligible_regions"] = []
 
             # 이전 실행에서 쌓인 재조회 횟수·시각을 이어받아 무한 재호출을 막는다.
             previous_attempts = parse_int((existing or {}).get("bsis_attempts"))
@@ -907,6 +919,13 @@ def collect_and_save(
             max_lookups=max_region_lookups,
             api_budget=api_budget,
             logger=logger,
+        )
+        logger.info(
+            "API 호출 사용: 공용 %d/%d · 지역제한 구간 %d/%d",
+            api_budget["calls"],
+            api_budget["max"],
+            region_budget["calls"],
+            region_budget["max"],
         )
 
     cleaned_items = finalize_items(merged, now_kst=now_kst)

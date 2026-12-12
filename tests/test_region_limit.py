@@ -7,6 +7,7 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -190,7 +191,8 @@ def test_참가가능지역_구간수집_응답파싱(monkeypatch: pytest.Monkey
         end_dt=datetime(2026, 12, 6, 0, 0, tzinfo=KST),
         logger=bid_core.configure_logger("test_region"),
     )
-    assert window == {"R26BK900011-000": ["파주시"], "R26BK900012-000": ["경기도"]}
+    assert window[0] == {"R26BK900011-000": ["파주시"], "R26BK900012-000": ["경기도"]}
+    assert window[1] is True
     assert calls and calls[0]["inqryDiv"] == "1"
 
 
@@ -208,7 +210,7 @@ def test_참가가능지역_조회실패시_빈결과로_계속(monkeypatch: pyt
         end_dt=datetime(2026, 12, 6, 0, 0, tzinfo=KST),
         logger=bid_core.configure_logger("test_region_fail"),
     )
-    assert window == {}
+    assert window == ({}, False)
 
 
 def test_지역제한_보완_미확인공고만_조회(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -267,6 +269,35 @@ def test_구스키마_공고는_미확인으로_보완() -> None:
     items = fetch_bids.finalize_items(merged, now_kst=datetime(2026, 12, 12, 10, 0, tzinfo=KST))
     assert items and items[0]["region_limit_type"] == REGION_LIMIT_UNKNOWN
     assert items[0]["eligible_regions"] == []
+
+
+def test_수집기_참가가능지역_정보를_공고에_반영(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """구간 수집으로 받은 참가가능지역 정보가 공고에 저장되고, 행이 없으면 전국이 된다."""
+    target = tmp_path / "data.json"
+    window = [raw for raw in [
+        _raw("R26BK900041", bidPrtcptLmtYn="Y", bidPrceCalclAYnAmt="1000000"),
+        _raw("R26BK900042", bidPrtcptLmtYn="Y", bidPrceCalclAYnAmt="1000000"),
+    ]]
+
+    def fake_window(**kwargs: Any) -> tuple[dict[str, list[str]], bool]:
+        return {"R26BK900041-000": ["파주시"]}, True
+
+    monkeypatch.setattr(fetch_bids, "fetch_prtcpt_region_window", fake_window)
+    with patch("fetch_bids.fetch_cnstwk_window", return_value=window), patch(
+        "fetch_bids.fetch_thng_window", return_value=[]
+    ), patch("fetch_bids.fetch_servc_window", return_value=[]), patch(
+        "fetch_bids.fetch_bsis_window", return_value={}
+    ):
+        payload = fetch_bids.collect_and_save(
+            api_key="k", data_path=target, sync_days=6, bid_types=["공사"]
+        )
+
+    items = {item["bid_key"]: item for item in payload["items"]}
+    assert items["G2B-R26BK900041-000"]["region_limit_type"] == REGION_LIMIT_CITY
+    assert items["G2B-R26BK900041-000"]["eligible_regions"] == ["파주시"]
+    # 구간을 끝까지 읽었는데 행이 없는 공고는 지역제한 없음(전국)으로 본다.
+    assert items["G2B-R26BK900042-000"]["region_limit_type"] == REGION_LIMIT_NATIONWIDE
+    assert payload["region_stats"]["by_type"][REGION_LIMIT_NATIONWIDE] == 1
 
 
 def test_지역제한_집계() -> None:

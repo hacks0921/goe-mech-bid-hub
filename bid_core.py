@@ -1175,10 +1175,15 @@ def _collect_prtcpt_region(
     params: dict[str, Any],
     logger: logging.Logger,
     api_budget: dict[str, int] | None = None,
-) -> dict[str, list[str]]:
-    """참가가능지역 API를 전 페이지 조회해 공고번호-차수별 지역명 목록으로 모은다."""
+) -> tuple[dict[str, list[str]], bool]:
+    """참가가능지역 API를 전 페이지 조회해 공고번호-차수별 지역명 목록으로 모은다.
+
+    두 번째 반환값은 전체 페이지를 끝까지 읽었는지(완전 수집 여부)다.
+    예산이 먼저 떨어지면 False가 되고, 그 구간의 '지역제한 없음' 판단에는 쓰지 않는다.
+    """
     result: dict[str, list[str]] = {}
     page = 1
+    complete = False
     while True:
         if api_budget is not None and api_budget.get("calls", 0) >= api_budget.get("max", 0):
             logger.warning("API 호출 예산을 모두 사용해 참가가능지역 조회를 멈춥니다.")
@@ -1201,6 +1206,7 @@ def _collect_prtcpt_region(
         body = response_obj.get("body") or {}
         items = extract_g2b_items(body)
         if not items:
+            complete = True
             break
         for item in items:
             ntce_no = str(item.get("bidNtceNo") or "").strip()
@@ -1213,9 +1219,10 @@ def _collect_prtcpt_region(
                 bucket.append(region_name)
         total_count = parse_int(body.get("totalCount"))
         if len(items) < API_PAGE_SIZE or (total_count and page * API_PAGE_SIZE >= total_count):
+            complete = True
             break
         page += 1
-    return result
+    return result, complete
 
 
 def fetch_prtcpt_region_window(
@@ -1225,12 +1232,13 @@ def fetch_prtcpt_region_window(
     end_dt: datetime,
     logger: logging.Logger,
     api_budget: dict[str, int] | None = None,
-) -> dict[str, list[str]]:
+) -> tuple[dict[str, list[str]], bool]:
     """기간 내 공고의 참가가능지역(지역제한) 정보를 한 번에 모은다.
 
     참가가능지역 오퍼레이션은 공고차수(bidNtceOrd)를 필수로 요구하는 경우가 있어,
     먼저 차수 없이 조회하고 실패하면 000차수(최초 공고)로 한 번 더 시도한다.
     끝내 실패하면 빈 맵을 돌려주고 공고 수집은 그대로 계속한다.
+    반환값은 (공고번호-차수별 지역명 목록, 구간 전체 수집 완료 여부)다.
     """
     base_params: dict[str, Any] = {
         "inqryDiv": "1",
@@ -1242,7 +1250,7 @@ def fetch_prtcpt_region_window(
         if ntce_ord:
             params["bidNtceOrd"] = ntce_ord
         try:
-            collected = _collect_prtcpt_region(session, api_key, params, logger, api_budget)
+            collected, complete = _collect_prtcpt_region(session, api_key, params, logger, api_budget)
         except G2BApiError as err:
             if err.is_auth_error:
                 raise
@@ -1254,14 +1262,16 @@ def fetch_prtcpt_region_window(
             continue
         if collected or ntce_ord:
             logger.info(
-                "참가가능지역 정보 %d건 확보 (%s ~ %s, 차수 %s)",
+                "참가가능지역 정보 %d건 확보 (%s ~ %s, 차수 %s, %s)",
                 len(collected),
                 base_params["inqryBgnDt"],
                 base_params["inqryEndDt"],
                 ntce_ord or "생략",
+                "완전" if complete else "부분(예산 한도)",
             )
-            return collected
-    return {}
+            # 차수를 지정해야만 응답하는 경우에는 000차수만 담기므로 '제한없음' 판단에 쓰지 않는다.
+            return collected, complete and not ntce_ord
+    return {}, False
 
 
 def fetch_prtcpt_region_detail(
@@ -1274,7 +1284,7 @@ def fetch_prtcpt_region_detail(
 ) -> list[str]:
     """공고 1건(차수)의 참가가능지역명 목록을 조회한다(조회구분 2)."""
     try:
-        collected = _collect_prtcpt_region(
+        collected, _complete = _collect_prtcpt_region(
             session,
             api_key,
             {
