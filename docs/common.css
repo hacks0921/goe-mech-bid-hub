@@ -68,9 +68,9 @@ body {
 .site-brand img {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
   display: block;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  /* 투명 배경 아이콘: 사각 타일 그림자 대신 캐릭터 실루엣에만 그림자가 지도록 */
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
 }
 
 .site-nav {
