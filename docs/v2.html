@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>공고 리스트 | 경기도교육청 기계설비 입찰 비서</title>
+<title>공고 리스트 | 경기도 입찰 허브</title>
+<meta name="description" content="경기도 전 기관(경기도교육청·지자체·공공기관)의 공사·물품·용역 입찰공고를 한곳에서 조회하고, 업종·기관·지역 필터로 골라 보는 무료 입찰 허브입니다." />
 <link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="stylesheet" href="./common.css">
@@ -89,8 +90,8 @@
     <div class="site-header-inner space-y-2.5">
       <div class="site-topbar">
         <a href="./index.html" class="site-brand">
-          <img src="./assets/brand-icon.svg" alt="경기도교육청 기계설비 입찰 비서 로고" />
-          <span>경기도교육청 기계설비 입찰 비서</span>
+          <img src="./assets/brand-icon.svg" alt="경기도 입찰 허브 로고" />
+          <span>경기도 입찰 허브</span>
         </a>
         <nav class="site-nav" aria-label="사이트 메뉴">
           <a href="./index.html">🏠 홈</a>
@@ -154,7 +155,7 @@
           <p class="text-xs text-slate-500">진행 중 공고</p>
           <p id="stat-open" class="text-xl font-bold text-slate-900 mt-0.5">-</p>
         </div>
-        <span class="text-xs px-2 py-1 rounded bg-slate-100 text-slate-600 font-semibold">기계·가스</span>
+        <span class="text-xs px-2 py-1 rounded bg-slate-100 text-slate-600 font-semibold">전 공종</span>
       </div>
       <div class="bg-white border border-blue-200 rounded-xl p-3 flex items-center justify-between">
         <div>
@@ -254,7 +255,7 @@
       <div class="flex items-center justify-between bg-slate-100/90 border-b border-slate-200 px-3.5 py-2">
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-slate-800">🔎 상세 조건검색</span>
-          <span class="text-[11px] text-slate-500 hidden sm:inline">업종 · 관할지원청 · 공고속성 · 마감기간 · 결과내 재검색</span>
+          <span class="text-[11px] text-slate-500 hidden sm:inline">공고 구분 · 업종 · 기관구분 · 관할지원청 · 공고속성 · 마감기간 / 고른 조건은 이 브라우저에 자동 저장됩니다</span>
         </div>
         <button id="btn-toggle-cond" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900">
           조건표 접기 ▴
@@ -265,7 +266,34 @@
         <table class="w-full border-collapse info-cond-table">
           <tbody>
             <tr>
-              <th>업종(공종)</th>
+              <th>공고 구분</th>
+              <td>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <button type="button" data-type-chip="ALL" class="px-2 py-0.5 rounded text-xs font-bold bg-slate-800 text-white">전체</button>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-type-box="공사" class="rounded border-slate-300 text-blue-700" /><span>공사</span><span class="text-[11px] text-slate-400" data-type-count="공사"></span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-type-box="물품" class="rounded border-slate-300 text-blue-700" /><span>물품</span><span class="text-[11px] text-slate-400" data-type-count="물품"></span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-type-box="용역" class="rounded border-slate-300 text-blue-700" /><span>용역</span><span class="text-[11px] text-slate-400" data-type-count="용역"></span></label>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th>업종(대분류)</th>
+              <td>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <button type="button" data-cat-chip="ALL" class="px-2 py-0.5 rounded text-xs font-bold bg-blue-700 text-white">전체 업종</button>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-cat-box="기계설비" class="rounded border-slate-300 text-blue-700" /><span>기계설비</span><span class="text-[11px] text-slate-400" data-cat-count="기계설비"></span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-cat-box="전기" class="rounded border-slate-300 text-blue-700" /><span>전기</span><span class="text-[11px] text-slate-400" data-cat-count="전기"></span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-cat-box="통신" class="rounded border-slate-300 text-blue-700" /><span>통신</span><span class="text-[11px] text-slate-400" data-cat-count="통신"></span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-cat-box="소방" class="rounded border-slate-300 text-blue-700" /><span>소방</span><span class="text-[11px] text-slate-400" data-cat-count="소방"></span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-cat-box="건축·토목" class="rounded border-slate-300 text-blue-700" /><span>건축·토목</span><span class="text-[11px] text-slate-400" data-cat-count="건축·토목"></span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-cat-box="조경·기타" class="rounded border-slate-300 text-blue-700" /><span>조경·기타</span><span class="text-[11px] text-slate-400" data-cat-count="조경·기타"></span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-cat-box="물품" class="rounded border-slate-300 text-blue-700" /><span>물품</span><span class="text-[11px] text-slate-400" data-cat-count="물품"></span></label>
+                  <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" data-cat-box="용역" class="rounded border-slate-300 text-blue-700" /><span>용역</span><span class="text-[11px] text-slate-400" data-cat-count="용역"></span></label>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <th>세부 공종<br /><span class="text-[10px] font-normal text-slate-400">기계설비 한정</span></th>
               <td>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                   <button type="button" data-sector-chip="ALL" class="px-2 py-0.5 rounded text-xs font-bold bg-blue-700 text-white">기계가스[전체]</button>
@@ -286,6 +314,12 @@
                     <option value="1">1순위 (관내 소액 · 2.2억 이하)</option>
                     <option value="2">2순위 (인접·도내 소액)</option>
                     <option value="3">3순위 (2.2억 초과 · 광역)</option>
+                  </select>
+                  <select id="agency-group-filter" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white">
+                    <option value="">기관구분: 전체</option>
+                    <option value="경기도교육청">경기도교육청 (본청·지원청·학교)</option>
+                    <option value="경기도·지자체">경기도·지자체 (도청·시군청)</option>
+                    <option value="기타 경기도 기관">기타 경기도 기관 (공사·공단·출연기관)</option>
                   </select>
                   <select id="agency-filter" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white">
                     <option value="">관할 교육지원청: 전체 (25개 지원청·본청)</option>
@@ -361,7 +395,7 @@
           <span class="px-2.5 py-1.5 bg-slate-200 text-slate-700 text-xs font-semibold whitespace-nowrap">결과내검색</span>
         </div>
         <button id="btn-reset-filter" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 whitespace-nowrap">
-          초기화
+          전체 초기화
         </button>
       </div>
     </section>
@@ -577,11 +611,28 @@ const LS_STATE = 'goe_bid_state_v1';
 const LS_MANUAL = 'goe_bid_manual_v1';
 const LS_MY_BIDS = 'goe_my_bids_v1';
 const LS_FOLDER = 'goe_bid_folder_v1';
+const LS_FILTERS = 'goe_bid_filters_v2';
 const SMALL_BID_LIMIT = 220000000;
 const STANDARD_RATE = 100.05;
 // 순공사원가 98% 규정: 국가계약법 §10③ · 지방계약법 §13④ — 예정가격 100억 원 미만 공사
 const SUNGAN_RATIO = 0.98;
 const PRESUMPTIVE_LIMIT = 10000000000;
+
+// ---------- 전 공종·전 기관 분류 상수 (bid_core.py와 같은 기준) ----------
+const BID_TYPES = ['공사', '물품', '용역'];
+const MAIN_CATEGORIES = ['기계설비', '전기', '통신', '소방', '건축·토목', '조경·기타', '물품', '용역'];
+const AGENCY_GROUPS = ['경기도교육청', '경기도·지자체', '기타 경기도 기관'];
+const GYEONGGI_CITIES = ['수원시', '성남시', '의정부시', '안양시', '부천시', '광명시', '평택시', '안산시', '고양시', '과천시', '구리시', '남양주시', '오산시', '시흥시', '군포시', '의왕시', '하남시', '용인시', '파주시', '이천시', '안성시', '김포시', '화성시', '광주시', '양주시', '포천시', '동두천시', '여주시', '연천군', '가평군', '양평군'];
+const OTHER_REGION_TOKENS = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시', '세종특별자치시', '강원특별자치도', '충청북도', '충청남도', '전북특별자치도', '전라남도', '전라북도', '경상북도', '경상남도', '제주특별자치도'];
+const MAIN_CATEGORY_KEYWORDS = {
+  기계설비: [['기계설비', 5], ['기계가스', 5], ['기계공사', 3], ['가스설비', 2], ['가스배관', 2], ['냉난방', 2], ['공조', 2], ['보일러', 2], ['환기', 2], ['저수조', 2], ['급탕', 2], ['에어컨', 2], ['ghp', 2], ['ehp', 2], ['급수', 1], ['배관', 1], ['위생', 1], ['가스', 1]],
+  소방: [['소방', 3], ['스프링클러', 3], ['화재', 2], ['소화', 2], ['경보설비', 2]],
+  전기: [['전기공사', 3], ['전기설비', 3], ['수배전', 3], ['변압기', 2], ['태양광', 2], ['전기', 1], ['배전', 1], ['조명', 1], ['전력', 1], ['충전', 1], ['발전', 1]],
+  통신: [['통신공사', 3], ['정보통신', 3], ['cctv', 2], ['네트워크', 2], ['통신', 1], ['방송', 1], ['무선', 1], ['출입통제', 1], ['lan', 1]],
+  '건축·토목': [['건축', 2], ['신축', 2], ['증축', 2], ['개축', 2], ['리모델링', 2], ['토목', 2], ['상하수도', 2], ['도로', 1], ['하천', 1], ['교량', 1], ['오수', 1], ['우수', 1], ['포장', 1], ['옹벽', 1], ['배수', 1], ['단열', 1], ['지붕', 1], ['창호', 1], ['방수', 1], ['도장', 1], ['보수', 1], ['철거', 1], ['해체', 1]],
+  '조경·기타': [['조경', 3], ['수목', 2], ['식재', 2], ['잔디', 2], ['정원', 2], ['운동장', 2], ['우레탄', 2], ['트랙', 1], ['펜스', 1], ['휀스', 1], ['담장', 1], ['조형물', 1]],
+};
+const MAIN_CATEGORY_ORDER = ['기계설비', '소방', '전기', '통신', '건축·토목', '조경·기타'];
 
 const showToast = (msg) => {
   const el = document.getElementById('toast');
@@ -699,6 +750,55 @@ function inferContractMethod(item) {
 
 function inferUrgent(item) {
   return Boolean(item.is_urgent || String(item.title || '').includes('긴급'));
+}
+
+// ---------- 전 공종·전 기관 필터용 추론 (서버가 채운 필드 우선, 구 데이터는 제목으로 추론) ----------
+function inferBidType(item) {
+  const raw = String(item.bid_type || '').trim();
+  if (BID_TYPES.includes(raw)) return raw;
+  const category = String(item.main_category || '').trim();
+  if (category === '물품' || category === '용역') return category;
+  return '공사';
+}
+
+function inferMainCategory(item) {
+  const raw = String(item.main_category || '').trim();
+  if (MAIN_CATEGORIES.includes(raw)) return raw;
+  const bidType = inferBidType(item);
+  if (bidType === '물품') return '물품';
+  if (bidType === '용역') return '용역';
+  const text = `${item.title || ''} ${item.main_cnstty || ''}`.toLowerCase();
+  let best = '';
+  let bestScore = 0;
+  MAIN_CATEGORY_ORDER.forEach((category) => {
+    const score = MAIN_CATEGORY_KEYWORDS[category].reduce(
+      (sum, [keyword, weight]) => sum + (text.includes(keyword) ? weight : 0),
+      0
+    );
+    if (score > bestScore) { bestScore = score; best = category; }
+  });
+  return best || '조경·기타';
+}
+
+function inferAgencyGroup(item) {
+  const raw = String(item.agency_group || '').trim();
+  if (AGENCY_GROUPS.includes(raw)) return raw;
+  const compact = String(item.agency || '').replace(/\s+/g, '');
+  if (!compact) return '';
+  if (OTHER_REGION_TOKENS.some((token) => compact.includes(token))) return '';
+  if (compact.includes('경기도교육청') || compact.includes('경기도교육감') || compact.includes('교육청') || compact.includes('교육지원청')) {
+    return '경기도교육청';
+  }
+  if (['경기도청', '경기도의회', '경기도소방', '경기도경찰', '경기도재난'].some((token) => compact.includes(token))) {
+    return '경기도·지자체';
+  }
+  if (GYEONGGI_CITIES.some((city) => compact.includes(`${city}청`) || compact.includes(`${city}의회`))) {
+    return '경기도·지자체';
+  }
+  if (compact.includes('경기도') || compact.startsWith('경기') || GYEONGGI_CITIES.some((city) => compact.includes(city))) {
+    return '기타 경기도 기관';
+  }
+  return '';
 }
 
 // YYYY-MM-DD HH:MM:SS -> YY.MM.DD / (HH:MM) 인포21C 형식 포맷
@@ -848,6 +948,8 @@ const openSunganPanels = new Set();
 const expandedRows = new Set(); // 테이블 뷰에서 상세 분석을 펼친 공고 키
 const selectedKeys = new Set(); // 체크박스로 선택한 공고 키
 const selectedSectors = new Set(); // 선택된 세부 업종 (비어 있으면 전체)
+const selectedTypes = new Set(); // 선택된 공고 구분(공사·물품·용역)
+const selectedCategories = new Set(); // 선택된 대분류 업종
 let listMode = 'table'; // 'table' (인포21C형 기본) | 'card' (상세 카드형)
 let currentPage = 1;
 let lastFilteredItems = [];
@@ -868,6 +970,116 @@ function saveFolderKeys(keys) {
 function updateSelectedBadge() {
   const el = document.getElementById('sel-count-badge');
   if (el) el.textContent = `(${selectedKeys.size})`;
+}
+
+// ---------- 필터 상태(localStorage) 저장·복원 ----------
+function readFilterField(id, kind) {
+  const el = document.getElementById(id);
+  if (!el) return kind === 'check' ? false : '';
+  return kind === 'check' ? Boolean(el.checked) : String(el.value || '');
+}
+
+function collectFilterState() {
+  return {
+    types: Array.from(selectedTypes),
+    categories: Array.from(selectedCategories),
+    sectors: Array.from(selectedSectors),
+    prio: readFilterField('prio'),
+    agencyGroup: readFilterField('agency-group-filter'),
+    agency: readFilterField('agency-filter'),
+    status: readFilterField('st'),
+    suui: readFilterField('f-suui', 'check'),
+    jehan: readFilterField('f-jehan', 'check'),
+    urgent: readFilterField('f-urgent', 'check'),
+    hasBss: readFilterField('f-has-bss', 'check'),
+    hasAval: readFilterField('f-has-aval', 'check'),
+    revised: readFilterField('f-revised', 'check'),
+    dateField: readFilterField('date-field'),
+    dateFrom: readFilterField('date-from'),
+    dateTo: readFilterField('date-to'),
+    hideClosed: readFilterField('hide-closed', 'check'),
+    pageSize: readFilterField('page-size'),
+    sortBy: readFilterField('sort-by'),
+  };
+}
+
+function saveFilterState() {
+  try {
+    localStorage.setItem(LS_FILTERS, JSON.stringify(collectFilterState()));
+  } catch {
+    // 저장소가 막힌 환경(사생활 보호 모드 등)에서는 조용히 넘어간다.
+  }
+}
+
+function clearFilterState() {
+  try { localStorage.removeItem(LS_FILTERS); } catch {}
+}
+
+function setFilterField(id, value, kind) {
+  const el = document.getElementById(id);
+  if (!el || value === undefined || value === null) return;
+  if (kind === 'check') el.checked = Boolean(value);
+  else el.value = value;
+}
+
+function syncChipBoxes(selector, selectedSet) {
+  document.querySelectorAll(selector).forEach((box) => {
+    const key = box.getAttribute('data-type-box') || box.getAttribute('data-cat-box') || box.getAttribute('data-sector-box');
+    box.checked = Boolean(key && selectedSet.has(key));
+  });
+}
+
+function restoreFilterState() {
+  const saved = loadLocal(LS_FILTERS, null);
+  if (!saved || typeof saved !== 'object') return false;
+  selectedTypes.clear();
+  selectedCategories.clear();
+  selectedSectors.clear();
+  (Array.isArray(saved.types) ? saved.types : []).forEach((value) => { if (BID_TYPES.includes(value)) selectedTypes.add(value); });
+  (Array.isArray(saved.categories) ? saved.categories : []).forEach((value) => { if (MAIN_CATEGORIES.includes(value)) selectedCategories.add(value); });
+  (Array.isArray(saved.sectors) ? saved.sectors : []).forEach((value) => selectedSectors.add(String(value)));
+  setFilterField('prio', saved.prio || '');
+  setFilterField('agency-group-filter', saved.agencyGroup || '');
+  if (saved.agency) setFilterField('agency-filter', saved.agency);
+  setFilterField('st', saved.status || '');
+  setFilterField('f-suui', saved.suui, 'check');
+  setFilterField('f-jehan', saved.jehan, 'check');
+  setFilterField('f-urgent', saved.urgent, 'check');
+  setFilterField('f-has-bss', saved.hasBss, 'check');
+  setFilterField('f-has-aval', saved.hasAval, 'check');
+  setFilterField('f-revised', saved.revised, 'check');
+  setFilterField('date-field', saved.dateField || 'close');
+  setFilterField('date-from', saved.dateFrom || '');
+  setFilterField('date-to', saved.dateTo || '');
+  setFilterField('hide-closed', saved.hideClosed === undefined ? true : saved.hideClosed, 'check');
+  setFilterField('page-size', saved.pageSize || '30');
+  setFilterField('sort-by', saved.sortBy || 'default');
+  syncChipBoxes('[data-type-box]', selectedTypes);
+  syncChipBoxes('[data-cat-box]', selectedCategories);
+  syncChipBoxes('[data-sector-box]', selectedSectors);
+  return true;
+}
+
+function updateFilterCounts(items) {
+  const openItems = (items || []).filter((item) => !item.is_closed_now);
+  const byType = new Map();
+  const byCategory = new Map();
+  openItems.forEach((item) => {
+    byType.set(item.bid_type_label, (byType.get(item.bid_type_label) || 0) + 1);
+    byCategory.set(item.main_category_label, (byCategory.get(item.main_category_label) || 0) + 1);
+  });
+  BID_TYPES.forEach((type) => {
+    const count = byType.get(type) || 0;
+    document.querySelectorAll(`[data-type-count="${type}"]`).forEach((el) => {
+      el.textContent = count ? `(${count})` : '';
+    });
+  });
+  MAIN_CATEGORIES.forEach((category) => {
+    const count = byCategory.get(category) || 0;
+    document.querySelectorAll(`[data-cat-count="${category}"]`).forEach((el) => {
+      el.textContent = count ? `(${count})` : '';
+    });
+  });
 }
 
 // ---------- 내 투찰함(localStorage) ----------
@@ -940,6 +1152,8 @@ const fmtPct = (share) => `${(Number(share || 0) * 100).toFixed(1)}%`;
 function agencyBadgeHtml(item) {
   const overall = agencyStats.overall;
   if (!item.agency || !overall || !overall.count) return '';
+  // 경기도교육청 관할이 아닌 기관(지자체·공공기관)은 교육청 개찰 통계를 붙이지 않는다.
+  if (!resolveAgencyKey(item.agency)) return '';
   const { stats } = agencyStatsFor(item.agency);
   const open = openAgencyPanels.has(item.bid_key);
   let label;
@@ -1233,8 +1447,9 @@ function renderCardItem(n, myBidKeys, folderKeySet) {
       </div>
       <h3 class="font-bold text-slate-900 text-base">${escapeHtml(n.title)}</h3>
       <div class="text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
-        <span><strong>기관:</strong> ${escapeHtml(n.agency)}</span>
-        <span><strong>업종:</strong> 기계가스[대] · ${escapeHtml(n.sector_label)}</span>
+        <span><strong>구분:</strong> ${escapeHtml(n.bid_type_label)} · ${escapeHtml(n.main_category_label)}</span>
+        <span><strong>기관:</strong> ${escapeHtml(n.agency)}${n.agency_group_label ? ` (${escapeHtml(n.agency_group_label)})` : ''}</span>
+        <span><strong>세부 공종:</strong> ${escapeHtml(n.sector_label)}</span>
         <span><strong>지역:</strong> ${escapeHtml(n.region)}</span>
         <span><strong>마감:</strong> ${escapeHtml(n.close_dt || '-')}</span>
         <span><strong>기초:</strong> ${formatWon(n.bssamt)} (A값 ${formatWon(n.a_value)} · 하한 ${escapeHtml(n.lwlt_rate)}%)</span>
@@ -1338,8 +1553,9 @@ function renderInfoTableView(pageItems, startIndex, myBidKeys, folderKeySet) {
           ${escapeHtml(noticeInfo.date)}
         </td>
         <td class="text-center whitespace-nowrap text-[11px] text-slate-700">
-          <div>기계가스[대]</div>
-          <div class="mt-0.5 inline-flex items-center gap-0.5 text-rose-700 font-semibold"><span class="ibadge-main">주</span><span>${escapeHtml(shortSector)}</span></div>
+          <div><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${escapeHtml(n.bid_type_label)}</span></div>
+          <div class="mt-0.5 inline-flex items-center gap-0.5 text-rose-700 font-semibold"><span class="ibadge-main">주</span><span>${escapeHtml(n.main_category_label)}</span></div>
+          ${String(n.main_category_label) === '기계설비' ? `<div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(shortSector)}</div>` : ''}
         </td>
         <td class="text-center whitespace-nowrap text-xs ${n.priority === 1 ? 'font-bold text-blue-800' : 'text-slate-700'}">
           ${escapeHtml(shortRegion)}
@@ -1460,12 +1676,14 @@ function updateSubStatusBanner() {
   const el = document.getElementById('sub-status');
   if (!el) return;
   const modeLabel = window.location.protocol === 'file:' ? ' · 로컬 파일 모드' : '';
+  const scopeLabel = serverData.scope === 'gyeonggi'
+    ? ` · 경기도 전 기관·전 공종 ${(serverData.items || []).length}건` : '';
   const statsLabel = agencyStats.overall && agencyStats.overall.count
     ? ` · 기관 사정률 통계 ${agencyStats.overall.count}건` : '';
   const awardLabel = awardsState.source && awardsState.source.rows
     ? ` · 개찰 결과 ${awardsState.source.rows}건` : '';
   el.textContent =
-    `기준 지역: ${resolveActiveCity()} · 최근 반영: ${serverData.updated_at || '아직 없음'}${statsLabel}${awardLabel}${modeLabel}`;
+    `기준 지역: ${resolveActiveCity()} · 최근 반영: ${serverData.updated_at || '아직 없음'}${scopeLabel}${statsLabel}${awardLabel}${modeLabel}`;
 }
 
 function buildEnrichedAllItems() {
@@ -1501,6 +1719,9 @@ function buildEnrichedAllItems() {
       sector_label: sectorLabel,
       contract_tag: contractTag,
       is_urgent_now: inferUrgent(it),
+      bid_type_label: inferBidType(it),
+      main_category_label: inferMainCategory(it),
+      agency_group_label: inferAgencyGroup(it),
       bid_status: st.status || 'TODO',
       memo: st.memo !== undefined ? st.memo : (it.memo || ''),
       sungan: st.sungan && Number(st.sungan.cost) > 0
@@ -1538,6 +1759,7 @@ function renderList() {
 
   const openItems = allItems.filter((x) => !x.is_closed_now);
   itemsByKey = new Map(allItems.map((x) => [x.bid_key, x]));
+  updateFilterCounts(allItems);
   document.getElementById('stat-open').textContent = `${openItems.length}건`;
   document.getElementById('stat-p1').textContent = `${openItems.filter((x) => x.priority === 1).length}건`;
   document.getElementById('stat-p2').textContent = `${openItems.filter((x) => x.priority === 2).length}건`;
@@ -1546,6 +1768,7 @@ function renderList() {
   const q = document.getElementById('q').value.trim().toLowerCase();
   const qSub = (document.getElementById('q-sub').value || '').trim().toLowerCase();
   const prio = document.getElementById('prio').value;
+  const agencyGroupFilter = (document.getElementById('agency-group-filter').value || '').trim();
   const agencyFilter = (document.getElementById('agency-filter').value || '').trim();
   const stFilter = document.getElementById('st').value;
   const hideClosed = document.getElementById('hide-closed').checked;
@@ -1561,8 +1784,11 @@ function renderList() {
 
   const filtered = allItems.filter((n) => {
     if (hideClosed && n.is_closed_now) return false;
+    if (selectedTypes.size > 0 && !selectedTypes.has(n.bid_type_label)) return false;
+    if (selectedCategories.size > 0 && !selectedCategories.has(n.main_category_label)) return false;
     if (selectedSectors.size > 0 && !selectedSectors.has(n.sector_label)) return false;
     if (prio && String(n.priority) !== prio) return false;
+    if (agencyGroupFilter && n.agency_group_label !== agencyGroupFilter) return false;
     if (agencyFilter) {
       const k = resolveAgencyKey(n.agency) || '기타기관';
       if (k !== agencyFilter) return false;
@@ -1643,7 +1869,7 @@ function exportItemsToExcelCsv(targetItems, filePrefix) {
     return;
   }
   const headers = [
-    '번호', '공고번호', '공고명', '발주기관', '지역', '업종분류', '계약방식',
+    '번호', '공고번호', '공고명', '발주기관', '지역', '구분', '업종', '세부공종', '계약방식', '기관구분',
     '기초금액(원)', 'A값(원)', '낙찰하한율(%)', '보수안(99.65%)', '표준안(100.05%)', '상단안(100.45%)',
     '투찰마감일시', '입력일', '투찰상태', '메모', '원문링크',
   ];
@@ -1663,8 +1889,11 @@ function exportItemsToExcelCsv(targetItems, filePrefix) {
       n.title || '',
       n.agency || '',
       n.region || '',
+      n.bid_type_label || inferBidType(n),
+      n.main_category_label || inferMainCategory(n),
       n.sector_label || inferSectorTag(n),
       n.contract_tag || inferContractMethod(n),
+      n.agency_group_label || inferAgencyGroup(n),
       n.bssamt || 0,
       n.a_value || 0,
       n.lwlt_rate || '',
@@ -1801,6 +2030,25 @@ document.addEventListener('click', (e) => {
     selectedSectors.clear();
     document.querySelectorAll('[data-sector-box]').forEach((cb) => { cb.checked = false; });
     currentPage = 1;
+    saveFilterState();
+    renderList();
+    return;
+  }
+  const typeAllBtn = e.target.closest('[data-type-chip="ALL"]');
+  if (typeAllBtn) {
+    selectedTypes.clear();
+    document.querySelectorAll('[data-type-box]').forEach((cb) => { cb.checked = false; });
+    currentPage = 1;
+    saveFilterState();
+    renderList();
+    return;
+  }
+  const catAllBtn = e.target.closest('[data-cat-chip="ALL"]');
+  if (catAllBtn) {
+    selectedCategories.clear();
+    document.querySelectorAll('[data-cat-box]').forEach((cb) => { cb.checked = false; });
+    currentPage = 1;
+    saveFilterState();
     renderList();
     return;
   }
@@ -1962,6 +2210,27 @@ document.addEventListener('change', (e) => {
     if (sectorBox.checked) selectedSectors.add(sec);
     else selectedSectors.delete(sec);
     currentPage = 1;
+    saveFilterState();
+    renderList();
+    return;
+  }
+  const typeBox = e.target.closest('[data-type-box]');
+  if (typeBox) {
+    const type = typeBox.getAttribute('data-type-box');
+    if (typeBox.checked) selectedTypes.add(type);
+    else selectedTypes.delete(type);
+    currentPage = 1;
+    saveFilterState();
+    renderList();
+    return;
+  }
+  const catBox = e.target.closest('[data-cat-box]');
+  if (catBox) {
+    const category = catBox.getAttribute('data-cat-box');
+    if (catBox.checked) selectedCategories.add(category);
+    else selectedCategories.delete(category);
+    currentPage = 1;
+    saveFilterState();
     renderList();
     return;
   }
@@ -2564,6 +2833,7 @@ async function init() {
   buildAgencyIndex();
   buildAwardIndex();
   populateAgencyDropdown();
+  restoreFilterState();
   saveFolderKeys(loadFolderKeys());
 
   // 화면 폭이 좁은 모바일에서는 초기 뷰를 카드로 자동 최적화
@@ -2667,8 +2937,9 @@ document.getElementById('btn-toggle-cond').onclick = () => {
 };
 
 document.getElementById('btn-reset-filter').onclick = () => {
-  ['q', 'q-sub', 'prio', 'agency-filter', 'st', 'date-from', 'date-to'].forEach((id) => {
-    document.getElementById(id).value = '';
+  ['q', 'q-sub', 'prio', 'agency-group-filter', 'agency-filter', 'st', 'date-from', 'date-to'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
   });
   ['f-suui', 'f-jehan', 'f-urgent', 'f-has-bss', 'f-has-aval', 'f-revised'].forEach((id) => {
     document.getElementById(id).checked = false;
@@ -2676,10 +2947,15 @@ document.getElementById('btn-reset-filter').onclick = () => {
   document.getElementById('hide-closed').checked = true;
   document.getElementById('sort-by').value = 'default';
   selectedSectors.clear();
+  selectedTypes.clear();
+  selectedCategories.clear();
   document.querySelectorAll('[data-sector-box]').forEach((cb) => { cb.checked = false; });
+  document.querySelectorAll('[data-type-box]').forEach((cb) => { cb.checked = false; });
+  document.querySelectorAll('[data-cat-box]').forEach((cb) => { cb.checked = false; });
+  clearFilterState();
   currentPage = 1;
   renderList();
-  showToast('검색 조건을 초기화했습니다.');
+  showToast('검색 조건을 모두 초기화했습니다.');
 };
 
 document.getElementById('btn-add-folder').onclick = () => {
@@ -2697,7 +2973,7 @@ document.getElementById('btn-export-excel').onclick = () => {
   const targets = selectedKeys.size > 0
     ? lastFilteredItems.filter((it) => selectedKeys.has(it.bid_key))
     : lastFilteredItems;
-  exportItemsToExcelCsv(targets, '경기도교육청-기계설비-입찰리스트');
+  exportItemsToExcelCsv(targets, '경기도-입찰공고-리스트');
 };
 
 document.getElementById('btn-print-list').onclick = () => {
@@ -2778,10 +3054,14 @@ document.getElementById('add-form').addEventListener('submit', (e) => {
 
 ['q', 'q-sub'].forEach((id) => document.getElementById(id).addEventListener('input', () => { currentPage = 1; renderList(); }));
 [
-  'prio', 'agency-filter', 'st', 'hide-closed', 'f-suui', 'f-jehan',
+  'prio', 'agency-group-filter', 'agency-filter', 'st', 'hide-closed', 'f-suui', 'f-jehan',
   'f-urgent', 'f-has-bss', 'f-has-aval', 'f-revised', 'date-field',
   'date-from', 'date-to', 'page-size', 'sort-by',
-].forEach((id) => document.getElementById(id).addEventListener('change', () => { currentPage = 1; renderList(); }));
+].forEach((id) => document.getElementById(id).addEventListener('change', () => {
+  currentPage = 1;
+  saveFilterState();
+  renderList();
+}));
 
 // ---------- 내 투찰함 UI 배선 ----------
 document.querySelectorAll('[data-view]').forEach((btn) => {

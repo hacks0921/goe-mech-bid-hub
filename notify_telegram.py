@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-경기도교육청 기계설비·가스공사 신규 입찰공고 텔레그램 즉시 알림 발송기 (GitHub Actions용).
+경기도 공공입찰(전 기관·전 공종) 신규 입찰공고 텔레그램 알림 발송기 (GitHub Actions용).
 
 주요 동작:
 - 직전 커밋(HEAD:docs/data.json)과 현재 워킹트리(docs/data.json)를 비교해 신규 공고만 추려냄
 - docs/notified_ids.json에 발송 이력을 남겨 같은 공고의 중복 발송을 방지
 - HTML 포맷 메시지 + 인라인 버튼(입찰 비서 바로가기 / 나라장터 공고 원문)으로 전송
-- 신규 공고가 10건을 넘으면 상위 10건만 개별 발송하고 나머지는 요약 1건으로 묶어 발송
+- 공사·물품·용역, 타기관 공고도 모두 알리되 메시지에 [구분 · 공종]과 기관구분을 표시
+- 신규 공고가 10건을 넘으면 상위 10건만 개별 발송하고 나머지는 공종·기관별 요약 1건으로 묶어 발송
 - TELEGRAM_BOT_TOKEN 또는 TELEGRAM_CHAT_ID가 없으면 안내 로그만 남기고 정상 종료(exit 0)
 
 사용법:
@@ -22,6 +23,7 @@ import os
 import subprocess
 import sys
 import time
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -29,7 +31,19 @@ from urllib.parse import urlparse
 
 import requests
 
-from bid_core import KST, configure_logger, is_notice_closed, load_dotenv_file, notice_sort_key, parse_int
+from bid_core import (
+    AGENCY_GROUP_ORDER,
+    BID_TYPE_CNSTWK,
+    KST,
+    MAIN_CATEGORY_ORDER,
+    classify_agency_group,
+    classify_main_category,
+    configure_logger,
+    is_notice_closed,
+    load_dotenv_file,
+    notice_sort_key,
+    parse_int,
+)
 
 load_dotenv_file()
 logger = configure_logger("goe_bid_notifier")
@@ -271,6 +285,29 @@ def standard_option(item: dict[str, Any]) -> dict[str, Any] | None:
     return candidates[0] if candidates else None
 
 
+def resolve_bid_labels(item: dict[str, Any]) -> tuple[str, str, str]:
+    """공고의 (업무구분, 대분류, 기관구분) 라벨을 반환한다(구 데이터는 제목으로 추론)."""
+    bid_type = str(item.get("bid_type") or BID_TYPE_CNSTWK).strip() or BID_TYPE_CNSTWK
+    main_category = str(item.get("main_category") or "").strip()
+    if not main_category:
+        main_category = classify_main_category(str(item.get("title") or ""), bid_type)
+    agency_group = str(item.get("agency_group") or "").strip()
+    if not agency_group:
+        agency_group = classify_agency_group(str(item.get("agency") or "")) or "기타"
+    return bid_type, main_category, agency_group
+
+
+def display_kind_label(item: dict[str, Any], bid_type: str, main_category: str) -> str:
+    """메시지에 보여 줄 '[구분 · 공종]' 라벨을 만든다.
+
+    물품·용역은 대분류가 구분과 같으므로 세부 공종(예: 컴퓨터·전산, 청소·미화)을 보여 준다.
+    """
+    sector = str(item.get("sector_tag") or "").strip()
+    if main_category == bid_type and sector:
+        return f"{bid_type} · {sector}"
+    return f"{bid_type} · {main_category}"
+
+
 def build_message(
     item: dict[str, Any],
     index: int = 1,
@@ -279,13 +316,16 @@ def build_message(
     note: str | None = None,
 ) -> str:
     """공고 1건에 대한 텔레그램 HTML 메시지 본문을 만든다."""
+    bid_type, main_category, agency_group = resolve_bid_labels(item)
+    kind_label = escape_html(display_kind_label(item, bid_type, main_category))
     heading = "🔔 <b>새 입찰공고</b>" if total <= 1 else f"🔔 <b>새 입찰공고</b> ({index}/{total})"
     lines = [
-        heading,
+        f"{heading} · [{kind_label}]",
         "",
         f"<b>{escape_html(item.get('title') or '(제목 없음)')}</b>",
         "",
         f"🏢 수요기관: {escape_html(item.get('agency') or '미상')}",
+        f"🏛 기관구분: {escape_html(agency_group)}",
         f"📍 지역: {escape_html(item.get('region') or '미상')}",
         f"💰 기초금액: {format_amount(parse_int(item.get('bssamt')))}",
         f"⏰ 마감: {format_close_dt(str(item.get('close_dt') or ''), now_kst=now_kst)}",
@@ -317,15 +357,36 @@ def build_reply_markup(item: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_summary_message(items: list[dict[str, Any]], total_new: int) -> str:
-    """개별 발송에서 밀린 나머지 신규 공고를 한 건의 요약 메시지로 만든다."""
+    """개별 발송에서 밀린 나머지 신규 공고를 공종·기관별로 묶은 요약 메시지로 만든다."""
+    category_counts = Counter(resolve_bid_labels(item)[1] for item in items)
+    group_counts = Counter(resolve_bid_labels(item)[2] for item in items)
+    category_text = " · ".join(
+        f"{name} {category_counts[name]}"
+        for name in MAIN_CATEGORY_ORDER
+        if category_counts.get(name)
+    )
+    group_text = " · ".join(
+        f"{name} {group_counts[name]}" for name in AGENCY_GROUP_ORDER if group_counts.get(name)
+    )
+    other_categories = sum(
+        count for name, count in category_counts.items() if name not in MAIN_CATEGORY_ORDER
+    )
+    other_groups = sum(count for name, count in group_counts.items() if name not in AGENCY_GROUP_ORDER)
     lines = [f"➕ <b>신규 공고 {len(items)}건 추가</b>", ""]
+    if category_text or other_categories:
+        lines.append(f"📊 공종별: {escape_html(category_text)}" + (f" · 기타 {other_categories}" if other_categories else ""))
+    if group_text or other_groups:
+        lines.append(f"🏛 기관별: {escape_html(group_text)}" + (f" · 기타 {other_groups}" if other_groups else ""))
+    lines.append("")
     for item in items[:SUMMARY_TITLE_LIMIT]:
         title = str(item.get("title") or "(제목 없음)")
         if len(title) > SUMMARY_TITLE_LENGTH:
             title = title[:SUMMARY_TITLE_LENGTH] + "…"
         price = parse_int(item.get("bssamt"))
         price_text = f" · {price:,}원" if price > 0 else ""
-        lines.append(f"• {escape_html(title)}{escape_html(price_text)}")
+        bid_type, main_category, _ = resolve_bid_labels(item)
+        kind_text = f"[{display_kind_label(item, bid_type, main_category)}] "
+        lines.append(f"• {escape_html(kind_text + title)}{escape_html(price_text)}")
     if len(items) > SUMMARY_TITLE_LIMIT:
         lines.append(f"• 외 {len(items) - SUMMARY_TITLE_LIMIT}건")
     lines.extend(

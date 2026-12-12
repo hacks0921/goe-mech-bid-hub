@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>경기도교육청 기계설비 입찰 비서</title>
-<meta name="description" content="경기도교육청 및 25개 교육지원청 기계설비 입찰공고 실시간 조회, 569건 개찰 데이터 기반 추천 투찰가 시뮬레이션, 입찰 용어집을 한곳에서 제공합니다.">
+<title>경기도 입찰 허브 · 전 공종·전 기관</title>
+<meta name="description" content="경기도 전 기관(경기도교육청·지자체·공공기관)의 공사·물품·용역 입찰공고를 한곳에서 조회하고, 업종·기관·지역 필터로 골라 보는 무료 입찰 허브입니다.">
 <link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="stylesheet" href="./common.css">
@@ -25,8 +25,8 @@
     <div class="site-header-inner" style="padding-bottom: 44px;">
       <div class="site-topbar">
         <a href="./index.html" class="site-brand">
-          <img src="./assets/brand-icon.svg" alt="경기도교육청 기계설비 입찰 비서 로고" />
-          <span>경기도교육청 기계설비 입찰 비서</span>
+          <img src="./assets/brand-icon.svg" alt="경기도 입찰 허브 로고" />
+          <span>경기도 입찰 허브</span>
         </a>
         <nav class="site-nav" aria-label="사이트 메뉴">
           <a href="./index.html" class="is-active">🏠 홈</a>
@@ -39,14 +39,14 @@
 
       <div class="pt-8 sm:pt-10 text-center max-w-3xl mx-auto space-y-3">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-sky-100">
-          경기도교육청 · 25개 교육지원청 기계설비·가스공사 전용
+          경기도 전 기관 · 공사·물품·용역 전 공종
         </span>
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
-          경기도교육청 기계설비 입찰 비서
+          경기도 입찰 허브
         </h1>
         <p class="text-sm sm:text-base text-blue-100/90 leading-relaxed">
-          매시간 나라장터 입찰공고를 자동 수집하고, 과거 개찰 통계와 A값·순공사원가 98% 규정을 반영해<br class="hidden sm:inline" />
-          <strong class="text-white">가장 직관적인 추천 투찰가</strong>를 제안합니다.
+          경기도교육청·지자체·공공기관 입찰공고를 매시간 나라장터에서 자동 수집하고,<br class="hidden sm:inline" />
+          원하는 <strong class="text-white">업종·기관·지역만 골라</strong> 보고 투찰가까지 계산합니다.
         </p>
 
         <!-- 실시간 요약 배지 -->
@@ -81,13 +81,13 @@
           <div>
             <h2 class="text-xl font-extrabold text-[#12305c] group-hover:text-blue-700 transition">공고 리스트</h2>
             <p class="mt-2 text-sm text-slate-600 leading-relaxed">
-              업종·교육지원청·계약방식·마감일 다중 조건 검색과 고밀도 비교 표로 공고를 빠르게 선별하고,
+              공고 구분·업종·기관·지역 다중 조건 검색과 고밀도 비교 표로 공고를 빠르게 선별하고,
               서류함·엑셀 저장·내 투찰함 개찰 복기까지 한곳에서 관리합니다.
             </p>
           </div>
           <ul class="space-y-1.5 text-xs text-slate-500 pt-1">
-            <li>• 교육지원청·업종·긴급·A값·수의/제한 조건 필터</li>
-            <li>• 공고별 발주처 사정률 분포 &amp; 순공사원가 98% 방어선</li>
+            <li>• 공사·물품·용역, 기계설비·전기·통신·소방·건축·조경 골라 보기</li>
+            <li>• 고른 필터는 브라우저에 저장되어 다음 접속에도 그대로</li>
             <li>• 관심공고 서류함 보관 및 엑셀(CSV) 다운로드</li>
           </ul>
         </div>
@@ -150,6 +150,50 @@
       </a>
     </section>
 
+    <!-- 전 공종·전 기관 현황 요약 -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#12305c]">📊 전 공종 · 전 기관 현황</h2>
+          <p class="text-xs text-slate-500 mt-0.5">지금 열려 있는 경기도 입찰공고를 구분·업종·기관별로 보여 줍니다.</p>
+        </div>
+        <a href="./v2.html" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">
+          필터로 골라 보기 →
+        </a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="rounded-xl border border-blue-200 bg-blue-50/40 px-3.5 py-3">
+          <p class="text-xs font-bold text-blue-800">공사</p>
+          <p class="text-2xl font-extrabold text-[#12305c] mt-0.5"><span data-sum-type="공사">-</span><span class="text-sm font-bold ml-1">건</span></p>
+          <p class="text-[11px] text-slate-500 mt-0.5">기계설비·전기·통신·소방·건축·조경</p>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 px-3.5 py-3">
+          <p class="text-xs font-bold text-emerald-800">물품</p>
+          <p class="text-2xl font-extrabold text-emerald-800 mt-0.5"><span data-sum-type="물품">-</span><span class="text-sm font-bold ml-1">건</span></p>
+          <p class="text-[11px] text-slate-500 mt-0.5">기자재·가구·전산·급식 물품</p>
+        </div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50/40 px-3.5 py-3">
+          <p class="text-xs font-bold text-amber-800">용역</p>
+          <p class="text-2xl font-extrabold text-amber-800 mt-0.5"><span data-sum-type="용역">-</span><span class="text-sm font-bold ml-1">건</span></p>
+          <p class="text-[11px] text-slate-500 mt-0.5">청소·시설관리·설계·운송·연구</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="rounded-xl border border-slate-200 px-3.5 py-3">
+          <p class="text-xs font-bold text-slate-700 mb-1.5">업종별</p>
+          <div id="sum-categories" class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="text-slate-400">불러오는 중...</span>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 px-3.5 py-3">
+          <p class="text-xs font-bold text-slate-700 mb-1.5">기관별</p>
+          <div id="sum-groups" class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="text-slate-400">불러오는 중...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 실시간 마감 임박 공고 바로가기 미리보기 -->
     <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -168,7 +212,7 @@
   </main>
 
   <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-400">
-    경기도교육청 기계설비 입찰 비서 · 매시간 정각 자동 동기화 · 추천 투찰가는 참고치이며 최종 투찰 전 나라장터 원문을 확인하세요.
+    경기도 입찰 허브 · 경기도 전 기관·전 공종 · 매시간 정각 자동 동기화 · 추천 투찰가는 참고치이며 최종 투찰 전 나라장터 원문을 확인하세요.
   </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -204,6 +248,8 @@ function renderHome(data) {
   document.getElementById('kpi-updated').textContent = (data && data.updated_at) ? data.updated_at : '-';
   document.getElementById('card-badge-list').textContent = `진행 중 ${openItems.length}건`;
 
+  renderScopeSummary(openItems);
+
   const topItems = openItems.filter((x) => Number(x.bssamt) > 0).slice(0, 5);
   const box = document.getElementById('preview-list');
   if (!topItems.length) {
@@ -234,6 +280,56 @@ function renderHome(data) {
         </div>
       </a>`;
   }).join('');
+}
+
+function renderScopeSummary(openItems) {
+  const bidTypeOf = (x) => (['공사', '물품', '용역'].includes(x.bid_type) ? x.bid_type : '공사');
+  const mainCategoryOf = (x) => {
+    if (x.main_category) return x.main_category;
+    const type = bidTypeOf(x);
+    return type === '공사' ? '기계설비' : type;
+  };
+  const agencyGroupOf = (x) => {
+    if (x.agency_group) return x.agency_group;
+    const agency = String(x.agency || '').replace(/\s+/g, '');
+    if (agency.includes('교육청') || agency.includes('교육지원청')) return '경기도교육청';
+    if (['경기도청', '경기도의회', '경기도소방'].some((token) => agency.includes(token))) return '경기도·지자체';
+    return '기타 경기도 기관';
+  };
+
+  const typeCounts = { '공사': 0, '물품': 0, '용역': 0 };
+  const categoryCounts = new Map();
+  const groupCounts = new Map();
+  openItems.forEach((item) => {
+    const type = bidTypeOf(item);
+    typeCounts[type] = (typeCounts[type] || 0) + 1;
+    const category = mainCategoryOf(item);
+    categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1);
+    const group = agencyGroupOf(item);
+    groupCounts.set(group, (groupCounts.get(group) || 0) + 1);
+  });
+
+  document.querySelectorAll('[data-sum-type]').forEach((el) => {
+    el.textContent = String(typeCounts[el.getAttribute('data-sum-type')] || 0);
+  });
+
+  const categoryOrder = ['기계설비', '전기', '통신', '소방', '건축·토목', '조경·기타', '물품', '용역'];
+  const categoryBox = document.getElementById('sum-categories');
+  if (categoryBox) {
+    categoryBox.innerHTML = categoryOrder
+      .filter((name) => categoryCounts.get(name))
+      .map((name) => `<span class="px-2 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700">${escapeHtml(name)} <strong class="text-[#12305c]">${categoryCounts.get(name)}</strong></span>`)
+      .join('') || '<span class="text-slate-400">진행 중인 공고가 없습니다.</span>';
+  }
+
+  const groupOrder = ['경기도교육청', '경기도·지자체', '기타 경기도 기관'];
+  const groupBox = document.getElementById('sum-groups');
+  if (groupBox) {
+    groupBox.innerHTML = groupOrder
+      .filter((name) => groupCounts.get(name))
+      .map((name) => `<span class="px-2 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-900">${escapeHtml(name)} <strong>${groupCounts.get(name)}</strong></span>`)
+      .join('') || '<span class="text-slate-400">진행 중인 공고가 없습니다.</span>';
+  }
 }
 
 async function initHome() {

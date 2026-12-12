@@ -140,10 +140,12 @@ function itemBlock(item, index, now) {
   const title = escapeHtml(item.title || '(제목 없음)');
   const url = typeof item.detail_url === 'string' && /^https?:\/\//.test(item.detail_url) ? item.detail_url : '';
   const head = url ? `<a href="${escapeHtml(url)}">${title}</a>` : title;
+  const kind = [item.bid_type, item.main_category].filter(Boolean).join(' · ');
   const agency = item.agency ? `🏛 ${escapeHtml(item.agency)}` : '';
   const price = `💰 ${formatWon(item.bssamt)}`;
   const close = `⏰ ${formatClose(item.close_dt, now)}`;
   const lines = [`<b>${index + 1}.</b> ${head}`];
+  if (kind) lines.push(`📦 ${escapeHtml(kind)}`);
   if (agency) lines.push(agency);
   lines.push(`${price} · ${close}`);
   return lines.join('\n');
@@ -221,8 +223,8 @@ function buildReply(rawText, data, now) {
   const helpPayload = () => ({
     command: 'help',
     text: [
-      '🤖 <b>경기도교육청 기계설비 입찰 알림 봇</b>',
-      '경기도교육청·교육지원청의 기계설비·가스공사 공고를 실시간으로 알려드립니다.',
+      '🤖 <b>경기도 입찰 허브 알림 봇</b>',
+      '경기도 전 기관(교육청·지자체·공공기관)의 공사·물품·용역 공고를 실시간으로 알려드립니다.',
       '',
       '<b>이렇게 물어보세요</b>',
       '• <code>/today</code> 또는 <b>오늘 공고</b> — 마감 전 공고 5건',
@@ -257,6 +259,11 @@ function buildReply(rawText, data, now) {
       `• 마감: ${closed}건`,
       `• 기준 지역: ${escapeHtml((data && data.my_city) || '파주시')}`,
     ];
+    const typeStats = data && data.stats && data.stats.by_type ? data.stats.by_type : null;
+    if (typeStats) {
+      const typeText = Object.entries(typeStats).map(([name, count]) => `${name} ${count}`).join(' · ');
+      if (typeText) lines.push(`• 구분별: ${escapeHtml(typeText)}`);
+    }
     const neighbors = data && Array.isArray(data.neighbor_cities) ? data.neighbor_cities.filter(Boolean) : [];
     if (neighbors.length) lines.push(`• 인접 지역: ${escapeHtml(neighbors.join(', '))}`);
     lines.push(`• 마지막 수집: ${escapeHtml(formatUpdatedAt(data && data.updated_at))}`);

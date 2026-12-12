@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """
-경기도교육청 기계설비·가스공사 입찰 도메인 공통 모듈.
+경기도 공공입찰(전 공종·전 기관) 도메인 공통 모듈.
 
 주요 기능:
 - 환경변수 및 .env 파일 안전 로드
 - 표준 로거 초기화
-- 경기도교육청 산하 기계설비 공고 필터링 및 우선순위 분류
+- 경기도 소재 기관(교육청·지자체·공공기관) 공고 판별 및 기관구분·업무구분·공종 분류
+- 우선순위(관내 소액 등) 분류
 - A값 및 낙찰하한율 반영 ±3% 투찰가 옵션 계산
-- 공공데이터포털(G2B) API 호출, 인증/만료 오류 감지, 자동 재시도 및 기초금액 보완
+- 공공데이터포털(G2B) 물품·용역·공사 API 호출, 인증/만료 오류 감지, 자동 재시도 및 기초금액 보완
+
+기존 `is_goe_mech()`(경기도교육청 기계설비 전용 필터)는 하위 호환을 위해 그대로 두고,
+수집기는 `is_gyeonggi_bid()`로 경기도 전 기관·전 공종을 적재한다.
 """
 
 from __future__ import annotations
@@ -32,6 +36,51 @@ LOG_FORMAT = "[%(asctime)s] %(levelname)s - %(name)s - %(message)s"
 BID_NOTICE_BASE = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02"
 OP_CNSTWK = "getBidPblancListInfoCnstwk02"
 OP_BSIS = "getBidPblancListInfoCnstwkBsisAmount02"
+OP_THNG = "getBidPblancListInfoThng02"
+OP_THNG_BSIS = "getBidPblancListInfoThngBsisAmount02"
+OP_SERVC = "getBidPblancListInfoServc02"
+OP_SERVC_BSIS = "getBidPblancListInfoServcBsisAmount02"
+
+# 업무구분(입찰 구분) 상수와 구분별 (목록 오퍼레이션, 기초금액 오퍼레이션) 매핑
+BID_TYPE_CNSTWK = "공사"
+BID_TYPE_THNG = "물품"
+BID_TYPE_SERVC = "용역"
+DEFAULT_BID_TYPES: tuple[str, ...] = (BID_TYPE_CNSTWK, BID_TYPE_THNG, BID_TYPE_SERVC)
+BID_TYPE_OPS: dict[str, tuple[str, str]] = {
+    BID_TYPE_CNSTWK: (OP_CNSTWK, OP_BSIS),
+    BID_TYPE_THNG: (OP_THNG, OP_THNG_BSIS),
+    BID_TYPE_SERVC: (OP_SERVC, OP_SERVC_BSIS),
+}
+
+# 대분류(업종) 상수
+MAIN_CATEGORY_MECH = "기계설비"
+MAIN_CATEGORY_ELEC = "전기"
+MAIN_CATEGORY_COMM = "통신"
+MAIN_CATEGORY_FIRE = "소방"
+MAIN_CATEGORY_CIVIL = "건축·토목"
+MAIN_CATEGORY_LAND = "조경·기타"
+MAIN_CATEGORY_GOODS = "물품"
+MAIN_CATEGORY_SERVC = "용역"
+MAIN_CATEGORY_ORDER: tuple[str, ...] = (
+    MAIN_CATEGORY_MECH,
+    MAIN_CATEGORY_ELEC,
+    MAIN_CATEGORY_COMM,
+    MAIN_CATEGORY_FIRE,
+    MAIN_CATEGORY_CIVIL,
+    MAIN_CATEGORY_LAND,
+    MAIN_CATEGORY_GOODS,
+    MAIN_CATEGORY_SERVC,
+)
+
+# 기관구분 상수
+AGENCY_GROUP_GOE = "경기도교육청"
+AGENCY_GROUP_LOCAL = "경기도·지자체"
+AGENCY_GROUP_OTHER = "기타 경기도 기관"
+AGENCY_GROUP_ORDER: tuple[str, ...] = (
+    AGENCY_GROUP_GOE,
+    AGENCY_GROUP_LOCAL,
+    AGENCY_GROUP_OTHER,
+)
 
 # API 조회 및 네트워크 상수
 API_PAGE_SIZE = 900
@@ -56,6 +105,10 @@ LWLT_UNDER_10EOK = 89.745
 LWLT_10_TO_50EOK = 88.745
 LWLT_50_TO_100EOK = 87.495
 LWLT_100_TO_300EOK = 81.995
+# 물품·용역 참고 하한율(공고문 sucsfbidLwltRate가 없을 때만 사용)
+LWLT_GOODS_SMALL = 90.0
+LWLT_GOODS_GENERAL = 88.0
+NOTICE_AMOUNT_LIMIT_WON = 230_000_000
 
 # 사정률 옵션 상수 (보수안 / 표준안 / 상단안)
 BID_OPTION_RATES: tuple[tuple[str, float], ...] = (
@@ -79,6 +132,24 @@ A_VALUE_FIELDS: tuple[str, ...] = (
     "sftyMngcst",
     "sftyChckMngcst",
     "qltyMngcst",
+)
+
+# 경기도 31개 시·군 (기관·지역 판별용)
+GYEONGGI_CITIES: tuple[str, ...] = (
+    "수원시", "성남시", "의정부시", "안양시", "부천시", "광명시", "평택시", "안산시",
+    "고양시", "과천시", "구리시", "남양주시", "오산시", "시흥시", "군포시", "의왕시",
+    "하남시", "용인시", "파주시", "이천시", "안성시", "김포시", "화성시", "광주시",
+    "양주시", "포천시", "동두천시", "여주시", "연천군", "가평군", "양평군",
+)
+# 기관명에 '시'·'군' 없이 붙는 경우(예: 파주교육지원청)를 잡기 위한 어간
+GYEONGGI_CITY_STEMS: tuple[str, ...] = tuple(
+    city[:-1] for city in GYEONGGI_CITIES
+) + ("동두천양주",)
+# 경기도 외 시·도 기관 판별 토큰 (전국 공고가 섞이는 것을 막는다)
+OTHER_REGION_TOKENS: tuple[str, ...] = (
+    "서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", "대전광역시",
+    "울산광역시", "세종특별자치시", "강원특별자치도", "충청북도", "충청남도",
+    "전북특별자치도", "전라남도", "전라북도", "경상북도", "경상남도", "제주특별자치도",
 )
 
 # 경기도교육청 및 25개 교육지원청 키워드
@@ -137,6 +208,94 @@ EXCLUDE_OTHER: tuple[str, ...] = (
     "철거 및",
     "부대공사",
 )
+
+# 대분류별 키워드 가중치 (공사 공고명·주공종명 기준, 높은 점수 업종으로 분류)
+MAIN_CATEGORY_KEYWORDS: dict[str, tuple[tuple[str, int], ...]] = {
+    MAIN_CATEGORY_MECH: (
+        ("기계설비", 5), ("기계가스", 5), ("기계공사", 3), ("가스설비", 2), ("가스배관", 2),
+        ("냉난방", 2), ("공조", 2), ("보일러", 2), ("환기", 2), ("저수조", 2), ("급탕", 2),
+        ("에어컨", 2), ("ghp", 2), ("ehp", 2), ("급수", 1), ("배관", 1), ("위생", 1),
+        ("가스", 1),
+    ),
+    MAIN_CATEGORY_FIRE: (
+        ("소방", 3), ("스프링클러", 3), ("화재", 2), ("소화", 2), ("경보설비", 2),
+    ),
+    MAIN_CATEGORY_ELEC: (
+        ("전기공사", 3), ("전기설비", 3), ("수배전", 3), ("변압기", 2), ("태양광", 2),
+        ("전기", 1), ("배전", 1), ("조명", 1), ("전력", 1), ("충전", 1), ("발전", 1),
+    ),
+    MAIN_CATEGORY_COMM: (
+        ("통신공사", 3), ("정보통신", 3), ("cctv", 2), ("네트워크", 2), ("통신", 1),
+        ("방송", 1), ("무선", 1), ("출입통제", 1), ("lan", 1),
+    ),
+    MAIN_CATEGORY_CIVIL: (
+        ("건축", 2), ("신축", 2), ("증축", 2), ("개축", 2), ("리모델링", 2), ("토목", 2),
+        ("상하수도", 2), ("도로", 1), ("하천", 1), ("교량", 1), ("오수", 1), ("우수", 1),
+        ("포장", 1), ("옹벽", 1), ("배수", 1), ("단열", 1), ("지붕", 1), ("창호", 1),
+        ("방수", 1), ("도장", 1), ("보수", 1), ("철거", 1), ("해체", 1),
+    ),
+    MAIN_CATEGORY_LAND: (
+        ("조경", 3), ("수목", 2), ("식재", 2), ("잔디", 2), ("정원", 2), ("운동장", 2),
+        ("우레탄", 2), ("트랙", 1), ("펜스", 1), ("휀스", 1), ("담장", 1), ("조형물", 1),
+    ),
+}
+
+# 대분류별 세부 공종 키워드 (표시·필터용)
+SECTOR_KEYWORDS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
+    MAIN_CATEGORY_ELEC: (
+        ("수배전·전력", ("수배전", "변압기", "배전", "전력", "분전반")),
+        ("조명·신재생", ("조명", "태양광", "발전", "충전", "led")),
+    ),
+    MAIN_CATEGORY_COMM: (
+        ("정보통신", ("정보통신", "네트워크", "무선", "lan", "인터넷")),
+        ("방송·CCTV", ("cctv", "방송", "영상", "출입통제")),
+    ),
+    MAIN_CATEGORY_FIRE: (
+        ("소방시설", ("스프링클러", "소화설비", "옥내소화전", "소화배관")),
+        ("화재경보", ("화재", "경보", "감지기")),
+    ),
+    MAIN_CATEGORY_CIVIL: (
+        ("철거·해체", ("철거", "해체")),
+        ("상하수도", ("상수도", "하수도", "오수", "우수", "배수", "정화조")),
+        ("토목·도로", ("토목", "도로", "하천", "교량", "포장", "옹벽")),
+    ),
+    MAIN_CATEGORY_LAND: (
+        ("조경", ("조경", "수목", "식재", "잔디", "정원", "운동장", "우레탄", "트랙")),
+        ("기타공사", ("담장", "펜스", "휀스", "조형물")),
+    ),
+    MAIN_CATEGORY_GOODS: (
+        ("컴퓨터·전산", ("컴퓨터", "노트북", "서버", "프린터", "소프트웨어", "태블릿", "전산")),
+        ("가구·비품", ("가구", "책상", "의자", "사무용품", "칠판", "비품")),
+        ("급식·주방", ("급식", "식자재", "주방", "조리", "냉장고")),
+        ("전기·설비자재", ("전등", "케이블", "배관자재", "공구", "자재", "부품")),
+        ("차량·장비", ("차량", "버스", "승용", "트럭", "굴착기", "장비")),
+        ("의료·실험", ("의료", "실험", "약품", "시약", "기자재")),
+        ("도서·교재", ("도서", "교재", "교과서", "도서구입")),
+    ),
+    MAIN_CATEGORY_SERVC: (
+        ("청소·미화", ("청소", "미화", "방역", "소독")),
+        ("시설관리", ("시설관리", "유지보수", "승강기", "설비관리")),
+        ("경비·보안", ("경비", "보안", "경호")),
+        ("설계·감리", ("설계", "감리", "측량", "컨설팅", "타당성")),
+        ("학술·연구", ("연구", "학술", "분석", "평가")),
+        ("교육·연수", ("교육", "연수", "강사", "프로그램 운영")),
+        ("운송·물류", ("운송", "물류", "배송", "차량운행", "통학")),
+        ("폐기물·환경", ("폐기물", "환경", "수질", "대기", "재활용")),
+        ("급식·조리", ("급식", "조리", "식단")),
+    ),
+}
+
+# 대분류별 기본 세부 공종 라벨
+DEFAULT_SECTOR_LABELS: dict[str, str] = {
+    MAIN_CATEGORY_MECH: "기계설비일반",
+    MAIN_CATEGORY_ELEC: "전기일반",
+    MAIN_CATEGORY_COMM: "통신일반",
+    MAIN_CATEGORY_FIRE: "소방일반",
+    MAIN_CATEGORY_CIVIL: "건축",
+    MAIN_CATEGORY_LAND: "조경·기타",
+    MAIN_CATEGORY_GOODS: "기타물품",
+    MAIN_CATEGORY_SERVC: "일반용역",
+}
 
 # 공공데이터포털 인증/쿼터 에러 코드별 한국어 복구 안내
 G2B_AUTH_ERROR_GUIDES: dict[str, str] = {
@@ -229,6 +388,125 @@ def is_goe_mech(item: dict[str, Any]) -> bool:
     if any(excluded in title for excluded in EXCLUDE_OTHER):
         return ("기계설비" in title) or ("가스배관" in title)
     return True
+
+
+def classify_agency_group(*agency_texts: str) -> str:
+    """기관명 문자열들을 보고 경기도교육청 / 경기도·지자체 / 기타 경기도 기관을 판별한다.
+
+    경기도와 무관한(타 시·도) 기관이면 빈 문자열을 반환한다.
+    """
+    compact = "".join(str(text or "").replace(" ", "") for text in agency_texts)
+    if not compact:
+        return ""
+    if any(token in compact for token in OTHER_REGION_TOKENS):
+        return ""
+    # 교육청·교육지원청·단위학교 직발주(경기도교육청 관할)
+    if "경기도교육청" in compact or "경기도교육감" in compact or "교육청" in compact or "교육지원청" in compact:
+        return AGENCY_GROUP_GOE
+    # 경기도청·의회·소방·경찰 등 광역 지자체
+    if any(
+        token in compact
+        for token in ("경기도청", "경기도의회", "경기도소방", "경기도경찰", "경기도재난")
+    ):
+        return AGENCY_GROUP_LOCAL
+    # 31개 시·군청 및 시·군의회
+    if any(
+        f"{city}{(suffix)}" in compact
+        for city in GYEONGGI_CITIES
+        for suffix in ("청", "의회")
+    ):
+        return AGENCY_GROUP_LOCAL
+    if "경기도" in compact or compact.startswith("경기") or any(city in compact for city in GYEONGGI_CITIES):
+        return AGENCY_GROUP_OTHER
+    return ""
+
+
+def is_gyeonggi_region(region_text: str) -> bool:
+    """참가제한지역 문자열이 경기도(시·군 포함)를 가리키는지 확인한다."""
+    compact = str(region_text or "").replace(" ", "")
+    if not compact:
+        return False
+    if "경기도" in compact or "경기" == compact:
+        return True
+    return any(city in compact for city in GYEONGGI_CITIES)
+
+
+def is_gyeonggi_bid(item: dict[str, Any]) -> bool:
+    """공고가 경기도 소재 기관의 것이거나 경기도로 참가가 제한된 공고인지 판별한다.
+
+    타 시·도 기관 공고는 전국 단위로 섞이지 않도록 제외한다(공고 파일 비대화 방지).
+    """
+    ntce_instt = str(item.get("ntceInsttNm") or "")
+    dminstt = str(item.get("dminsttNm") or "")
+    agency_text = f"{ntce_instt} {dminstt}"
+    if classify_agency_group(agency_text):
+        return True
+    region = str(item.get("prtcptLmtRgnNm") or "")
+    if is_gyeonggi_region(region):
+        compact = agency_text.replace(" ", "")
+        return not any(token in compact for token in OTHER_REGION_TOKENS)
+    return False
+
+
+def agency_group_for_item(item: dict[str, Any]) -> str:
+    """공고의 기관구분을 반환한다(판별 불가하지만 경기도 공고면 '기타 경기도 기관')."""
+    group = classify_agency_group(
+        str(item.get("ntceInsttNm") or ""),
+        str(item.get("dminsttNm") or ""),
+    )
+    if group:
+        return group
+    if is_gyeonggi_region(str(item.get("prtcptLmtRgnNm") or "")):
+        return AGENCY_GROUP_OTHER
+    return ""
+
+
+def classify_main_category(title: str, bid_type: str = BID_TYPE_CNSTWK, raw_sector: str = "") -> str:
+    """공고명·업무구분·주공종명으로 대분류(업종)를 분류한다."""
+    if bid_type == BID_TYPE_THNG:
+        return MAIN_CATEGORY_GOODS
+    if bid_type == BID_TYPE_SERVC:
+        return MAIN_CATEGORY_SERVC
+
+    combined = f"{title} {raw_sector}".lower()
+    best_category = ""
+    best_score = 0
+    for category in (
+        MAIN_CATEGORY_MECH,
+        MAIN_CATEGORY_FIRE,
+        MAIN_CATEGORY_ELEC,
+        MAIN_CATEGORY_COMM,
+        MAIN_CATEGORY_CIVIL,
+        MAIN_CATEGORY_LAND,
+    ):
+        score = sum(weight for keyword, weight in MAIN_CATEGORY_KEYWORDS[category] if keyword in combined)
+        if score > best_score:
+            best_score = score
+            best_category = category
+    return best_category or MAIN_CATEGORY_LAND
+
+
+def classify_sector(title: str, main_category: str, raw_sector: str = "") -> str:
+    """대분류에 맞는 세부 공종(표시·필터용) 라벨을 반환한다."""
+    if main_category == MAIN_CATEGORY_MECH:
+        return classify_mech_sector(title, raw_sector)
+    combined = f"{title} {raw_sector}".lower()
+    for label, keywords in SECTOR_KEYWORDS.get(main_category, ()):
+        if any(keyword in combined for keyword in keywords):
+            return label
+    return DEFAULT_SECTOR_LABELS.get(main_category, main_category)
+
+
+def default_lwlt_for(est_price: int, bid_type: str = BID_TYPE_CNSTWK) -> float:
+    """업무구분·추정가격에 따른 참고 낙찰하한율(%)을 반환한다.
+
+    공고문의 `sucsfbidLwltRate`가 있을 때는 그 값을 우선하므로 이 값은 보조 기준이다.
+    """
+    if bid_type in (BID_TYPE_THNG, BID_TYPE_SERVC):
+        if 0 < est_price < NOTICE_AMOUNT_LIMIT_WON:
+            return LWLT_GOODS_SMALL
+        return LWLT_GOODS_GENERAL
+    return default_lwlt(est_price)
 
 
 def classify_priority(
@@ -439,17 +717,92 @@ def fetch_cnstwk_window(
     start_dt: datetime,
     end_dt: datetime,
     logger: logging.Logger,
+    api_budget: dict[str, int] | None = None,
 ) -> list[dict[str, Any]]:
     """지정된 시작·종료 시각 구간의 나라장터 시설공사 입찰공고 목록을 전 페이지 수집한다."""
+    return fetch_bid_window(
+        session=session,
+        api_key=api_key,
+        start_dt=start_dt,
+        end_dt=end_dt,
+        logger=logger,
+        bid_type=BID_TYPE_CNSTWK,
+        api_budget=api_budget,
+    )
+
+
+def fetch_thng_window(
+    session: requests.Session,
+    api_key: str,
+    start_dt: datetime,
+    end_dt: datetime,
+    logger: logging.Logger,
+    api_budget: dict[str, int] | None = None,
+) -> list[dict[str, Any]]:
+    """지정된 구간의 나라장터 물품 입찰공고 목록을 전 페이지 수집한다."""
+    return fetch_bid_window(
+        session=session,
+        api_key=api_key,
+        start_dt=start_dt,
+        end_dt=end_dt,
+        logger=logger,
+        bid_type=BID_TYPE_THNG,
+        api_budget=api_budget,
+    )
+
+
+def fetch_servc_window(
+    session: requests.Session,
+    api_key: str,
+    start_dt: datetime,
+    end_dt: datetime,
+    logger: logging.Logger,
+    api_budget: dict[str, int] | None = None,
+) -> list[dict[str, Any]]:
+    """지정된 구간의 나라장터 용역 입찰공고 목록을 전 페이지 수집한다."""
+    return fetch_bid_window(
+        session=session,
+        api_key=api_key,
+        start_dt=start_dt,
+        end_dt=end_dt,
+        logger=logger,
+        bid_type=BID_TYPE_SERVC,
+        api_budget=api_budget,
+    )
+
+
+def fetch_bid_window(
+    session: requests.Session,
+    api_key: str,
+    start_dt: datetime,
+    end_dt: datetime,
+    logger: logging.Logger,
+    bid_type: str = BID_TYPE_CNSTWK,
+    api_budget: dict[str, int] | None = None,
+) -> list[dict[str, Any]]:
+    """업무구분(공사·물품·용역)에 맞는 오퍼레이션으로 입찰공고 목록을 전 페이지 수집한다.
+
+    api_budget은 하루 API 호출 한도 보호를 위한 공유 카운터(`{"calls": n, "max": m}`)다.
+    """
+    operation = BID_TYPE_OPS.get(bid_type, BID_TYPE_OPS[BID_TYPE_CNSTWK])[0]
     bgn_str = start_dt.strftime("%Y%m%d%H%M")
     end_str = end_dt.strftime("%Y%m%d%H%M")
     rows: list[dict[str, Any]] = []
     page = 1
 
     while True:
+        if api_budget is not None and api_budget.get("calls", 0) >= api_budget.get("max", 0):
+            logger.warning(
+                "API 호출 예산(%d회)을 모두 사용해 %s 수집을 여기서 멈춥니다(다음 실행에서 이어집니다).",
+                api_budget.get("max", 0),
+                bid_type,
+            )
+            break
+        if api_budget is not None:
+            api_budget["calls"] = api_budget.get("calls", 0) + 1
         response_obj = request_g2b_json(
             session=session,
-            url=f"{BID_NOTICE_BASE}/{OP_CNSTWK}",
+            url=f"{BID_NOTICE_BASE}/{operation}",
             params={
                 "serviceKey": api_key,
                 "numOfRows": API_PAGE_SIZE,
@@ -472,6 +825,7 @@ def fetch_cnstwk_window(
             break
         page += 1
 
+    logger.info("%s 공고 %d건 수집 (%s ~ %s)", bid_type, len(rows), bgn_str, end_str)
     return rows
 
 
@@ -483,23 +837,40 @@ def enrich_bsis_amount(
     bssamt: int,
     a_val: int,
     logger: logging.Logger,
+    bid_type: str = BID_TYPE_CNSTWK,
+    start_dt: datetime | None = None,
+    end_dt: datetime | None = None,
+    api_budget: dict[str, int] | None = None,
 ) -> tuple[int, int]:
     """기초금액 또는 A값이 비어 있는 공고에 대해 기초금액 상세 API를 호출하여 보완한다."""
     if bssamt > 0 and a_val > 0:
         return bssamt, a_val
+    if api_budget is not None:
+        if api_budget.get("calls", 0) >= api_budget.get("max", 0):
+            return bssamt, a_val
+        api_budget["calls"] = api_budget.get("calls", 0) + 1
+
+    operation = BID_TYPE_OPS.get(bid_type, BID_TYPE_OPS[BID_TYPE_CNSTWK])[1]
+    params: dict[str, Any] = {
+        "serviceKey": api_key,
+        "numOfRows": BSIS_PAGE_SIZE,
+        "pageNo": 1,
+        "inqryDiv": "2",
+        "bidNtceNo": ntce_no,
+        "type": "json",
+    }
+    # 용역 기초금액 조회는 조회기간이 필수다.
+    if bid_type == BID_TYPE_SERVC:
+        ref_end = end_dt or datetime.now(KST)
+        ref_start = start_dt or (ref_end - timedelta(days=30))
+        params["inqryBgnDt"] = ref_start.strftime("%Y%m%d%H%M")
+        params["inqryEndDt"] = ref_end.strftime("%Y%m%d%H%M")
 
     try:
         response_obj = request_g2b_json(
             session=session,
-            url=f"{BID_NOTICE_BASE}/{OP_BSIS}",
-            params={
-                "serviceKey": api_key,
-                "numOfRows": BSIS_PAGE_SIZE,
-                "pageNo": 1,
-                "inqryDiv": "2",
-                "bidNtceNo": ntce_no,
-                "type": "json",
-            },
+            url=f"{BID_NOTICE_BASE}/{operation}",
+            params=params,
             timeout_sec=API_TIMEOUT_BSIS_SEC,
             logger=logger,
         )
@@ -517,6 +888,7 @@ def enrich_bsis_amount(
             b_items[-1],
         )
         resolved_bssamt = bssamt or parse_int(matched_item.get("bssamt"))
+        resolved_bssamt = resolved_bssamt or parse_int(matched_item.get("asignBdgtAmt"))
         a_sum = sum(parse_int(matched_item.get(field)) for field in A_VALUE_FIELDS)
         resolved_a_val = a_sum if a_sum > 0 else a_val
         return resolved_bssamt, resolved_a_val
@@ -573,6 +945,7 @@ def normalize_g2b_notice(
     my_city: str,
     neighbor_cities: list[str],
     updated_at: str,
+    bid_type: str = BID_TYPE_CNSTWK,
 ) -> dict[str, Any] | None:
     """나라장터 원본 공고 dict를 서비스 표준 공고 스키마로 변환한다."""
     ntce_no = str(item.get("bidNtceNo") or "").strip()
@@ -580,12 +953,12 @@ def normalize_g2b_notice(
         return None
     ntce_ord = str(item.get("bidNtceOrd") or "000").strip().zfill(3)
     bid_key = f"G2B-{ntce_no}-{ntce_ord}"
-    presmpt = parse_int(item.get("presmptPrce"))
+    presmpt = parse_int(item.get("presmptPrce")) or parse_int(item.get("asignBdgtAmt"))
 
     lwlt = parse_float(item.get("sucsfbidLwltRate"))
-    if lwlt is None:
+    if lwlt is None or not (0 < lwlt <= 100):
         est_price = presmpt or round(bssamt / VAT_DIVISOR)
-        lwlt = default_lwlt(est_price)
+        lwlt = default_lwlt_for(est_price, bid_type=bid_type)
 
     title = str(item.get("bidNtceNm") or "").strip()
     agency = str(item.get("dminsttNm") or item.get("ntceInsttNm") or "").strip()
@@ -610,10 +983,10 @@ def normalize_g2b_notice(
         raw_method=str(item.get("cntrctCnclsMthdNm") or "").strip(),
         base_amount=base_amt,
     )
-    sector_tag = classify_mech_sector(
-        title=title,
-        raw_sector=str(item.get("mainCnsttyNm") or "").strip(),
-    )
+    raw_sector = str(item.get("mainCnsttyNm") or "").strip()
+    main_category = classify_main_category(title=title, bid_type=bid_type, raw_sector=raw_sector)
+    sector_tag = classify_sector(title=title, main_category=main_category, raw_sector=raw_sector)
+    agency_group = agency_group_for_item(item)
 
     return {
         "source_system": "G2B",
@@ -621,6 +994,9 @@ def normalize_g2b_notice(
         "title": title,
         "agency": agency,
         "region": region,
+        "bid_type": bid_type,
+        "main_category": main_category,
+        "agency_group": agency_group,
         "close_dt": close_dt,
         "open_dt": open_dt,
         "notice_dt": notice_dt,

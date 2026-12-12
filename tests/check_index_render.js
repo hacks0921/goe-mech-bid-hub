@@ -99,7 +99,9 @@ const bundle = script.replace(/\ninit\(\);\s*$/, '\n') + `
   getFilteredCount: () => lastFilteredItems.length,
   saveFolderKeys, renderFolderView,
   LWLT_PRESETS, applyLwltPreset, syncLwltPreset, lwltHintText, formatLwlt,
-  sunganLine, minSafeRate, renderBids, loadMyBids, demoEntries };
+  sunganLine, minSafeRate, renderBids, loadMyBids, demoEntries,
+  inferBidType, inferMainCategory, inferAgencyGroup, selectedTypes, selectedCategories,
+  saveFilterState, restoreFilterState, collectFilterState, LS_FILTERS };
 `;
 const wrapper = new Function('module', 'exports', 'window', 'document', 'localStorage', 'navigator', 'fetch', 'setTimeout',
   `with (window) { ${bundle} }`);
@@ -129,16 +131,19 @@ for (const [input, expected] of Object.entries(cases)) {
 }
 console.log('[ok] 기관명 정규화 8건');
 
-// 2) 통계 매칭
+// 2) 통계 매칭 (경기도교육청 기관은 통계가 붙고, 타 기관은 비어 있어도 정상)
 const stats = api.getAgencyStats();
 const data = window.__GOE_BID_DATA__;
 let matched = 0;
+let goeMissing = 0;
 for (const item of data.items) {
   const { stats: st } = api.agencyStatsFor(item.agency);
   if (st) matched += 1;
+  else if (/교육청|교육지원청/.test(String(item.agency || ''))) goeMissing += 1;
 }
-assert.strictEqual(matched, data.items.length, '기관통계 미매칭 발생');
-console.log(`[ok] 공고 ${data.items.length}건 중 기관통계 매칭 ${matched}건`);
+assert.strictEqual(goeMissing, 0, '경기도교육청 기관 공고의 기관통계 미매칭 발생');
+assert.ok(matched > 0 && matched <= data.items.length, '기관통계 매칭 건수 이상');
+console.log(`[ok] 공고 ${data.items.length}건 중 기관통계 매칭 ${matched}건 (타 기관 ${data.items.length - matched}건은 통계 없음)`);
 
 // 3) 공고 리스트(테이블 뷰 + 드로어) 렌더 검증
 api.renderList();
@@ -192,5 +197,59 @@ api.saveFolderKeys([]);
 api.renderBids();
 assert.ok(document.getElementById('bids-list').innerHTML.includes('아직 저장한 투찰이 없습니다'));
 console.log(`[ok] 결과내 재검색(${cntPrimary}→${cntSub}건) · 카드 뷰 · 서류함 · 내 투찰함 검증`);
+
+// 7) 전 공종·전 기관 필터 · 추론 · localStorage 저장/복원 검증
+const mixedItems = [
+  { bid_key: 'G2B-M1', title: '매탄고 냉난방 전기공사', agency: '경기도 수원시청', region: '경기도', bid_type: '공사', main_category: '전기', agency_group: '경기도·지자체', close_dt: '2099-12-31 10:00:00', bssamt: 120000000, priority: 3, priority_label: '3순위', options: [] },
+  { bid_key: 'G2B-M2', title: '급식실 환기설비 기계설비공사', agency: '경기도교육청 경기도파주교육지원청', region: '경기도', close_dt: '2099-12-31 10:00:00', bssamt: 90000000, priority: 1, priority_label: '1순위', options: [] },
+  { bid_key: 'G2B-M3', title: '노트북 30대 구입', agency: '경기주택도시공사', region: '전국', bid_type: '물품', main_category: '물품', close_dt: '2099-12-31 10:00:00', bssamt: 60000000, priority: 3, priority_label: '3순위', options: [] },
+  { bid_key: 'G2B-M4', title: '청사 청소 용역', agency: '경기도청', region: '경기도', bid_type: '용역', main_category: '용역', close_dt: '2099-12-31 10:00:00', bssamt: 40000000, priority: 3, priority_label: '3순위', options: [] },
+  { bid_key: 'G2B-M5', title: '노후 소방설비 보수공사', agency: '경기도 파주시청', region: '경기도', bid_type: '공사', main_category: '소방', agency_group: '경기도·지자체', close_dt: '2099-12-31 10:00:00', bssamt: 30000000, priority: 3, priority_label: '3순위', options: [] },
+];
+api.setServerData({ updated_at: '2026-12-12 10:00 KST', my_city: '파주시', neighbor_cities: ['고양시', '김포시'], scope: 'gyeonggi', items: mixedItems });
+api.selectedTypes.clear();
+api.selectedCategories.clear();
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 5, '혼 합 데이터 전체 건수');
+
+assert.strictEqual(api.inferBidType(mixedItems[1]), '공사', '구 데이터 bid_type 추론');
+assert.strictEqual(api.inferMainCategory(mixedItems[1]), '기계설비', '구 데이터 main_category 추론');
+assert.strictEqual(api.inferMainCategory(mixedItems[0]), '전기', '전기공사 업종 추론');
+assert.strictEqual(api.inferAgencyGroup(mixedItems[2]), '기타 경기도 기관', '공사·공단 기관구분 추론');
+assert.strictEqual(api.inferAgencyGroup(mixedItems[3]), '경기도·지자체', '시·군청 기관구분 추론');
+
+api.selectedTypes.add('물품');
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 1, '물품 구분 필터');
+api.selectedTypes.clear();
+
+api.selectedCategories.add('전기');
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 1, '전기 업종 필터');
+api.selectedCategories.clear();
+
+document.getElementById('agency-group-filter').value = '경기도·지자체';
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 3, '기관구분 필터');
+document.getElementById('agency-group-filter').value = '';
+
+api.selectedTypes.add('물품');
+api.selectedCategories.add('물품');
+api.saveFilterState();
+const savedFilters = JSON.parse(storage.get(api.LS_FILTERS));
+assert.deepStrictEqual(savedFilters.types, ['물품'], '필터 types 저장');
+assert.deepStrictEqual(savedFilters.categories, ['물품'], '필터 categories 저장');
+assert.strictEqual(savedFilters.hideClosed, true, '필터 hideClosed 저장');
+api.selectedTypes.clear();
+api.selectedCategories.clear();
+assert.strictEqual(api.restoreFilterState(), true, '필터 복원 성공');
+assert.ok(api.selectedTypes.has('물품') && api.selectedCategories.has('물품'), '필터 복원 내용');
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 1, '복원된 필터로 목록 1건');
+api.selectedTypes.clear();
+api.selectedCategories.clear();
+api.setServerData(window.__GOE_BID_DATA__);
+api.renderList();
+console.log('[ok] 전 공종·기관 필터(구분·업종·기관구분) · localStorage 저장/복원 검증');
 
 console.log('ALL PASS');

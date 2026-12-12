@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>시뮬레이션 | 경기도교육청 기계설비 입찰 비서</title>
+<title>시뮬레이션 | 경기도 입찰 허브</title>
 <link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
 <link rel="stylesheet" href="./common.css">
 <style>
@@ -154,8 +154,8 @@ pre{background:#0f1b2b;color:#dbe7f5;padding:13px;border-radius:10px;overflow:au
   <div class="site-header-inner">
     <div class="site-topbar">
       <a href="./index.html" class="site-brand">
-        <img src="./assets/brand-icon.svg" alt="경기도교육청 기계설비 입찰 비서 로고" />
-        <span>경기도교육청 기계설비 입찰 비서</span>
+        <img src="./assets/brand-icon.svg" alt="경기도 입찰 허브 로고" />
+        <span>경기도 입찰 허브</span>
       </a>
       <nav class="site-nav" aria-label="사이트 메뉴">
         <a href="./index.html">🏠 홈</a>
@@ -1124,7 +1124,7 @@ function applyNotice(n, fromUserClick){
   if (!n) return;
   activeNoticeId = n.id || '';
   if (DATA.offices.includes(n.org)) $('#office').value = n.org;
-  $('#kind').value = n.k === '물품' ? 'goods' : (n.k === '기계설비' ? 'mech' : 'bld');
+  $('#kind').value = (n.k === '물품' || n.k === '용역') ? 'goods' : (n.k === '기계설비' ? 'mech' : 'bld');
   $('#region').value = n.rg === '전국' ? '전국' : (n.rg.trim() === '경기' ? '경기' : '관내');
   $('#base').value = n.base;
   $('#reserve').value = '';
@@ -1182,7 +1182,7 @@ function mapLiveHubItems(items){
       nm: it.title || '',
       org: resolveOfficeShort(it.agency),
       agencyFull: it.agency || '',
-      k: '기계설비',
+      k: it.main_category || '기계설비',
       rg: it.priority === 1 ? '관내' : (String(it.region || '경기').includes('전국') ? '전국' : '경기'),
       base: Number(it.bssamt) || 0,
       aval: Number(it.a_value) || 0,
