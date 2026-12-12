@@ -66,8 +66,8 @@ body {
 }
 
 .site-brand img {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   display: block;
   /* 투명 배경 아이콘: 사각 타일 그림자 대신 캐릭터 실루엣에만 그림자가 지도록 */
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
