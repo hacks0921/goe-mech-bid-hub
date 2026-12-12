@@ -90,7 +90,7 @@ MAX_REGION_LOOKUPS = int(os.environ.get("MAX_REGION_LOOKUPS", "40") or 40)
 MAX_REGION_ATTEMPTS = int(os.environ.get("MAX_REGION_ATTEMPTS", "3") or 3)
 REGION_RETRY_COOLDOWN_HOURS = int(os.environ.get("REGION_RETRY_COOLDOWN_HOURS", "24") or 24)
 # 참가가능지역 구간 수집 전용 호출 한도(공고 목록·기초금액 호출 예산을 잠식하지 않게 따로 둔다)
-MAX_REGION_WINDOW_CALLS = int(os.environ.get("MAX_REGION_WINDOW_CALLS", "30") or 30)
+MAX_REGION_WINDOW_CALLS = int(os.environ.get("MAX_REGION_WINDOW_CALLS", "45") or 45)
 # 실행 1회당 나라장터 API 호출 총 예산(일일 트래픽 한도 보호, 기본 40회/시간 ≒ 960회/일)
 MAX_API_CALLS_PER_RUN = int(os.environ.get("MAX_API_CALLS_PER_RUN", "80") or 80)
 COMPARE_KEYS: tuple[str, ...] = (
@@ -783,16 +783,28 @@ def collect_and_save(
             ", ".join(f"{key} {value}건" for key, value in raw_counts.items()),
         )
 
+        old_payload, merged = load_existing_payload(data_path=data_path)
+        bsis_lookups = 0
         # 참가 가능 지역(지역제한) 정보를 조회 구간별로 한 번에 모은다(업무구분 공통 오퍼레이션).
+        # 지역제한 정보가 비어 있는 공고만 대상으로 삼아, 한 번 채운 뒤에는 호출을 거의 쓰지 않는다.
         region_by_key: dict[str, list[str]] = {}
+        needed_region_keys: set[str] = set()
+        for _bid_type, _item in matched:
+            _ntce_no = str(_item.get("bidNtceNo") or "").strip()
+            if not _ntce_no:
+                continue
+            _ntce_ord = str(_item.get("bidNtceOrd") or "000").strip().zfill(3)
+            _key = f"{_ntce_no}-{_ntce_ord}"
+            _previous = str((merged.get(f"G2B-{_key}") or {}).get("region_limit_type") or "")
+            if _previous in ("", REGION_LIMIT_UNKNOWN):
+                needed_region_keys.add(_key)
+        region_needed_total = len(needed_region_keys)
         region_complete = True
-        region_windows = list(windows)
-        if len(region_windows) > 1:
-            # 예산이 모자랄 때 매번 같은 구간만 밀리지 않도록 실행 시각에 따라 구간 순서를 돌린다.
-            offset = now_kst.hour % len(region_windows)
-            region_windows = region_windows[offset:] + region_windows[:offset]
+        region_windows = sorted(windows, key=lambda span: span[0], reverse=True)
         region_budget: dict[str, int] = {"calls": 0, "max": max_region_window_calls}
         for start_dt, end_dt in region_windows:
+            if not needed_region_keys or region_budget["calls"] >= region_budget["max"]:
+                break
             calls_before = region_budget["calls"]
             collected, complete = fetch_prtcpt_region_window(
                 session=session,
@@ -811,10 +823,15 @@ def collect_and_save(
                 "완전" if complete else "부분",
             )
             region_by_key.update(collected)
+            needed_region_keys -= set(collected)
             region_complete = region_complete and complete
+        if region_needed_total:
+            logger.info(
+                "참가가능지역 보완 필요 %d건 → 구간 수집 후 %d건 남음",
+                region_needed_total,
+                len(needed_region_keys),
+            )
 
-        old_payload, merged = load_existing_payload(data_path=data_path)
-        bsis_lookups = 0
 
         for bid_type, item in matched:
             ntce_no = str(item.get("bidNtceNo") or "").strip()
