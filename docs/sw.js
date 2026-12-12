@@ -4,7 +4,7 @@
  *  2) 공고 데이터·HTML 은 네트워크 우선 → 실패했을 때만 캐시(오프라인) 폴백.
  *  3) 정적 자산(CSS·이미지·매니페스트)은 캐시를 즉시 주고 뒤에서 갱신(Stale-While-Revalidate).
  */
-const VERSION = 'bid-hub-v2';
+const VERSION = 'bid-hub-v3';
 const CORE_CACHE = `${VERSION}-core`;
 const DATA_CACHE = `${VERSION}-data`;
 const ASSET_CACHE = `${VERSION}-asset`;
@@ -19,6 +19,7 @@ const PRECACHE_URLS = [
   './feedback.html',
   './auth.html',
   './admin.html',
+  './privacy.html',
   './common.css',
   './pwa-register.js',
   './manifest.webmanifest',

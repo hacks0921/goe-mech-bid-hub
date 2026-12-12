@@ -17,7 +17,7 @@
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
         // 등록 실패는 앱 사용을 막지 않는다(개발 모드·사생활 보호 모드 등)
-        console.warn('[입찰비서] 서비스 워커 등록 실패:', err && err.message);
+        console.warn('[입찰 허브] 서비스 워커 등록 실패:', err && err.message);
       });
     });
   }
@@ -116,7 +116,7 @@
     barEl.setAttribute('aria-label', '앱으로 설치 안내');
     barEl.innerHTML = [
       '<img class="pwa-ico" src="./assets/icon-192.png" alt="" width="38" height="38">',
-      '<div class="pwa-txt"><strong>입찰비서 앱으로 설치</strong><span>홈 화면에 추가하면 앱처럼 바로 열려요</span></div>',
+      '<div class="pwa-txt"><strong>입찰 허브 앱으로 설치</strong><span>홈 화면에 추가하면 앱처럼 바로 열려요</span></div>',
       '<button type="button" class="pwa-go" id="pwaInstallGo">설치</button>',
       '<button type="button" class="pwa-x" id="pwaInstallClose" aria-label="닫기">✕</button>'
     ].join('');
@@ -140,7 +140,7 @@
     if (isIos()) {
       return [
         '<h3>📲 홈 화면에 앱으로 추가</h3>',
-        '<p>입찰비서를 아이폰·아이패드 홈 화면에 추가하면 주소창 없이 앱처럼 열립니다.</p>',
+        '<p>입찰 허브를 아이폰·아이패드 홈 화면에 추가하면 주소창 없이 앱처럼 열립니다.</p>',
         '<ol>',
         '<li>사파리 하단의 <strong>공유</strong> 버튼 <span class="pwa-share">↑</span> 을 누릅니다.</li>',
         '<li>목록을 내려 <strong>「홈 화면에 추가」</strong>를 선택합니다.</li>',
@@ -154,7 +154,7 @@
       '<ol>',
       '<li>브라우저 오른쪽 위 <strong>메뉴(⋮)</strong> 를 누릅니다.</li>',
       '<li><strong>「앱 설치」</strong> 또는 <strong>「홈 화면에 추가」</strong>를 선택합니다.</li>',
-      '<li>설치를 누르면 홈 화면에 입찰비서 아이콘이 생깁니다.</li>',
+      '<li>설치를 누르면 홈 화면에 입찰 허브 아이콘이 생깁니다.</li>',
       '</ol>'
     ].join('');
   }

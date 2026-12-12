@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "경기도 입찰 비서 (입찰 허브)",
-  "short_name": "입찰비서",
+  "name": "경기도 입찰 허브",
+  "short_name": "입찰 허브",
   "description": "경기도 전 기관·전 공종 입찰공고 조회 및 추천 투찰가 시뮬레이터",
   "start_url": "./index.html",
   "scope": "./",
