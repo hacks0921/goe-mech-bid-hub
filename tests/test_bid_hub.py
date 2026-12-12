@@ -271,11 +271,11 @@ def test_수집기저장_공고변동없음_파일재작성생략(tmp_path: Path
         }
     ]
 
-    with patch("fetch_bids.fetch_cnstwk_window", side_effect=[fake_raw, []]):
+    with patch("fetch_bids.fetch_cnstwk_window", side_effect=[fake_raw, []]), patch("fetch_bids.fetch_bsis_window", return_value={}):
         first_payload = collect_and_save(api_key="test-key", data_path=target_json, sync_days=6, bid_types=["공사"])
     first_mtime = target_json.stat().st_mtime_ns
 
-    with patch("fetch_bids.fetch_cnstwk_window", side_effect=[fake_raw, []]):
+    with patch("fetch_bids.fetch_cnstwk_window", side_effect=[fake_raw, []]), patch("fetch_bids.fetch_bsis_window", return_value={}):
         second_payload = collect_and_save(api_key="test-key", data_path=target_json, sync_days=6, bid_types=["공사"])
     second_mtime = target_json.stat().st_mtime_ns
 

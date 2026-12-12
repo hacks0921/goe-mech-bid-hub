@@ -252,7 +252,9 @@ def test_수집기_세구분동시적재_구분별집계(tmp_path: Path) -> None
 
     with patch("fetch_bids.fetch_cnstwk_window", return_value=constr), patch(
         "fetch_bids.fetch_thng_window", return_value=goods
-    ), patch("fetch_bids.fetch_servc_window", return_value=servc):
+    ), patch("fetch_bids.fetch_servc_window", return_value=servc), patch(
+        "fetch_bids.fetch_bsis_window", return_value={}
+    ):
         payload = collect_and_save(
             api_key="test-key", data_path=target, sync_days=6, bid_types=["공사", "물품", "용역"]
         )
@@ -278,7 +280,9 @@ def test_수집기_한구분오류_다른구분계속(tmp_path: Path) -> None:
 
     with patch("fetch_bids.fetch_cnstwk_window", return_value=constr), patch(
         "fetch_bids.fetch_thng_window", side_effect=G2BApiError("오퍼레이션 미지원")
-    ), patch("fetch_bids.fetch_servc_window", return_value=[]):
+    ), patch("fetch_bids.fetch_servc_window", return_value=[]), patch(
+        "fetch_bids.fetch_bsis_window", return_value={}
+    ):
         payload = collect_and_save(api_key="k", data_path=target, sync_days=6)
 
     assert payload["stats"]["by_type"].get("공사") == 1
@@ -293,7 +297,7 @@ def test_수집기_인증오류는_전체중단(tmp_path: Path) -> None:
         side_effect=G2BApiError("인증키 만료", is_auth_error=True),
     ), patch("fetch_bids.fetch_thng_window", return_value=[]), patch(
         "fetch_bids.fetch_servc_window", return_value=[]
-    ):
+    ), patch("fetch_bids.fetch_bsis_window", return_value={}):
         with pytest.raises(G2BApiError):
             collect_and_save(api_key="bad", data_path=tmp_path / "data.json", sync_days=6)
 
@@ -327,7 +331,9 @@ def test_구데이터_백필_구분공종기관구분보완(tmp_path: Path) -> N
 
     with patch("fetch_bids.fetch_cnstwk_window", return_value=[]), patch(
         "fetch_bids.fetch_thng_window", return_value=[]
-    ), patch("fetch_bids.fetch_servc_window", return_value=[]):
+    ), patch("fetch_bids.fetch_servc_window", return_value=[]), patch(
+        "fetch_bids.fetch_bsis_window", return_value={}
+    ):
         payload = collect_and_save(api_key="k", data_path=target, sync_days=6, force_write=True)
 
     item = payload["items"][0]
@@ -371,6 +377,68 @@ def test_스키마보완_API호출없이_기존데이터갱신(tmp_path: Path) -
     assert item["main_category"] == MAIN_CATEGORY_MECH
     assert item["agency_group"] == AGENCY_GROUP_GOE
     assert target.with_suffix(".js").read_text(encoding="utf-8").startswith("window.__GOE_BID_DATA__ = ")
+
+
+def test_수집기_기초금액일괄보완_적용(tmp_path: Path) -> None:
+    """기초금액 일괄 조회 결과가 금액이 비어 있는 공고에 채워진다."""
+    target = tmp_path / "data.json"
+    raw = make_g2b("R26BK000401", "냉난방 기계설비공사", bssamt="0")
+    raw["bidPrceCalclAYnAmt"] = "0"
+
+    with patch("fetch_bids.fetch_cnstwk_window", return_value=[raw]), patch(
+        "fetch_bids.fetch_thng_window", return_value=[]
+    ), patch("fetch_bids.fetch_servc_window", return_value=[]), patch(
+        "fetch_bids.fetch_bsis_window", return_value={"R26BK000401-000": (90_000_000, 3_000_000)}
+    ):
+        payload = collect_and_save(api_key="k", data_path=target, sync_days=6)
+
+    item = payload["items"][0]
+    assert item["bssamt"] == 90_000_000
+    assert item["a_value"] == 3_000_000
+    assert item["options"] and item["options"][1]["price"] > 0
+
+
+def test_기초금액일괄조회_기간조회로_호출() -> None:
+    """기초금액 일괄 조회는 조회구분 1(등록일시)·기간으로 호출한다."""
+    from datetime import datetime, timedelta
+
+    from bid_core import KST, fetch_bsis_window
+
+    session = MagicMock()
+    session.get.return_value = _json_response(
+        {
+            "response": {
+                "header": {"resultCode": "00"},
+                "body": {
+                    "totalCount": 1,
+                    "items": {
+                        "item": {
+                            "bidNtceNo": "R26BK1",
+                            "bidNtceOrd": "000",
+                            "bssamt": "100000000",
+                            "npnInsrprm": "2000000",
+                            "sftyMngcst": "1000000",
+                        }
+                    },
+                },
+            }
+        }
+    )
+    now = datetime.now(KST)
+    amounts = fetch_bsis_window(
+        session=session,
+        api_key="k",
+        start_dt=now - timedelta(days=1),
+        end_dt=now,
+        logger=notifier.logger,
+        bid_type=BID_TYPE_CNSTWK,
+    )
+    url = session.get.call_args.args[0]
+    params = session.get.call_args.kwargs["params"]
+    assert url.endswith("getBidPblancListInfoCnstwkBsisAmount02")
+    assert params["inqryDiv"] == "1"
+    assert params["inqryBgnDt"] and params["inqryEndDt"]
+    assert amounts == {"R26BK1-000": (100_000_000, 3_000_000)}
 
 
 def test_알림메시지_구분공종기관구분표시() -> None:
@@ -440,7 +508,9 @@ def test_수집후_알림dryrun_전공종메시지(
 
     with patch("fetch_bids.fetch_cnstwk_window", return_value=constr), patch(
         "fetch_bids.fetch_thng_window", return_value=goods
-    ), patch("fetch_bids.fetch_servc_window", return_value=servc):
+    ), patch("fetch_bids.fetch_servc_window", return_value=servc), patch(
+        "fetch_bids.fetch_bsis_window", return_value={}
+    ):
         collect_and_save(api_key="k", data_path=data_path, sync_days=6)
 
     monkeypatch.setattr(notifier, "DATA_PATH", data_path)

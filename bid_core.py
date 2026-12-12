@@ -850,6 +850,68 @@ def fetch_bid_window(
     return rows
 
 
+def fetch_bsis_window(
+    session: requests.Session,
+    api_key: str,
+    start_dt: datetime,
+    end_dt: datetime,
+    logger: logging.Logger,
+    bid_type: str = BID_TYPE_CNSTWK,
+    api_budget: dict[str, int] | None = None,
+) -> dict[str, tuple[int, int]]:
+    """기간 내 기초금액(A값 포함)을 업무구분별 기초금액 API로 한번에 모아 맵으로 만진다.
+
+    공고번호-차수 키 → (기초금액, A값 합계). 공고별로 따로 호출하는 것보다 훨씬 적은 호출로 끝난다.
+    """
+    operation = BID_TYPE_OPS.get(bid_type, BID_TYPE_OPS[BID_TYPE_CNSTWK])[1]
+    bgn_str = start_dt.strftime("%Y%m%d%H%M")
+    end_str = end_dt.strftime("%Y%m%d%H%M")
+    amounts: dict[str, tuple[int, int]] = {}
+    page = 1
+
+    while True:
+        if api_budget is not None and api_budget.get("calls", 0) >= api_budget.get("max", 0):
+            logger.warning("API 호출 예산을 모두 사용해 %s 기초금액 수집을 멈춥니다.", bid_type)
+            break
+        if api_budget is not None:
+            api_budget["calls"] = api_budget.get("calls", 0) + 1
+        response_obj = request_g2b_json(
+            session=session,
+            url=f"{BID_NOTICE_BASE}/{operation}",
+            params={
+                "serviceKey": api_key,
+                "numOfRows": API_PAGE_SIZE,
+                "pageNo": page,
+                "inqryDiv": "1",
+                "inqryBgnDt": bgn_str,
+                "inqryEndDt": end_str,
+                "type": "json",
+            },
+            timeout_sec=API_TIMEOUT_BSIS_SEC,
+            logger=logger,
+        )
+        body = response_obj.get("body") or {}
+        items = extract_g2b_items(body)
+        if not items:
+            break
+        for item in items:
+            ntce_no = str(item.get("bidNtceNo") or "").strip()
+            if not ntce_no:
+                continue
+            ntce_ord = str(item.get("bidNtceOrd") or "000").strip().zfill(3)
+            bssamt = parse_int(item.get("bssamt"))
+            a_sum = sum(parse_int(item.get(field)) for field in A_VALUE_FIELDS)
+            if bssamt > 0 or a_sum > 0:
+                amounts[f"{ntce_no}-{ntce_ord}"] = (bssamt, a_sum)
+        total_count = parse_int(body.get("totalCount"))
+        if len(items) < API_PAGE_SIZE or len(amounts) >= total_count:
+            break
+        page += 1
+
+    logger.info("%s 기초금액 %d건 확보", bid_type, len(amounts))
+    return amounts
+
+
 def enrich_bsis_amount(
     session: requests.Session,
     api_key: str,

@@ -41,7 +41,7 @@
 ```powershell
 Copy-Item .env.example .env
 ```
-수집 범위는 `BID_TYPES`(기본 `공사,물품,용역`), 보관 건수는 `MAX_STORED_ITEMS`(기본 6000), 기초금액 상세 조회 예산은 `MAX_BSIS_LOOKUPS`(기본 40), 실행 1회당 API 호출 총 예산은 `MAX_API_CALLS_PER_RUN`(기본 40회 ≒ 하루 960회)로 조정합니다.
+수집 범위는 `BID_TYPES`(기본 `공사,물품,용역`), 보관 건수는 `MAX_STORED_ITEMS`(기본 6000), 기초금액 상세 조회 예산은 `MAX_BSIS_LOOKUPS`(기본 40), 실행 1회당 API 호출 총 예산은 `MAX_API_CALLS_PER_RUN`(기본 80회 ≒ 하루 1,920회)로 조정합니다. 기초금액은 공고별 호출 대신 기간 단위 일괄 조회로 채웁니다.
 
 ### 패키지 설치 및 서버 기동
 ```powershell

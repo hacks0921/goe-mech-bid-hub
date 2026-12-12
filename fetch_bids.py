@@ -41,6 +41,7 @@ from bid_core import (
     classify_sector,
     configure_logger,
     enrich_bsis_amount,
+    fetch_bsis_window,
     fetch_cnstwk_window,
     fetch_servc_window,
     fetch_thng_window,
@@ -62,7 +63,7 @@ MAX_STORED_ITEMS = int(os.environ.get("MAX_STORED_ITEMS", "6000") or 6000)
 # 기초금액 상세 API 호출 한도(물품·용역 누락분이 많아 호출 폭증하는 것을 막는다)
 MAX_BSIS_LOOKUPS = int(os.environ.get("MAX_BSIS_LOOKUPS", "40") or 40)
 # 실행 1회당 나라장터 API 호출 총 예산(일일 트래픽 한도 보호, 기본 40회/시간 ≒ 960회/일)
-MAX_API_CALLS_PER_RUN = int(os.environ.get("MAX_API_CALLS_PER_RUN", "40") or 40)
+MAX_API_CALLS_PER_RUN = int(os.environ.get("MAX_API_CALLS_PER_RUN", "80") or 80)
 COMPARE_KEYS: tuple[str, ...] = (
     "source_system",
     "bid_key",
@@ -254,6 +255,7 @@ def collect_and_save(
     type_errors: dict[str, str] = {}
     succeeded_types: list[str] = []
     raw_counts: dict[str, int] = {}
+    bsis_by_type: dict[str, dict[str, tuple[int, int]]] = {}
     api_budget: dict[str, int] = {"calls": 0, "max": MAX_API_CALLS_PER_RUN}
     # 호출 예산이 부족해 뒤쪽 구분이 밀리지 않도록 실행 시각에 따라 수집 순서를 돌린다.
     type_order = list(resolved_types)
@@ -297,6 +299,26 @@ def collect_and_save(
             raw_counts[bid_type] = len(collected)
             typed_raw.extend((bid_type, item) for item in collected)
 
+            # 기초금액·A값을 공고별 호출 대신 기간 단위로 한번에 확보한다.
+            for start_dt, end_dt in windows:
+                if api_budget["calls"] >= api_budget["max"]:
+                    break
+                try:
+                    bsis_by_type.setdefault(bid_type, {}).update(
+                        fetch_bsis_window(
+                            session=session,
+                            api_key=api_key,
+                            start_dt=start_dt,
+                            end_dt=end_dt,
+                            logger=logger,
+                            bid_type=bid_type,
+                            api_budget=api_budget,
+                        )
+                    )
+                except G2BApiError as bsis_err:
+                    logger.warning("%s 기초금액 일괄 조회를 건너뜁니다: %s", bid_type, bsis_err)
+                    break
+
         if not succeeded_types:
             raise G2BApiError(
                 f"공사·물품·용역 수집이 모두 실패했습니다. 원인: {type_errors or '알 수 없음'}"
@@ -329,6 +351,10 @@ def collect_and_save(
                 or parse_int((existing or {}).get("bssamt"))
             )
             a_val = parse_int(item.get("bidPrceCalclAYnAmt")) or parse_int((existing or {}).get("a_value"))
+            bulk_amount = bsis_by_type.get(bid_type, {}).get(f"{ntce_no}-{ntce_ord}")
+            if bulk_amount:
+                bssamt = bssamt or bulk_amount[0]
+                a_val = a_val or bulk_amount[1]
             needs_lookup = bssamt <= 0 or (a_val <= 0 and bid_type == BID_TYPE_CNSTWK)
             if needs_lookup and bsis_lookups < max_bsis_lookups:
                 bsis_lookups += 1
