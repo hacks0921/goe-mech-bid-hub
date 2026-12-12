@@ -19,6 +19,7 @@ from __future__ import annotations
 import logging
 import math
 import os
+import re
 import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -40,6 +41,8 @@ OP_THNG = "getBidPblancListInfoThng02"
 OP_THNG_BSIS = "getBidPblancListInfoThngBsisAmount02"
 OP_SERVC = "getBidPblancListInfoServc02"
 OP_SERVC_BSIS = "getBidPblancListInfoServcBsisAmount02"
+# 참가가능지역(지역제한) 정보 오퍼레이션 — 공고번호·차수 단위 조회
+OP_PRTCPT_RGN = "getBidPblancListInfoPrtcptPsblRgn02"
 
 # 업무구분(입찰 구분) 상수와 구분별 (목록 오퍼레이션, 기초금액 오퍼레이션) 매핑
 BID_TYPE_CNSTWK = "공사"
@@ -92,6 +95,22 @@ RETRY_BACKOFF_SEC = 1.5
 MAX_SINGLE_WINDOW_DAYS = 6
 DEFAULT_SYNC_DAYS = 12
 RETENTION_DAYS = 14
+
+# 참가 가능 지역(지역제한) 유형 상수
+REGION_LIMIT_NATIONWIDE = "전국"          # 지역제한 없음(전국)
+REGION_LIMIT_GYEONGGI = "경기도 전체"      # 경기도 단위 제한(어느 경기도 시·군도 참가 가능)
+REGION_LIMIT_CITY = "시·군 제한"           # 특정 시·군 단위 제한
+REGION_LIMIT_OTHER = "타 시·도"            # 경기도 외 지역 제한
+REGION_LIMIT_UNKNOWN = "미확인"            # 아직 지역제한 정보를 확보하지 못함
+REGION_LIMIT_ORDER: tuple[str, ...] = (
+    REGION_LIMIT_NATIONWIDE,
+    REGION_LIMIT_GYEONGGI,
+    REGION_LIMIT_CITY,
+    REGION_LIMIT_OTHER,
+    REGION_LIMIT_UNKNOWN,
+)
+# '경기도 전체'를 가리키는 선택 값(웹 UI·API 공통)
+MY_REGION_GYEONGGI = "경기도 전체"
 
 # 기초금액 보완 상태 값 (공고별 재조회 이력 관리용)
 BSIS_STATUS_CONFIRMED = "confirmed"            # 기초금액 확보
@@ -463,6 +482,159 @@ def is_gyeonggi_region(region_text: str) -> bool:
     if "경기도" in compact or "경기" == compact:
         return True
     return any(city in compact for city in GYEONGGI_CITIES)
+
+
+def _split_region_tokens(*values: Any) -> list[str]:
+    """지역 문자열(단일·콤마 구분·목록)을 공백을 정리한 토큰 목록으로 나눈다."""
+    tokens: list[str] = []
+    for value in values:
+        if value is None:
+            continue
+        parts = value if isinstance(value, (list, tuple, set)) else re.split(r"[,;/|·\n]+", str(value))
+        for part in parts:
+            text = re.sub(r"\s+", " ", str(part or "")).strip()
+            if text:
+                tokens.append(text)
+    return tokens
+
+
+def _classify_region_token(text: str) -> tuple[str, str] | None:
+    """지역 표기 1건을 (종류, 값)으로 분류한다.
+
+    종류는 nationwide(제한없음)·gyeonggi(경기도 전체)·city(경기도 시·군)·other(경기도 외)이며,
+    '경기도 파주시'처럼 광역명이 붙은 표기는 시·군 제한으로 본다.
+    """
+    compact = str(text or "").replace(" ", "").strip()
+    if not compact:
+        return None
+    if compact in {"전국", "전국일원", "제한없음", "지역제한없음", "없음"}:
+        return ("nationwide", "")
+    # '광주광역시'처럼 경기도 외 광역단체가 먼저 걸리도록 시·군 판별보다 앞서 검사한다.
+    if any(token in compact for token in OTHER_REGION_TOKENS):
+        return ("other", compact)
+    if compact in {"경기도", "경기", "경기도전체", "경기도일원"}:
+        return ("gyeonggi", "")
+
+    body = compact
+    for prefix in ("경기도", "경기"):
+        if body.startswith(prefix):
+            body = body[len(prefix):]
+            break
+    if body in {"", "전체", "일원"}:
+        return ("gyeonggi", "")
+    for city in GYEONGGI_CITIES:
+        if city in body:
+            return ("city", city)
+    # '파주'처럼 '시·군' 접미사가 빠진 표기
+    for city in GYEONGGI_CITIES:
+        stem = city[:-1]
+        if len(stem) >= 2 and body == stem:
+            return ("city", city)
+    if "경기" in compact:
+        return ("gyeonggi", "")
+    return ("other", compact)
+
+
+def region_joint_contract_note(joint_regions: Any = None, joint_rate: Any = None) -> str:
+    """지역의무공동도급(공동도급의무지역·비율)을 짧은 비고 문구로 만든다.
+
+    공동도급 의무지역은 '내 사무실 소재지' 제한이 아니라 공동수급 상대의 지역 조건이므로
+    참가 가능 지역 판정에는 쓰지 않고 안내 문구로만 남긴다.
+    """
+    names = [token for token in _split_region_tokens(joint_regions) if token]
+    if not names:
+        return ""
+    unique = list(dict.fromkeys(names))[:3]
+    rate = str(joint_rate or "").strip()
+    label = ", ".join(unique)
+    return f"지역의무공동도급 {label}" + (f" {rate}%" if rate else "")
+
+
+def normalize_region_limit(
+    possible_regions: Any = None,
+    limit_region: Any = None,
+    limit_yn: Any = None,
+    joint_regions: Any = None,
+    joint_rate: Any = None,
+) -> tuple[str, list[str], str]:
+    """참가 가능 지역(지역제한)을 유형·허용 지역 목록·비고로 정규화한다.
+
+    possible_regions(참가가능지역명)를 우선 쓰고, 없으면 limit_region(참가제한지역명)을 쓴다.
+    둘 다 비어 있으면 bidPrtcptLmtYn(입찰참가제한여부)이 'N'일 때만 제한없음(전국)으로 본다.
+    반환값은 (region_limit_type, eligible_regions, region_limit_note)이다.
+    """
+    tokens = _split_region_tokens(possible_regions) or _split_region_tokens(limit_region)
+    classified = [entry for entry in (_classify_region_token(token) for token in tokens) if entry]
+    note = region_joint_contract_note(joint_regions, joint_rate)
+
+    kinds = [kind for kind, _ in classified]
+    if "nationwide" in kinds:
+        return (REGION_LIMIT_NATIONWIDE, [], note)
+    if "gyeonggi" in kinds:
+        return (REGION_LIMIT_GYEONGGI, ["경기도"], note)
+    cities = list(dict.fromkeys(value for kind, value in classified if kind == "city"))
+    if cities:
+        return (REGION_LIMIT_CITY, cities, note)
+    others = list(dict.fromkeys(value for kind, value in classified if kind == "other"))
+    if others:
+        return (REGION_LIMIT_OTHER, others[:4], note)
+
+    if str(limit_yn or "").strip().upper() == "N":
+        # 참가 제한(지역·업종) 자체가 없는 공고는 어디서든 참가할 수 있다.
+        return (REGION_LIMIT_NATIONWIDE, [], note)
+    return (REGION_LIMIT_UNKNOWN, [], note)
+
+
+def region_limit_from_region_text(region_text: Any) -> tuple[str, list[str], str]:
+    """구 스키마의 region(참가제한지역) 문자열만 있을 때 지역제한 유형을 추정한다."""
+    text = str(region_text or "").strip()
+    if not text:
+        return (REGION_LIMIT_UNKNOWN, [], "")
+    rtype, regions, note = normalize_region_limit(possible_regions=text)
+    return (rtype, regions, note)
+
+
+def normalize_my_region(my_region: Any) -> str:
+    """내 소재지 선택 값을 표준 표기(경기도 전체 또는 31개 시·군)로 맞춘다."""
+    text = str(my_region or "").replace(" ", "").strip()
+    if not text:
+        return ""
+    if text in {"경기도", "경기", "경기도전체", "전체", MY_REGION_GYEONGGI}:
+        return MY_REGION_GYEONGGI
+    for city in GYEONGGI_CITIES:
+        if text == city:
+            return city
+    for city in GYEONGGI_CITIES:
+        if len(city) >= 3 and text == city[:-1]:
+            return city
+    return ""
+
+
+def region_limit_matches(
+    region_limit_type: Any,
+    eligible_regions: Any,
+    my_region: Any,
+    include_unknown: bool = True,
+) -> bool:
+    """내 소재지 기준으로 해당 공고에 참가할 수 있는지 판단한다.
+
+    - 제한없음(전국)·경기도 전체 공고는 어느 경기도 시·군을 골라도 참가 가능
+    - 시·군 제한 공고는 그 시·군을 골랐을 때만 참가 가능
+    - '경기도 전체'를 고르면 광역(경기도) 제한·제한없음만 참가 가능
+    - 미확인 공고는 include_unknown일 때만 포함
+    """
+    my = normalize_my_region(my_region)
+    if not my:
+        return True
+    rtype = str(region_limit_type or "").strip() or REGION_LIMIT_UNKNOWN
+    regions = [str(value).strip() for value in (eligible_regions or []) if str(value).strip()]
+    if rtype in (REGION_LIMIT_NATIONWIDE, REGION_LIMIT_GYEONGGI):
+        return True
+    if rtype == REGION_LIMIT_UNKNOWN:
+        return include_unknown
+    if my == MY_REGION_GYEONGGI:
+        return "경기도" in regions
+    return my in regions
 
 
 def is_gyeonggi_bid(item: dict[str, Any]) -> bool:
@@ -997,6 +1169,135 @@ def fetch_bsis_detail(
     )
 
 
+def _collect_prtcpt_region(
+    session: requests.Session,
+    api_key: str,
+    params: dict[str, Any],
+    logger: logging.Logger,
+    api_budget: dict[str, int] | None = None,
+) -> dict[str, list[str]]:
+    """참가가능지역 API를 전 페이지 조회해 공고번호-차수별 지역명 목록으로 모은다."""
+    result: dict[str, list[str]] = {}
+    page = 1
+    while True:
+        if api_budget is not None and api_budget.get("calls", 0) >= api_budget.get("max", 0):
+            logger.warning("API 호출 예산을 모두 사용해 참가가능지역 조회를 멈춥니다.")
+            break
+        if api_budget is not None:
+            api_budget["calls"] = api_budget.get("calls", 0) + 1
+        response_obj = request_g2b_json(
+            session=session,
+            url=f"{BID_NOTICE_BASE}/{OP_PRTCPT_RGN}",
+            params={
+                "serviceKey": api_key,
+                "numOfRows": API_PAGE_SIZE,
+                "pageNo": page,
+                "type": "json",
+                **params,
+            },
+            timeout_sec=API_TIMEOUT_BSIS_SEC,
+            logger=logger,
+        )
+        body = response_obj.get("body") or {}
+        items = extract_g2b_items(body)
+        if not items:
+            break
+        for item in items:
+            ntce_no = str(item.get("bidNtceNo") or "").strip()
+            region_name = str(item.get("prtcptPsblRgnNm") or "").strip()
+            if not ntce_no or not region_name:
+                continue
+            ntce_ord = str(item.get("bidNtceOrd") or "000").strip().zfill(3)
+            bucket = result.setdefault(f"{ntce_no}-{ntce_ord}", [])
+            if region_name not in bucket:
+                bucket.append(region_name)
+        total_count = parse_int(body.get("totalCount"))
+        if len(items) < API_PAGE_SIZE or (total_count and page * API_PAGE_SIZE >= total_count):
+            break
+        page += 1
+    return result
+
+
+def fetch_prtcpt_region_window(
+    session: requests.Session,
+    api_key: str,
+    start_dt: datetime,
+    end_dt: datetime,
+    logger: logging.Logger,
+    api_budget: dict[str, int] | None = None,
+) -> dict[str, list[str]]:
+    """기간 내 공고의 참가가능지역(지역제한) 정보를 한 번에 모은다.
+
+    참가가능지역 오퍼레이션은 공고차수(bidNtceOrd)를 필수로 요구하는 경우가 있어,
+    먼저 차수 없이 조회하고 실패하면 000차수(최초 공고)로 한 번 더 시도한다.
+    끝내 실패하면 빈 맵을 돌려주고 공고 수집은 그대로 계속한다.
+    """
+    base_params: dict[str, Any] = {
+        "inqryDiv": "1",
+        "inqryBgnDt": start_dt.strftime("%Y%m%d%H%M"),
+        "inqryEndDt": end_dt.strftime("%Y%m%d%H%M"),
+    }
+    for ntce_ord in ("", "000"):
+        params = dict(base_params)
+        if ntce_ord:
+            params["bidNtceOrd"] = ntce_ord
+        try:
+            collected = _collect_prtcpt_region(session, api_key, params, logger, api_budget)
+        except G2BApiError as err:
+            if err.is_auth_error:
+                raise
+            logger.warning(
+                "참가가능지역 조회를 건너뜁니다(차수 %s): %s",
+                ntce_ord or "생략",
+                err,
+            )
+            continue
+        if collected or ntce_ord:
+            logger.info(
+                "참가가능지역 정보 %d건 확보 (%s ~ %s, 차수 %s)",
+                len(collected),
+                base_params["inqryBgnDt"],
+                base_params["inqryEndDt"],
+                ntce_ord or "생략",
+            )
+            return collected
+    return {}
+
+
+def fetch_prtcpt_region_detail(
+    session: requests.Session,
+    api_key: str,
+    ntce_no: str,
+    ntce_ord: str,
+    logger: logging.Logger,
+    api_budget: dict[str, int] | None = None,
+) -> list[str]:
+    """공고 1건(차수)의 참가가능지역명 목록을 조회한다(조회구분 2)."""
+    try:
+        collected = _collect_prtcpt_region(
+            session,
+            api_key,
+            {
+                "inqryDiv": "2",
+                "bidNtceNo": ntce_no,
+                "bidNtceOrd": ntce_ord or "000",
+            },
+            logger,
+            api_budget,
+        )
+    except G2BApiError as err:
+        if err.is_auth_error:
+            raise
+        logger.warning("참가가능지역 상세 조회 실패(%s-%s): %s", ntce_no, ntce_ord, err)
+        return []
+    names: list[str] = []
+    for values in collected.values():
+        for value in values:
+            if value not in names:
+                names.append(value)
+    return names
+
+
 def resolve_bsis_amounts(
     detail: dict[str, Any] | None,
     bssamt: int = 0,
@@ -1130,8 +1431,12 @@ def normalize_g2b_notice(
     neighbor_cities: list[str],
     updated_at: str,
     bid_type: str = BID_TYPE_CNSTWK,
+    possible_regions: Any = None,
 ) -> dict[str, Any] | None:
-    """나라장터 원본 공고 dict를 서비스 표준 공고 스키마로 변환한다."""
+    """나라장터 원본 공고 dict를 서비스 표준 공고 스키마로 변환한다.
+
+    possible_regions에는 참가가능지역 API로 따로 받아 온 지역명 목록을 넘길 수 있다.
+    """
     ntce_no = str(item.get("bidNtceNo") or "").strip()
     if not ntce_no:
         return None
@@ -1175,6 +1480,19 @@ def normalize_g2b_notice(
     )
     agency_group = agency_group_for_item(item)
 
+    # 참가 가능 지역(지역제한): 참가가능지역명 > 참가제한지역명 > 입찰참가제한여부 순으로 판단한다.
+    region_limit_type, eligible_regions, region_limit_note = normalize_region_limit(
+        possible_regions=possible_regions if possible_regions else item.get("prtcptPsblRgnNm"),
+        limit_region=item.get("prtcptLmtRgnNm"),
+        limit_yn=item.get("bidPrtcptLmtYn"),
+        joint_regions=(
+            item.get("jntcontrctDutyRgnNm1"),
+            item.get("jntcontrctDutyRgnNm2"),
+            item.get("jntcontrctDutyRgnNm3"),
+        ),
+        joint_rate=item.get("rgnDutyJntcontrctRt"),
+    )
+
     # 취소공고·수의시담은 기초금액이 공개되지 않고 일반 업체가 참여할 수도 없다.
     cancelled = is_cancelled_notice(item)
     participable = is_participable_notice(item)
@@ -1192,6 +1510,9 @@ def normalize_g2b_notice(
         "title": title,
         "agency": agency,
         "region": region,
+        "region_limit_type": region_limit_type,
+        "eligible_regions": eligible_regions,
+        "region_limit_note": region_limit_note,
         "bid_type": bid_type,
         "main_category": main_category,
         "agency_group": agency_group,

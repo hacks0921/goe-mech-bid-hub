@@ -336,6 +336,30 @@
               </td>
             </tr>
             <tr>
+              <th>참가 가능 지역<br /><span class="text-[10px] font-normal text-slate-400">내 소재지 기준</span></th>
+              <td>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="my-region-filter" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white font-semibold" title="내 소재지(참가 가능 지역)">
+                    <option value="">전체 보기 (지역제한 무관)</option>
+                    <option value="경기도 전체">경기도 전체 (광역·제한없음)</option>
+                  </select>
+                  <select id="region-limit-filter" class="px-2.5 py-1 text-xs rounded border border-slate-300 bg-white" title="지역제한 유형">
+                    <option value="">지역제한: 전체</option>
+                    <option value="전국">전국 (제한없음)</option>
+                    <option value="경기도 전체">경기도 전체</option>
+                    <option value="시·군 제한">시·군 제한</option>
+                    <option value="타 시·도">타 시·도</option>
+                    <option value="미확인">미확인</option>
+                  </select>
+                  <label class="inline-flex items-center gap-1 cursor-pointer select-none text-xs text-slate-700">
+                    <input id="include-unknown-region" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
+                    <span>지역제한 미확인 포함</span>
+                  </label>
+                  <span id="region-unknown-count" class="text-[11px] text-slate-400"></span>
+                </div>
+              </td>
+            </tr>
+            <tr>
               <th>공고분류</th>
               <td>
                 <div class="space-y-1.5">
@@ -810,6 +834,72 @@ function inferAgencyGroup(item) {
   return '';
 }
 
+// ---------- 참가 가능 지역(지역제한) ----------
+const REGION_LIMIT_TYPES = ['전국', '경기도 전체', '시·군 제한', '타 시·도', '미확인'];
+
+function inferRegionLimit(item) {
+  const rawType = String(item.region_limit_type || '').trim();
+  const regions = Array.isArray(item.eligible_regions)
+    ? item.eligible_regions.map((r) => String(r || '').trim()).filter(Boolean)
+    : [];
+  if (REGION_LIMIT_TYPES.includes(rawType)) return { type: rawType, regions };
+  // 구 데이터는 region(참가제한지역) 문자열에서 유추한다.
+  const text = String(item.region || '').replace(/\s+/g, '');
+  if (!text) return { type: '미확인', regions: [] };
+  if (['전국', '전국일원', '제한없음', '지역제한없음'].includes(text)) return { type: '전국', regions: [] };
+  if (OTHER_REGION_TOKENS.some((token) => text.includes(token))) return { type: '타 시·도', regions: [text] };
+  if (['경기도', '경기', '경기도전체', '경기도일원'].includes(text)) return { type: '경기도 전체', regions: ['경기도'] };
+  const city = GYEONGGI_CITIES.find((name) => text.includes(name));
+  if (city) return { type: '시·군 제한', regions: [city] };
+  return { type: '미확인', regions: [] };
+}
+
+function regionLimitLabel(item) {
+  const { type, regions } = inferRegionLimit(item);
+  if (type === '시·군 제한' || type === '타 시·도') {
+    return regions.length ? `${regions.join('·')} 제한` : `${type} 제한`;
+  }
+  if (type === '전국') return '제한없음';
+  if (type === '경기도 전체') return '경기도 전체';
+  return '지역 미확인';
+}
+
+function regionLimitBadgeHtml(item) {
+  const { type } = inferRegionLimit(item);
+  const tone = {
+    '전국': 'bg-slate-100 text-slate-600',
+    '경기도 전체': 'bg-sky-100 text-sky-800',
+    '시·군 제한': 'bg-amber-100 text-amber-900',
+    '타 시·도': 'bg-rose-100 text-rose-700',
+    '미확인': 'bg-white text-slate-400 border border-dashed border-slate-300',
+  }[type] || 'bg-slate-100 text-slate-600';
+  return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tone}" title="참가 가능 지역(지역제한)">📍 ${escapeHtml(regionLimitLabel(item))}</span>`;
+}
+
+function regionLimitMatches(item, myRegion, includeUnknown) {
+  const my = String(myRegion || '').trim();
+  if (!my) return true;
+  const { type, regions } = inferRegionLimit(item);
+  if (type === '전국' || type === '경기도 전체') return true;
+  if (type === '미확인') return Boolean(includeUnknown);
+  if (my === '경기도 전체') return regions.includes('경기도');
+  return regions.includes(my);
+}
+
+function populateMyRegionOptions() {
+  const sel = document.getElementById('my-region-filter');
+  if (!sel || !sel.appendChild) return;
+  if (sel.getAttribute && sel.getAttribute('data-filled') === '1') return;
+  if (sel.setAttribute) sel.setAttribute('data-filled', '1');
+  GYEONGGI_CITIES.forEach((city) => {
+    if (typeof document.createElement !== 'function') return;
+    const opt = document.createElement('option');
+    opt.value = city;
+    opt.textContent = `${city} (내 소재지)`;
+    sel.appendChild(opt);
+  });
+}
+
 // YYYY-MM-DD HH:MM:SS -> YY.MM.DD / (HH:MM) 인포21C 형식 포맷
 function formatInfoDate(dtStr, withTime) {
   const s = String(dtStr || '').trim();
@@ -1020,6 +1110,9 @@ function collectFilterState() {
     prio: readFilterField('prio'),
     agencyGroup: readFilterField('agency-group-filter'),
     agency: readFilterField('agency-filter'),
+    myRegion: readFilterField('my-region-filter'),
+    regionLimit: readFilterField('region-limit-filter'),
+    includeUnknownRegion: readFilterField('include-unknown-region', 'check'),
     status: readFilterField('st'),
     suui: readFilterField('f-suui', 'check'),
     jehan: readFilterField('f-jehan', 'check'),
@@ -1074,6 +1167,9 @@ function restoreFilterState() {
   setFilterField('prio', saved.prio || '');
   setFilterField('agency-group-filter', saved.agencyGroup || '');
   if (saved.agency) setFilterField('agency-filter', saved.agency);
+  setFilterField('my-region-filter', saved.myRegion || '');
+  setFilterField('region-limit-filter', saved.regionLimit || '');
+  setFilterField('include-unknown-region', saved.includeUnknownRegion === undefined ? true : saved.includeUnknownRegion, 'check');
   setFilterField('st', saved.status || '');
   setFilterField('f-suui', saved.suui, 'check');
   setFilterField('f-jehan', saved.jehan, 'check');
@@ -1484,6 +1580,7 @@ function renderCardItem(n, myBidKeys, folderKeySet) {
         <span><strong>기관:</strong> ${escapeHtml(n.agency)}${n.agency_group_label ? ` (${escapeHtml(n.agency_group_label)})` : ''}</span>
         <span><strong>세부 공종:</strong> ${escapeHtml(n.sector_label)}</span>
         <span><strong>지역:</strong> ${escapeHtml(n.region)}</span>
+        <span><strong>참가 가능 지역:</strong> ${regionLimitBadgeHtml(n)}${n.region_limit_note ? ` <span class="text-[10px] text-slate-500">${escapeHtml(n.region_limit_note)}</span>` : ''}</span>
         <span><strong>마감:</strong> ${escapeHtml(n.close_dt || '-')}</span>
         <span><strong>기초:</strong> ${formatWon(n.bssamt)} (A값 ${formatWon(n.a_value)} · 하한 ${escapeHtml(n.lwlt_rate)}%)</span>
       </div>
@@ -1592,7 +1689,8 @@ function renderInfoTableView(pageItems, startIndex, myBidKeys, folderKeySet) {
           ${String(n.main_category_label) === '기계설비' ? `<div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(shortSector)}</div>` : ''}
         </td>
         <td class="text-center whitespace-nowrap text-xs ${n.priority === 1 ? 'font-bold text-blue-800' : 'text-slate-700'}">
-          ${escapeHtml(shortRegion)}
+          <div>${escapeHtml(shortRegion)}</div>
+          <div class="mt-0.5">${regionLimitBadgeHtml(n)}</div>
         </td>
         <td class="text-center whitespace-nowrap no-print">
           <div class="flex flex-col items-center gap-1">
@@ -1804,6 +1902,9 @@ function renderList() {
   const prio = document.getElementById('prio').value;
   const agencyGroupFilter = (document.getElementById('agency-group-filter').value || '').trim();
   const agencyFilter = (document.getElementById('agency-filter').value || '').trim();
+  const myRegionFilter = (document.getElementById('my-region-filter').value || '').trim();
+  const regionLimitFilter = (document.getElementById('region-limit-filter').value || '').trim();
+  const includeUnknownRegion = Boolean(document.getElementById('include-unknown-region').checked);
   const stFilter = document.getElementById('st').value;
   const hideClosed = document.getElementById('hide-closed').checked;
   const onlySuui = Boolean(document.getElementById('f-suui').checked);
@@ -1827,6 +1928,8 @@ function renderList() {
       const k = resolveAgencyKey(n.agency) || '기타기관';
       if (k !== agencyFilter) return false;
     }
+    if (regionLimitFilter && inferRegionLimit(n).type !== regionLimitFilter) return false;
+    if (myRegionFilter && !regionLimitMatches(n, myRegionFilter, includeUnknownRegion)) return false;
     if (stFilter && n.bid_status !== stFilter) return false;
     if (onlySuui && !onlyJehan && n.contract_tag !== '수의') return false;
     if (onlyJehan && !onlySuui && n.contract_tag !== '제한') return false;
@@ -1857,6 +1960,12 @@ function renderList() {
 
   const statFilteredEl = document.getElementById('stat-filtered-num');
   if (statFilteredEl) statFilteredEl.textContent = String(filtered.length);
+  const unknownRegionCount = allItems.filter((x) => !x.is_closed_now && inferRegionLimit(x).type === '미확인').length;
+  const unknownRegionEl = document.getElementById('region-unknown-count');
+  if (unknownRegionEl) {
+    unknownRegionEl.textContent = unknownRegionCount
+      ? `진행 중 지역 미확인 ${unknownRegionCount}건 (자동 보완 중)` : '';
+  }
   document.getElementById('filter-count').textContent =
     `(전체 ${allItems.length}건 · 마감 ${allItems.length - openItems.length}건)`;
   updateSelectedBadge();
@@ -1903,7 +2012,7 @@ function exportItemsToExcelCsv(targetItems, filePrefix) {
     return;
   }
   const headers = [
-    '번호', '공고번호', '공고명', '발주기관', '지역', '구분', '업종', '세부공종', '계약방식', '기관구분',
+    '번호', '공고번호', '공고명', '발주기관', '지역', '참가가능지역', '구분', '업종', '세부공종', '계약방식', '기관구분',
     '기초금액(원)', 'A값(원)', '낙찰하한율(%)', '보수안(99.65%)', '표준안(100.05%)', '상단안(100.45%)',
     '투찰마감일시', '입력일', '투찰상태', '메모', '원문링크',
   ];
@@ -1923,6 +2032,7 @@ function exportItemsToExcelCsv(targetItems, filePrefix) {
       n.title || '',
       n.agency || '',
       n.region || '',
+      regionLimitLabel(n),
       n.bid_type_label || inferBidType(n),
       n.main_category_label || inferMainCategory(n),
       n.sector_label || inferSectorTag(n),
@@ -2867,6 +2977,7 @@ async function init() {
   buildAgencyIndex();
   buildAwardIndex();
   populateAgencyDropdown();
+  populateMyRegionOptions();
   restoreFilterState();
   saveFolderKeys(loadFolderKeys());
 
@@ -2971,13 +3082,14 @@ document.getElementById('btn-toggle-cond').onclick = () => {
 };
 
 document.getElementById('btn-reset-filter').onclick = () => {
-  ['q', 'q-sub', 'prio', 'agency-group-filter', 'agency-filter', 'st', 'date-from', 'date-to'].forEach((id) => {
+  ['q', 'q-sub', 'prio', 'agency-group-filter', 'agency-filter', 'st', 'date-from', 'date-to', 'my-region-filter', 'region-limit-filter'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
   ['f-suui', 'f-jehan', 'f-urgent', 'f-has-bss', 'f-has-aval', 'f-revised'].forEach((id) => {
     document.getElementById(id).checked = false;
   });
+  document.getElementById('include-unknown-region').checked = true;
   document.getElementById('hide-closed').checked = true;
   document.getElementById('sort-by').value = 'default';
   selectedSectors.clear();
@@ -3091,6 +3203,7 @@ document.getElementById('add-form').addEventListener('submit', (e) => {
   'prio', 'agency-group-filter', 'agency-filter', 'st', 'hide-closed', 'f-suui', 'f-jehan',
   'f-urgent', 'f-has-bss', 'f-has-aval', 'f-revised', 'date-field',
   'date-from', 'date-to', 'page-size', 'sort-by',
+  'my-region-filter', 'region-limit-filter', 'include-unknown-region',
 ].forEach((id) => document.getElementById(id).addEventListener('change', () => {
   currentPage = 1;
   saveFilterState();

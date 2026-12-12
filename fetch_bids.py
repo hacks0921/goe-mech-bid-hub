@@ -37,6 +37,10 @@ from bid_core import (
     G2BApiError,
     KST,
     MAIN_CATEGORY_ORDER,
+    REGION_LIMIT_GYEONGGI,
+    REGION_LIMIT_NATIONWIDE,
+    REGION_LIMIT_ORDER,
+    REGION_LIMIT_UNKNOWN,
     RETENTION_DAYS,
     VAT_DIVISOR,
     agency_group_for_item,
@@ -52,12 +56,15 @@ from bid_core import (
     fetch_bsis_detail,
     fetch_bsis_window,
     fetch_cnstwk_window,
+    fetch_prtcpt_region_detail,
+    fetch_prtcpt_region_window,
     fetch_servc_window,
     fetch_thng_window,
     is_gyeonggi_bid,
     is_notice_closed,
     load_dotenv_file,
     normalize_g2b_notice,
+    normalize_region_limit,
     notice_sort_key,
     parse_int,
     resolve_bsis_amounts,
@@ -78,6 +85,10 @@ MAX_BSIS_REFRESH_LOOKUPS = int(os.environ.get("MAX_BSIS_REFRESH_LOOKUPS", "20") 
 MAX_BSIS_ATTEMPTS = int(os.environ.get("MAX_BSIS_ATTEMPTS", "3") or 3)
 # 같은 공고를 다시 조회하기까지 기다리는 시간(시간 단위)
 BSIS_RETRY_COOLDOWN_HOURS = int(os.environ.get("BSIS_RETRY_COOLDOWN_HOURS", "12") or 12)
+# 지역제한(참가가능지역) 보완: 실행 1회당 조회 수·공고별 최대 시도·재시도 대기시간
+MAX_REGION_LOOKUPS = int(os.environ.get("MAX_REGION_LOOKUPS", "40") or 40)
+MAX_REGION_ATTEMPTS = int(os.environ.get("MAX_REGION_ATTEMPTS", "3") or 3)
+REGION_RETRY_COOLDOWN_HOURS = int(os.environ.get("REGION_RETRY_COOLDOWN_HOURS", "24") or 24)
 # 실행 1회당 나라장터 API 호출 총 예산(일일 트래픽 한도 보호, 기본 40회/시간 ≒ 960회/일)
 MAX_API_CALLS_PER_RUN = int(os.environ.get("MAX_API_CALLS_PER_RUN", "80") or 80)
 COMPARE_KEYS: tuple[str, ...] = (
@@ -86,6 +97,9 @@ COMPARE_KEYS: tuple[str, ...] = (
     "title",
     "agency",
     "region",
+    "region_limit_type",
+    "eligible_regions",
+    "region_limit_note",
     "bid_type",
     "main_category",
     "agency_group",
@@ -342,6 +356,129 @@ def refresh_missing_amounts(
     return stats
 
 
+def summarize_regions(items: list[dict[str, Any]], refresh_stats: dict[str, int] | None = None) -> dict[str, Any]:
+    """지역제한(참가 가능 지역) 유형별 건수를 집계한다."""
+    counts: Counter[str] = Counter()
+    for entry in items:
+        rtype = str(entry.get("region_limit_type") or REGION_LIMIT_UNKNOWN)
+        counts[rtype] += 1
+    summary: dict[str, Any] = {
+        "by_type": {rtype: counts[rtype] for rtype in REGION_LIMIT_ORDER if counts.get(rtype)},
+        "unknown": counts.get(REGION_LIMIT_UNKNOWN, 0),
+    }
+    if refresh_stats is not None:
+        summary["last_refresh"] = dict(refresh_stats)
+    return summary
+
+
+def _needs_region_refresh(entry: dict[str, Any]) -> bool:
+    """지역제한 정보를 다시 조회할 공고인지 판단한다(아직 미확인인 공고만)."""
+    rtype = str(entry.get("region_limit_type") or "").strip()
+    if rtype and rtype != REGION_LIMIT_UNKNOWN:
+        return False
+    return True
+
+
+def refresh_region_limits(
+    merged: dict[str, dict[str, Any]],
+    session: Any,
+    api_key: str,
+    now_kst: datetime,
+    now_iso: str,
+    max_lookups: int = MAX_REGION_LOOKUPS,
+    api_budget: dict[str, int] | None = None,
+    logger: Any = None,
+) -> dict[str, int]:
+    """지역제한이 미확인인 저장 공고(마감 임박 우선)를 참가가능지역 API로 보완한다.
+
+    참가가능지역 조회는 공고 1건단위 호출이라 매 실행 정해진 건수만 확인하고,
+    확보한 공고는 attempts/checked_at을 남겨 같은 공고를 반복 호출하지 않는다.
+    """
+    log = logger if logger is not None else globals()["logger"]
+    stats: dict[str, int] = {
+        "candidates": 0,
+        "attempted": 0,
+        "filled": 0,
+        "none": 0,
+        "skipped_cooldown": 0,
+        "skipped_budget": 0,
+    }
+    if max_lookups <= 0:
+        return stats
+
+    candidates: list[dict[str, Any]] = [
+        entry
+        for entry in merged.values()
+        if _needs_region_refresh(entry)
+        and str(entry.get("bid_key") or "").startswith("G2B-")
+        and parse_int(entry.get("region_limit_attempts")) < MAX_REGION_ATTEMPTS
+    ]
+    stats["candidates"] = len(candidates)
+
+    def _order(entry: dict[str, Any]) -> tuple[int, float]:
+        closed = 1 if is_notice_closed(str(entry.get("close_dt") or ""), now_kst=now_kst) else 0
+        close_dt = _parse_notice_datetime(entry.get("close_dt"))
+        stamp = close_dt.timestamp() if close_dt is not None else float("inf")
+        return (closed, stamp if closed == 0 else -stamp)
+
+    candidates.sort(key=_order)
+
+    for entry in candidates:
+        if stats["attempted"] >= max_lookups:
+            stats["skipped_budget"] += 1
+            continue
+        if api_budget is not None and api_budget.get("calls", 0) >= api_budget.get("max", 0):
+            stats["skipped_budget"] += 1
+            continue
+        checked_at = _parse_notice_datetime(entry.get("region_limit_checked_at"))
+        if checked_at is not None:
+            elapsed_hours = (now_kst - checked_at).total_seconds() / 3600
+            if elapsed_hours < REGION_RETRY_COOLDOWN_HOURS:
+                stats["skipped_cooldown"] += 1
+                continue
+
+        parts = str(entry.get("bid_key") or "").split("-")
+        if len(parts) < 3 or parts[0] != "G2B":
+            continue
+        ntce_no, ntce_ord = parts[1], parts[2]
+        attempts = parse_int(entry.get("region_limit_attempts")) + 1
+        stats["attempted"] += 1
+        region_names = fetch_prtcpt_region_detail(
+            session=session,
+            api_key=api_key,
+            ntce_no=ntce_no,
+            ntce_ord=ntce_ord,
+            logger=log,
+            api_budget=api_budget,
+        )
+        entry["region_limit_attempts"] = attempts
+        entry["region_limit_checked_at"] = now_iso
+        if not region_names:
+            stats["none"] += 1
+            continue
+        rtype, regions, note = normalize_region_limit(
+            possible_regions=region_names,
+            limit_region=entry.get("region"),
+            limit_yn="Y",  # 참가가능지역 응답이 있으면 제한이 있는 공고다.
+        )
+        entry["region_limit_type"] = rtype
+        entry["eligible_regions"] = regions
+        if note:
+            entry["region_limit_note"] = note
+        stats["filled"] += 1
+
+    log.info(
+        "지역제한 보완: 대상 %d건 · 조회 %d건 · 확보 %d건 · 정보없음 %d건 · 쿨다운 %d건 · 예산대기 %d건",
+        stats["candidates"],
+        stats["attempted"],
+        stats["filled"],
+        stats["none"],
+        stats["skipped_cooldown"],
+        stats["skipped_budget"],
+    )
+    return stats
+
+
 def summarize_amounts(
     items: list[dict[str, Any]],
     refresh_stats: dict[str, int] | None = None,
@@ -473,6 +610,12 @@ def finalize_items(merged: dict[str, dict[str, Any]], now_kst: datetime) -> list
         updated_entry.setdefault("bid_method", "")
         updated_entry.setdefault("is_cancelled", 0)
         updated_entry.setdefault("is_participable", 1)
+        # 구 스키마 공고는 지역제한 정보가 없으므로 '미확인'으로 두고 다음 실행에서 보완한다.
+        updated_entry.setdefault("region_limit_type", REGION_LIMIT_UNKNOWN)
+        updated_entry.setdefault("eligible_regions", [])
+        updated_entry.setdefault("region_limit_note", "")
+        updated_entry.setdefault("region_limit_attempts", 0)
+        updated_entry.setdefault("region_limit_checked_at", "")
         sync_amount_fields(updated_entry)
         # 기관구분 기준이 바뀌어도 기존 공고에 바로 적용되도록 다시 판별한다.
         agency_compact = str(updated_entry.get("agency") or "").replace(" ", "")
@@ -524,6 +667,7 @@ def migrate_schema(data_path: Path = DATA_PATH, force_write: bool = False) -> di
         "type_errors": {},
         "stats": summarize_items(cleaned_items),
         "amount_stats": summarize_amounts(cleaned_items),
+        "region_stats": summarize_regions(cleaned_items),
         "total": len(cleaned_items),
         "items": cleaned_items,
     }
@@ -544,6 +688,7 @@ def collect_and_save(
     bid_types: list[str] | str | None = None,
     max_bsis_lookups: int = MAX_BSIS_LOOKUPS,
     max_bsis_refresh: int = MAX_BSIS_REFRESH_LOOKUPS,
+    max_region_lookups: int = MAX_REGION_LOOKUPS,
 ) -> dict[str, Any]:
     """나라장터 공고(공사·물품·용역)를 수집·정규화하고 변동 사항이 있으면 JSON 파일로 저장한다."""
     resolved_neighbors = neighbor_cities if neighbor_cities is not None else ["고양시", "김포시"]
@@ -635,6 +780,22 @@ def collect_and_save(
             ", ".join(f"{key} {value}건" for key, value in raw_counts.items()),
         )
 
+        # 참가 가능 지역(지역제한) 정보를 조회 구간별로 한 번에 모은다(업무구분 공통 오퍼레이션).
+        region_by_key: dict[str, list[str]] = {}
+        for start_dt, end_dt in windows:
+            if api_budget["calls"] >= api_budget["max"]:
+                break
+            region_by_key.update(
+                fetch_prtcpt_region_window(
+                    session=session,
+                    api_key=api_key,
+                    start_dt=start_dt,
+                    end_dt=end_dt,
+                    logger=logger,
+                    api_budget=api_budget,
+                )
+            )
+
         old_payload, merged = load_existing_payload(data_path=data_path)
         bsis_lookups = 0
 
@@ -686,9 +847,24 @@ def collect_and_save(
                 neighbor_cities=resolved_neighbors,
                 updated_at=now_iso,
                 bid_type=bid_type,
+                possible_regions=region_by_key.get(f"{ntce_no}-{ntce_ord}"),
             )
             if normalized is None:
                 continue
+            if f"{ntce_no}-{ntce_ord}" in region_by_key:
+                normalized["region_limit_checked_at"] = now_iso
+                normalized["region_limit_attempts"] = 0
+            else:
+                # 오퍼레이션 자체가 미지원·실패해도 직전 실행에 확보한 지역제한 정보는 유지한다.
+                for key in (
+                    "region_limit_type",
+                    "eligible_regions",
+                    "region_limit_note",
+                    "region_limit_attempts",
+                    "region_limit_checked_at",
+                ):
+                    if existing and existing.get(key) not in (None, "", []):
+                        normalized[key] = existing[key]
 
             # 이전 실행에서 쌓인 재조회 횟수·시각을 이어받아 무한 재호출을 막는다.
             previous_attempts = parse_int((existing or {}).get("bsis_attempts"))
@@ -721,9 +897,22 @@ def collect_and_save(
             logger=logger,
         )
 
+        # 지역제한이 미확인인 공고(마감 임박 순)도 매 주기 조금씩 보완한다.
+        region_stats = refresh_region_limits(
+            merged=merged,
+            session=session,
+            api_key=api_key,
+            now_kst=now_kst,
+            now_iso=now_iso,
+            max_lookups=max_region_lookups,
+            api_budget=api_budget,
+            logger=logger,
+        )
+
     cleaned_items = finalize_items(merged, now_kst=now_kst)
     stats = summarize_items(cleaned_items)
     amount_stats = summarize_amounts(cleaned_items, refresh_stats=refresh_stats)
+    region_stats = summarize_regions(cleaned_items, refresh_stats=region_stats)
     old_items = old_payload.get("items") or []
     js_path = data_path.with_suffix(".js")
     is_unchanged = (
@@ -757,6 +946,7 @@ def collect_and_save(
         "type_errors": type_errors,
         "stats": stats,
         "amount_stats": amount_stats,
+        "region_stats": region_stats,
         "total": len(cleaned_items),
         "items": cleaned_items,
     }

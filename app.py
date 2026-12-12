@@ -4,8 +4,8 @@
 
 제공 엔드포인트:
 - GET   /                 : 공고 보드 + 즉석 계산기 + S2B/자체 등록 반응형 웹 UI
-- GET   /api/meta         : 필터용 구분·공종·기관구분·세부공종 목록
-- GET   /api/notices      : 저장 공고 목록 조회 (구분·공종·기관·우선순위·상태·금액 누락 필터)
+- GET   /api/meta         : 필터용 구분·공종·기관구분·세부공종·지역제한 목록
+- GET   /api/notices      : 저장 공고 목록 조회 (구분·공종·기관·지역제한·우선순위·상태·금액 누락 필터)
 - POST  /api/sync         : 나라장터 실시간 수집 실행 (전 공종 구간 분할 조회 + 기초금액 보완)
 - POST  /api/notices      : S2B·교육청 자체 공고 직접 등록
 - PATCH /api/notices/{id} : 투찰 상태 및 사내 메모·기초금액 수정
@@ -41,9 +41,13 @@ from bid_core import (
     BSIS_STATUS_UNPUBLISHED,
     DEFAULT_BID_TYPES,
     G2BApiError,
+    GYEONGGI_CITIES,
     KST,
     LWLT_UNDER_10EOK,
     MAIN_CATEGORY_ORDER,
+    MY_REGION_GYEONGGI,
+    REGION_LIMIT_ORDER,
+    REGION_LIMIT_UNKNOWN,
     VAT_DIVISOR,
     agency_group_for_item,
     build_time_windows,
@@ -58,10 +62,14 @@ from bid_core import (
     fetch_bid_window,
     fetch_bsis_detail,
     fetch_bsis_window,
+    fetch_prtcpt_region_detail,
+    fetch_prtcpt_region_window,
     is_gyeonggi_bid,
     is_notice_closed,
     load_dotenv_file,
     normalize_g2b_notice,
+    normalize_my_region,
+    normalize_region_limit,
     notice_sort_key,
     parse_int,
     resolve_bsis_amounts,
@@ -85,6 +93,10 @@ MAX_API_CALLS_PER_RUN = int(os.environ.get("MAX_API_CALLS_PER_RUN", "80") or 80)
 MAX_BSIS_REFRESH_LOOKUPS = int(os.environ.get("MAX_BSIS_REFRESH_LOOKUPS", "20") or 20)
 MAX_BSIS_ATTEMPTS = int(os.environ.get("MAX_BSIS_ATTEMPTS", "3") or 3)
 BSIS_RETRY_COOLDOWN_HOURS = int(os.environ.get("BSIS_RETRY_COOLDOWN_HOURS", "12") or 12)
+# 지역제한(참가 가능 지역) 보완: 동기화 1회당 조회 수·공고별 최대 시도·재시도 대기시간
+MAX_REGION_LOOKUPS = int(os.environ.get("MAX_REGION_LOOKUPS", "20") or 20)
+MAX_REGION_ATTEMPTS = int(os.environ.get("MAX_REGION_ATTEMPTS", "3") or 3)
+REGION_RETRY_COOLDOWN_HOURS = int(os.environ.get("REGION_RETRY_COOLDOWN_HOURS", "24") or 24)
 
 _sync_lock = threading.Lock()
 _last_sync_info: dict[str, Any] = {
@@ -103,6 +115,11 @@ NOTICE_COLUMNS: tuple[tuple[str, str], ...] = (
     ("title", "TEXT NOT NULL DEFAULT ''"),
     ("agency", "TEXT NOT NULL DEFAULT ''"),
     ("region", "TEXT DEFAULT '경기도'"),
+    ("region_limit_type", "TEXT DEFAULT '미확인'"),
+    ("eligible_regions", "TEXT DEFAULT '[]'"),
+    ("region_limit_note", "TEXT DEFAULT ''"),
+    ("region_limit_attempts", "INTEGER DEFAULT 0"),
+    ("region_limit_checked_at", "TEXT DEFAULT ''"),
     ("bid_type", "TEXT DEFAULT '공사'"),
     ("main_category", "TEXT DEFAULT ''"),
     ("sector_tag", "TEXT DEFAULT ''"),
@@ -187,6 +204,11 @@ def init_db() -> None:
                 title TEXT NOT NULL DEFAULT '',
                 agency TEXT NOT NULL DEFAULT '',
                 region TEXT DEFAULT '경기도',
+                region_limit_type TEXT DEFAULT '미확인',
+                eligible_regions TEXT DEFAULT '[]',
+                region_limit_note TEXT DEFAULT '',
+                region_limit_attempts INTEGER DEFAULT 0,
+                region_limit_checked_at TEXT DEFAULT '',
                 bid_type TEXT DEFAULT '공사',
                 main_category TEXT DEFAULT '',
                 sector_tag TEXT DEFAULT '',
@@ -256,6 +278,7 @@ def _row_to_item(row: sqlite3.Row, now_kst: datetime) -> dict[str, Any]:
     """DB 행을 API 응답용 공고 dict로 변환한다(마감 여부·투찰가 재계산 포함)."""
     entry = dict(row)
     entry["sub_categories"] = _parse_sub_categories(entry.get("sub_categories"))
+    entry["eligible_regions"] = _parse_sub_categories(entry.get("eligible_regions"))
     entry["options"] = _parse_sub_categories_options(entry.get("options"))
     bssamt = parse_int(entry.get("bssamt"))
     a_val = parse_int(entry.get("a_value"))
@@ -314,6 +337,11 @@ def _upsert_notice(conn: sqlite3.Connection, item: dict[str, Any], now_iso: str)
         "title": item.get("title") or "",
         "agency": item.get("agency") or "",
         "region": item.get("region") or "경기도",
+        "region_limit_type": item.get("region_limit_type") or REGION_LIMIT_UNKNOWN,
+        "eligible_regions": json.dumps(item.get("eligible_regions") or [], ensure_ascii=False),
+        "region_limit_note": item.get("region_limit_note") or "",
+        "region_limit_attempts": parse_int(item.get("region_limit_attempts")),
+        "region_limit_checked_at": item.get("region_limit_checked_at") or "",
         "bid_type": item.get("bid_type") or BID_TYPE_CNSTWK,
         "main_category": item.get("main_category") or "",
         "sector_tag": item.get("sector_tag") or "",
@@ -361,7 +389,23 @@ def _upsert_notice(conn: sqlite3.Connection, item: dict[str, Any], now_iso: str)
             bssamt = CASE WHEN excluded.bssamt > 0 THEN excluded.bssamt ELSE notices.bssamt END,
             a_value = CASE WHEN excluded.a_value > 0 THEN excluded.a_value ELSE notices.a_value END,
             presmpt_prce = CASE WHEN excluded.presmpt_prce > 0 THEN excluded.presmpt_prce ELSE notices.presmpt_prce END,
-            detail_url = CASE WHEN excluded.detail_url != '' THEN excluded.detail_url ELSE notices.detail_url END
+            detail_url = CASE WHEN excluded.detail_url != '' THEN excluded.detail_url ELSE notices.detail_url END,
+            -- 목록 응답에 지역제한 정보가 없어 '미확인'으로 들어와도 이미 확보한 값을 지우지 않는다.
+            region_limit_type = CASE
+                WHEN excluded.region_limit_type = '미확인' AND COALESCE(notices.region_limit_type, '미확인') != '미확인'
+                THEN notices.region_limit_type ELSE excluded.region_limit_type END,
+            eligible_regions = CASE
+                WHEN excluded.region_limit_type = '미확인' AND COALESCE(notices.region_limit_type, '미확인') != '미확인'
+                THEN notices.eligible_regions ELSE excluded.eligible_regions END,
+            region_limit_note = CASE
+                WHEN excluded.region_limit_type = '미확인' AND COALESCE(notices.region_limit_type, '미확인') != '미확인'
+                THEN notices.region_limit_note ELSE excluded.region_limit_note END,
+            region_limit_attempts = MAX(
+                COALESCE(notices.region_limit_attempts, 0), COALESCE(excluded.region_limit_attempts, 0)
+            ),
+            region_limit_checked_at = CASE
+                WHEN excluded.region_limit_checked_at != '' THEN excluded.region_limit_checked_at
+                ELSE notices.region_limit_checked_at END
         """,
         [values[col] for col in _UPSERT_COLUMNS],
     )
@@ -510,6 +554,101 @@ def _refresh_stored_amounts(
     return stats
 
 
+def _refresh_stored_regions(
+    session: requests.Session,
+    api_key: str,
+    now_kst: datetime,
+    now_iso: str,
+    api_budget: dict[str, int],
+    max_lookups: int = MAX_REGION_LOOKUPS,
+) -> dict[str, int]:
+    """지역제한이 미확인인 저장 공고(마감 임박 우선)를 참가가능지역 API로 보완한다."""
+    stats: dict[str, int] = {
+        "candidates": 0,
+        "attempted": 0,
+        "filled": 0,
+        "none": 0,
+        "skipped": 0,
+    }
+    if max_lookups <= 0:
+        return stats
+    with db_session() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, bid_key, close_dt, region, region_limit_attempts, region_limit_checked_at
+            FROM notices
+            WHERE COALESCE(region_limit_type, ?) = ?
+              AND COALESCE(region_limit_attempts, 0) < ?
+              AND bid_key LIKE 'G2B-%'
+            ORDER BY is_closed ASC, close_dt ASC
+            LIMIT ?
+            """,
+            (REGION_LIMIT_UNKNOWN, REGION_LIMIT_UNKNOWN, MAX_REGION_ATTEMPTS, max_lookups),
+        ).fetchall()
+    stats["candidates"] = len(rows)
+
+    for row in rows:
+        if api_budget is not None and api_budget.get("calls", 0) >= api_budget.get("max", 0):
+            stats["skipped"] += 1
+            continue
+        checked_at = str(row["region_limit_checked_at"] or "").strip()
+        if checked_at:
+            try:
+                elapsed = now_kst - datetime.strptime(checked_at[:16], "%Y-%m-%d %H:%M").replace(tzinfo=KST)
+                if elapsed.total_seconds() / 3600 < REGION_RETRY_COOLDOWN_HOURS:
+                    stats["skipped"] += 1
+                    continue
+            except ValueError:
+                pass
+        parts = str(row["bid_key"] or "").split("-")
+        if len(parts) < 3:
+            continue
+        ntce_no, ntce_ord = parts[1], parts[2]
+        attempts = parse_int(row["region_limit_attempts"]) + 1
+        stats["attempted"] += 1
+        region_names = fetch_prtcpt_region_detail(
+            session=session,
+            api_key=api_key,
+            ntce_no=ntce_no,
+            ntce_ord=ntce_ord,
+            logger=logger,
+            api_budget=api_budget,
+        )
+        if not region_names:
+            stats["none"] += 1
+            with db_session() as conn:
+                conn.execute(
+                    "UPDATE notices SET region_limit_attempts = ?, region_limit_checked_at = ?, updated_at = ? WHERE id = ?",
+                    (attempts, now_iso, now_iso, row["id"]),
+                )
+            continue
+        rtype, regions, note = normalize_region_limit(
+            possible_regions=region_names,
+            limit_region=row["region"],
+            limit_yn="Y",
+        )
+        stats["filled"] += 1
+        with db_session() as conn:
+            conn.execute(
+                """
+                UPDATE notices SET region_limit_type = ?, eligible_regions = ?, region_limit_note = ?,
+                    region_limit_attempts = ?, region_limit_checked_at = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (rtype, json.dumps(regions, ensure_ascii=False), note, attempts, now_iso, now_iso, row["id"]),
+            )
+
+    logger.info(
+        "지역제한 보완: 대상 %d건 · 조회 %d건 · 확보 %d건 · 정보없음 %d건 · 건너뜀 %d건",
+        stats["candidates"],
+        stats["attempted"],
+        stats["filled"],
+        stats["none"],
+        stats["skipped"],
+    )
+    return stats
+
+
 def sync_from_g2b(
     days: int = DEFAULT_API_SYNC_DAYS,
     bid_types: list[str] | str | None = None,
@@ -538,6 +677,7 @@ def sync_from_g2b(
 
         raw_items: list[tuple[str, dict[str, Any]]] = []
         bsis_by_type: dict[str, dict[str, tuple[int, int]]] = {}
+        region_by_key: dict[str, list[str]] = {}
         type_errors: dict[str, str] = {}
         saved = 0
         filled = 0
@@ -584,6 +724,21 @@ def sync_from_g2b(
             if not matched and type_errors and len(type_errors) == len(resolved_types):
                 raise G2BApiError(f"모든 업무구분 수집에 실패했습니다: {type_errors}")
 
+            # 참가 가능 지역(지역제한) 정보를 조회 구간별로 한 번에 모은다.
+            for start_dt, end_dt in windows:
+                if api_budget["calls"] >= api_budget["max"]:
+                    break
+                region_by_key.update(
+                    fetch_prtcpt_region_window(
+                        session=session,
+                        api_key=api_key,
+                        start_dt=start_dt,
+                        end_dt=end_dt,
+                        logger=logger,
+                        api_budget=api_budget,
+                    )
+                )
+
             normalized_items: list[dict[str, Any]] = []
             for bid_type, item in matched:
                 ntce_no = str(item.get("bidNtceNo") or "").strip()
@@ -626,9 +781,12 @@ def sync_from_g2b(
                     neighbor_cities=neighbor_cities,
                     updated_at=now_iso,
                     bid_type=bid_type,
+                    possible_regions=region_by_key.get(f"{ntce_no}-{ntce_ord}"),
                 )
                 if normalized is None:
                     continue
+                if f"{ntce_no}-{ntce_ord}" in region_by_key:
+                    normalized["region_limit_checked_at"] = now_iso
                 normalized["is_closed"] = 1 if is_notice_closed(normalized["close_dt"], now_kst=now_kst) else 0
                 if lookup_done:
                     normalized["bsis_attempts"] = 1
@@ -652,6 +810,13 @@ def sync_from_g2b(
                 api_budget=api_budget,
             )
             filled = refresh_stats.get("filled", 0)
+            region_stats = _refresh_stored_regions(
+                session=session,
+                api_key=api_key,
+                now_kst=now_kst,
+                now_iso=now_iso,
+                api_budget=api_budget,
+            )
 
         _last_sync_info.update(
             {
@@ -670,7 +835,7 @@ def sync_from_g2b(
             saved,
             filled,
         )
-        return {"status": "ok", "type_errors": type_errors, "refresh": refresh_stats, **_last_sync_info}
+        return {"status": "ok", "type_errors": type_errors, "refresh": refresh_stats, "region_refresh": region_stats, **_last_sync_info}
     except Exception as exc:
         _last_sync_info["error"] = str(exc)
         logger.error("나라장터 동기화 실패 [%s]: %s", type(exc).__name__, exc, exc_info=True)
@@ -734,11 +899,15 @@ def health() -> dict[str, Any]:
 
 @app.get("/api/meta")
 def api_meta() -> dict[str, Any]:
-    """필터 선택지(업무구분·대분류·기관구분·세부공종)를 표준 순서로 반환한다."""
+    """필터 선택지(업무구분·대분류·기관구분·세부공종·지역제한)를 표준 순서로 반환한다."""
     with db_session() as conn:
         rows = conn.execute(
             "SELECT bid_type, main_category, agency_group, sector_tag, sub_categories, COUNT(*) AS cnt "
             "FROM notices GROUP BY bid_type, main_category, agency_group, sector_tag, sub_categories"
+        ).fetchall()
+        region_rows = conn.execute(
+            "SELECT COALESCE(region_limit_type, ?) AS rtype, COUNT(*) AS cnt FROM notices GROUP BY rtype",
+            (REGION_LIMIT_UNKNOWN,),
         ).fetchall()
 
     counts: dict[str, dict[str, int]] = {
@@ -746,7 +915,11 @@ def api_meta() -> dict[str, Any]:
         "main_category": {},
         "agency_group": {},
         "sector": {},
+        "region_limit": {},
     }
+    for row in region_rows:
+        label = str(row["rtype"] or REGION_LIMIT_UNKNOWN)
+        counts["region_limit"][label] = counts["region_limit"].get(label, 0) + parse_int(row["cnt"])
     for row in rows:
         cnt = parse_int(row["cnt"])
         for key, value in (
@@ -776,6 +949,9 @@ def api_meta() -> dict[str, Any]:
         "main_category": _ordered(counts["main_category"], MAIN_CATEGORY_ORDER),
         "agency_group": _ordered(counts["agency_group"], AGENCY_GROUP_ORDER),
         "sector": _ordered(counts["sector"], ()),
+        "region_limit": _ordered(counts["region_limit"], REGION_LIMIT_ORDER),
+        "my_region": [{"value": MY_REGION_GYEONGGI, "label": "경기도 전체 (광역·제한없음)"}]
+        + [{"value": city, "label": city} for city in GYEONGGI_CITIES],
     }
 
 
@@ -787,6 +963,9 @@ def api_list_notices(
     main_category: str | None = Query(default=None),
     sector: str | None = Query(default=None),
     agency_group: str | None = Query(default=None),
+    my_region: str | None = Query(default=None),
+    region_limit: str | None = Query(default=None),
+    include_unknown_region: bool = Query(default=True),
     amount: Literal["all", "missing"] = Query(default="all"),
     include_closed: bool = Query(default=True),
     participable_only: bool = Query(default=False),
@@ -814,6 +993,19 @@ def api_list_notices(
     if sector:
         clauses.append("(sector_tag = ? OR sub_categories LIKE ?)")
         params.extend([sector, f'%"{sector}"%'])
+    if region_limit:
+        clauses.append("COALESCE(region_limit_type, ?) = ?")
+        params.extend([REGION_LIMIT_UNKNOWN, region_limit])
+    resolved_region = normalize_my_region(my_region)
+    if resolved_region:
+        # 제한없음(전국)·경기도 전체 공고는 어느 경기도 시·군에서나 참가할 수 있다.
+        region_clauses = ["COALESCE(region_limit_type, '미확인') IN ('전국', '경기도 전체')"]
+        if resolved_region != MY_REGION_GYEONGGI:
+            region_clauses.append("eligible_regions LIKE ?")
+            params.append(f'%"{resolved_region}"%')
+        if include_unknown_region:
+            region_clauses.append("COALESCE(region_limit_type, '미확인') = '미확인'")
+        clauses.append("(" + " OR ".join(region_clauses) + ")")
     if amount == "missing":
         clauses.append("bssamt <= 0")
     if participable_only:
@@ -838,7 +1030,7 @@ def api_list_notices(
         items.append(entry)
 
     items.sort(key=lambda x: notice_sort_key(x, now_kst=now_kst))
-    return {"my_city": my_city, "sync": _last_sync_info, "total": len(items), "items": items}
+    return {"my_city": my_city, "my_region": resolved_region, "sync": _last_sync_info, "total": len(items), "items": items}
 
 
 @app.post("/api/sync")
@@ -879,6 +1071,9 @@ def api_create_notice(payload: ManualNoticeCreate) -> dict[str, Any]:
     agency_group = agency_group_for_item(
         {"dminsttNm": payload.agency, "prtcptLmtRgnNm": payload.region}
     )
+    region_limit_type, eligible_regions, region_limit_note = normalize_region_limit(
+        possible_regions=payload.region
+    )
     now_iso = datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S")
     presmpt = round(payload.bssamt / VAT_DIVISOR)
     bssamt_est = 0 if payload.bssamt > 0 else estimate_bssamt_from_presmpt(presmpt)
@@ -888,6 +1083,9 @@ def api_create_notice(payload: ManualNoticeCreate) -> dict[str, Any]:
         "title": title,
         "agency": payload.agency.strip(),
         "region": payload.region.strip(),
+        "region_limit_type": region_limit_type,
+        "eligible_regions": eligible_regions,
+        "region_limit_note": region_limit_note,
         "bid_type": payload.bid_type,
         "main_category": main_category,
         "sector_tag": sector_tag,
@@ -995,6 +1193,18 @@ INDEX_HTML = """<!DOCTYPE html>
           <option value="SKIP">패스</option>
         </select>
       </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <select id="f-my-region" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white font-semibold" title="내 소재지(참가 가능 지역)">
+          <option value="">내 소재지: 전체 보기(지역제한 무관)</option>
+        </select>
+        <select id="f-region-limit" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white" title="지역제한 유형">
+          <option value="">지역제한: 전체</option>
+        </select>
+        <label class="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white cursor-pointer select-none">
+          <input id="include-unknown-region" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
+          <span class="text-slate-700">지역제한 미확인 공고 포함</span>
+        </label>
+      </div>
       <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
         <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
           <input id="hide-closed" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
@@ -1081,6 +1291,24 @@ const STATUS_TEXT = {
   not_applicable: '기초금액 없음(취소·수의시담)',
 };
 
+const REGION_LIMIT_CLS = {
+  '전국': 'bg-slate-100 text-slate-700',
+  '경기도 전체': 'bg-sky-100 text-sky-800',
+  '시·군 제한': 'bg-amber-100 text-amber-900',
+  '타 시·도': 'bg-rose-100 text-rose-700',
+  '미확인': 'bg-slate-100 text-slate-500',
+};
+
+function regionLimitText(n) {
+  const rtype = String(n.region_limit_type || '미확인');
+  const regions = Array.isArray(n.eligible_regions) ? n.eligible_regions : [];
+  if (rtype === '시·군 제한') return regions.length ? `${regions.join('·')} 제한` : '시·군 제한';
+  if (rtype === '타 시·도') return regions.length ? `${regions.join('·')} 제한` : '타 시·도 제한';
+  if (rtype === '경기도 전체') return '경기도 전체';
+  if (rtype === '전국') return '지역제한 없음';
+  return '지역 미확인';
+}
+
 async function loadMeta() {
   try {
     const res = await fetch('/api/meta');
@@ -1100,6 +1328,22 @@ async function loadMeta() {
     fill('f-category', '공종', meta.main_category || []);
     fill('f-sector', '세부업종', meta.sector || []);
     fill('f-agency', '기관', meta.agency_group || []);
+    const regionSel = document.getElementById('f-my-region');
+    regionSel.innerHTML = '<option value="">내 소재지: 전체 보기(지역제한 무관)</option>';
+    (meta.my_region || []).forEach((row) => {
+      const opt = document.createElement('option');
+      opt.value = row.value;
+      opt.textContent = row.label || row.value;
+      regionSel.appendChild(opt);
+    });
+    const limitSel = document.getElementById('f-region-limit');
+    limitSel.innerHTML = '<option value="">지역제한: 전체</option>';
+    (meta.region_limit || []).forEach((row) => {
+      const opt = document.createElement('option');
+      opt.value = row.value;
+      opt.textContent = `${row.value} (${row.count})`;
+      limitSel.appendChild(opt);
+    });
   } catch {
     /* 필터 선택지는 없어도 목록 조회는 계속한다 */
   }
@@ -1129,6 +1373,9 @@ async function loadNotices() {
     const hideClosed = document.getElementById('hide-closed').checked;
     const hideInactive = document.getElementById('hide-inactive').checked;
     const onlyMissing = document.getElementById('only-missing').checked;
+    const myRegion = document.getElementById('f-my-region').value;
+    const regionLimit = document.getElementById('f-region-limit').value;
+    const includeUnknownRegion = document.getElementById('include-unknown-region').checked;
     if (q) params.set('q', q);
     if (prio) params.set('priority', prio);
     if (st) params.set('bid_status', st);
@@ -1138,6 +1385,9 @@ async function loadNotices() {
     if (agency) params.set('agency_group', agency);
     if (hideInactive) params.set('participable_only', 'true');
     if (onlyMissing) params.set('amount', 'missing');
+    if (myRegion) params.set('my_region', myRegion);
+    if (regionLimit) params.set('region_limit', regionLimit);
+    params.set('include_unknown_region', includeUnknownRegion ? 'true' : 'false');
     params.set('include_closed', hideClosed ? 'false' : 'true');
 
     const res = await fetch('/api/notices?' + params.toString());
@@ -1176,6 +1426,7 @@ async function loadNotices() {
               ${badge(n.bid_type || '공사', 'bg-indigo-100 text-indigo-800')}
               ${badge(n.main_category || '-', 'bg-slate-100 text-slate-700')}
               ${n.agency_group ? badge(n.agency_group, 'bg-slate-100 text-slate-700') : ''}
+              ${badge(regionLimitText(n), REGION_LIMIT_CLS[n.region_limit_type] || REGION_LIMIT_CLS['미확인'])}
               ${n.is_revised ? badge('정정', 'bg-rose-100 text-rose-700') : ''}
               ${n.is_cancelled ? badge('취소공고', 'bg-rose-600 text-white') : ''}
               ${n.is_participable === 0 && !n.is_cancelled ? badge('수의시담·참여불가', 'bg-amber-200 text-amber-900') : ''}
@@ -1192,6 +1443,7 @@ async function loadNotices() {
           <div class="text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
             <span><strong>기관:</strong> ${escapeHtml(n.agency)}</span>
             <span><strong>지역:</strong> ${escapeHtml(n.region)}</span>
+            <span><strong>참가 가능 지역:</strong> ${escapeHtml(regionLimitText(n))}${n.region_limit_note ? ` (${escapeHtml(n.region_limit_note)})` : ''}</span>
             <span><strong>마감:</strong> ${escapeHtml(n.close_dt || '-')}</span>
             <span><strong>기초:</strong> ${n.bssamt > 0 ? formatWon(n.bssamt) : '미확보'} (A값 ${formatWon(n.a_value)} · 하한 ${escapeHtml(n.lwlt_rate)}%)</span>
           </div>
@@ -1301,10 +1553,10 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
   }
 });
 
-['q', 'prio', 'st', 'f-type', 'f-category', 'f-sector', 'f-agency'].forEach((id) =>
+['q', 'prio', 'st', 'f-type', 'f-category', 'f-sector', 'f-agency', 'f-my-region', 'f-region-limit'].forEach((id) =>
   document.getElementById(id).addEventListener('input', loadNotices)
 );
-['hide-closed', 'hide-inactive', 'only-missing'].forEach((id) =>
+['hide-closed', 'hide-inactive', 'only-missing', 'include-unknown-region'].forEach((id) =>
   document.getElementById(id).addEventListener('change', loadNotices)
 );
 loadMeta().then(loadNotices);

@@ -101,6 +101,7 @@ const bundle = script.replace(/\ninit\(\);\s*$/, '\n') + `
   LWLT_PRESETS, applyLwltPreset, syncLwltPreset, lwltHintText, formatLwlt,
   sunganLine, minSafeRate, renderBids, loadMyBids, demoEntries,
   inferBidType, inferMainCategory, inferAgencyGroup, selectedTypes, selectedCategories,
+  inferRegionLimit, regionLimitMatches, regionLimitLabel, regionLimitBadgeHtml, populateMyRegionOptions,
   saveFilterState, restoreFilterState, collectFilterState, LS_FILTERS };
 `;
 const wrapper = new Function('module', 'exports', 'window', 'document', 'localStorage', 'navigator', 'fetch', 'setTimeout',
@@ -251,5 +252,74 @@ api.selectedCategories.clear();
 api.setServerData(window.__GOE_BID_DATA__);
 api.renderList();
 console.log('[ok] 전 공종·기관 필터(구분·업종·기관구분) · localStorage 저장/복원 검증');
+
+// 8) 참가 가능 지역(지역제한) 필터 · 배지 · localStorage 검증
+const regionItems = [
+  { bid_key: 'G2B-R1', title: '전국 물품 구매', agency: '경기도청', region: '경기도', region_limit_type: '전국', eligible_regions: [], bid_type: '물품', main_category: '물품', close_dt: '2099-12-31 10:00:00', bssamt: 60000000, priority: 3, priority_label: '3순위', options: [] },
+  { bid_key: 'G2B-R2', title: '경기도 전체 제한 공사', agency: '경기도 파주시청', region: '경기도', region_limit_type: '경기도 전체', eligible_regions: ['경기도'], bid_type: '공사', main_category: '기계설비', close_dt: '2099-12-31 10:00:00', bssamt: 90000000, priority: 2, priority_label: '2순위', options: [] },
+  { bid_key: 'G2B-R3', title: '파주시 제한 공사', agency: '경기도 파주시청', region: '경기도', region_limit_type: '시·군 제한', eligible_regions: ['파주시'], bid_type: '공사', main_category: '기계설비', close_dt: '2099-12-31 10:00:00', bssamt: 90000000, priority: 1, priority_label: '1순위', options: [] },
+  { bid_key: 'G2B-R4', title: '고양시 제한 공사', agency: '경기도 고양시청', region: '경기도', region_limit_type: '시·군 제한', eligible_regions: ['고양시'], bid_type: '공사', main_category: '기계설비', close_dt: '2099-12-31 10:00:00', bssamt: 90000000, priority: 2, priority_label: '2순위', options: [] },
+  { bid_key: 'G2B-R5', title: '지역제한 미확인 공사', agency: '경기도교육청 경기도파주교육지원청', region: '경기도', region_limit_type: '미확인', eligible_regions: [], bid_type: '공사', main_category: '기계설비', close_dt: '2099-12-31 10:00:00', bssamt: 90000000, priority: 1, priority_label: '1순위', options: [] },
+];
+api.setServerData({ updated_at: '2026-12-12 10:00 KST', my_city: '파주시', neighbor_cities: ['고양시', '김포시'], scope: 'gyeonggi', items: regionItems });
+api.selectedTypes.clear();
+api.selectedCategories.clear();
+document.getElementById('include-unknown-region').checked = true;
+document.getElementById('my-region-filter').value = '';
+document.getElementById('region-limit-filter').value = '';
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 5, '지역제한 전체 보기');
+assert.ok(document.getElementById('list').innerHTML.includes('파주시 제한'), '지역제한 배지(파주시 제한) 누락');
+assert.ok(document.getElementById('list').innerHTML.includes('경기도 전체'), '지역제한 배지(경기도 전체) 누락');
+
+assert.deepStrictEqual(api.inferRegionLimit(regionItems[2]), { type: '시·군 제한', regions: ['파주시'] });
+assert.deepStrictEqual(api.inferRegionLimit({ region: '전국' }), { type: '전국', regions: [] });
+assert.deepStrictEqual(api.inferRegionLimit({ region: '파주시' }), { type: '시·군 제한', regions: ['파주시'] });
+assert.strictEqual(api.inferRegionLimit({ region: '' }).type, '미확인');
+assert.strictEqual(api.regionLimitLabel(regionItems[0]), '제한없음');
+
+// 파주시를 고르면 전국·경기도 전체·파주시 제한·미확인이 남는다.
+document.getElementById('my-region-filter').value = '파주시';
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 4, '파주시 기준 참가 가능 공고');
+assert.ok(document.getElementById('list').innerHTML.includes('파주시 제한'));
+assert.ok(!document.getElementById('list').innerHTML.includes('고양시 제한'), '다른 시·군 제한 공고는 제외');
+
+// 미확인 제외 시 3건.
+document.getElementById('include-unknown-region').checked = false;
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 3, '지역제한 미확인 제외');
+
+// 경기도 전체를 고르면 전국·경기도 전체만 남는다.
+document.getElementById('my-region-filter').value = '경기도 전체';
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 2, '경기도 전체 기준 참가 가능 공고');
+
+// 지역제한 유형 직접 선택.
+document.getElementById('my-region-filter').value = '';
+document.getElementById('include-unknown-region').checked = true;
+document.getElementById('region-limit-filter').value = '시·군 제한';
+api.renderList();
+assert.strictEqual(api.getFilteredCount(), 2, '시·군 제한 유형 필터');
+document.getElementById('region-limit-filter').value = '';
+
+// 복원용 저장·불러오기.
+document.getElementById('my-region-filter').value = '파주시';
+document.getElementById('include-unknown-region').checked = false;
+api.saveFilterState();
+const savedRegion = JSON.parse(storage.get(api.LS_FILTERS));
+assert.strictEqual(savedRegion.myRegion, '파주시', '내 소재지 저장');
+assert.strictEqual(savedRegion.includeUnknownRegion, false, '미확인 포함 여부 저장');
+document.getElementById('my-region-filter').value = '';
+document.getElementById('include-unknown-region').checked = true;
+assert.strictEqual(api.restoreFilterState(), true);
+assert.strictEqual(document.getElementById('my-region-filter').value, '파주시', '내 소재지 복원');
+assert.strictEqual(document.getElementById('include-unknown-region').checked, false, '미확인 포함 여부 복원');
+api.populateMyRegionOptions();
+assert.strictEqual(api.regionLimitMatches(regionItems[2], '파주시', true), true);
+assert.strictEqual(api.regionLimitMatches(regionItems[3], '파주시', true), false);
+api.setServerData(window.__GOE_BID_DATA__);
+api.renderList();
+console.log('[ok] 참가 가능 지역(지역제한) 필터 · 배지 · localStorage 저장/복원 검증');
 
 console.log('ALL PASS');
