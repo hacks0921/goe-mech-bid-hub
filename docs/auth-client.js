@@ -369,17 +369,19 @@
       return state;
     }
 
-    const isAuthPage = currentPageFile() === 'auth.html';
+    // 로그인 없이 누구나 열 수 있어야 하는 페이지 (Google Play 심사용 개인정보처리방침 포함)
+    const PUBLIC_PAGES = ['auth.html', 'privacy.html'];
+    const isPublicPage = PUBLIC_PAGES.includes(currentPageFile());
     if (state.profile && state.profile.status === 'suspended') {
       try { await client.auth.signOut(); } catch {}
-      if (!isAuthPage) {
+      if (!isPublicPage) {
         window.location.href = './auth.html?reason=suspended';
       }
       return { ...state, session: null, profile: null, blocked: 'suspended' };
     }
 
     const shouldRequireLogin = opts.requireAuth !== undefined ? opts.requireAuth : Boolean(cfg.requireAuth);
-    if (shouldRequireLogin && !state.session && !isAuthPage) {
+    if (shouldRequireLogin && !state.session && !isPublicPage) {
       const nextParam = encodeURIComponent(currentPageFile() + (window.location.search || ''));
       window.location.href = `./auth.html?next=${nextParam}`;
       return state;
@@ -389,7 +391,7 @@
       return { ...state, forbidden: true };
     }
 
-    if (state.session && state.profile && !isAuthPage) {
+    if (state.session && state.profile && !isPublicPage) {
       recordPageAccess(state.profile);
     }
 
