@@ -709,9 +709,8 @@ def request_g2b_json(
 
         except G2BApiError as api_err:
             logger.error("G2B API 오류 [%s]: %s", type(api_err).__name__, api_err)
-            if api_err.is_auth_error or attempt == MAX_API_RETRIES:
-                raise
-            last_exc = api_err
+            # 응답 코드로 돌아온 오류(인증·입력범위 초과 등)는 다시 호출해도 같은 결과라 즉시 중단한다.
+            raise
         except (requests.RequestException, ValueError) as net_err:
             last_exc = net_err
             logger.warning(
@@ -944,7 +943,8 @@ def enrich_bsis_amount(
     }
     # 기초금액 조회는 화면 명세상 조회기간이 필수인 경우가 있어 항상 함께 보낸다.
     ref_end = end_dt or datetime.now(KST)
-    ref_start = start_dt or (ref_end - timedelta(days=30))
+    # 공공데이터포털 조회기간 제한(7일)을 넘지 않도록 기본값은 6일로 둔다.
+    ref_start = start_dt or (ref_end - timedelta(days=6))
     params["inqryBgnDt"] = ref_start.strftime("%Y%m%d%H%M")
     params["inqryEndDt"] = ref_end.strftime("%Y%m%d%H%M")
 

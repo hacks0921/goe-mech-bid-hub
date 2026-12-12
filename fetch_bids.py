@@ -112,6 +112,19 @@ def has_substantive_item_change(old_item: dict[str, Any] | None, new_item: dict[
     return any(old_item.get(key) != new_item.get(key) for key in COMPARE_KEYS)
 
 
+def notice_amount_window(item: dict[str, Any], now_kst: datetime) -> tuple[datetime, datetime]:
+    """공고 게시일 기준 7일 이내 창을 만들어 기초금액 상세 조회에 쓴다(API 조회기간 제한)."""
+    raw = str(item.get("bidNtceDt") or item.get("rgstDt") or "").strip()
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            base = datetime.strptime(raw[: len(fmt) + 2].strip(), fmt).replace(tzinfo=KST)
+            start = base - timedelta(days=1)
+            return start, start + timedelta(days=6)
+        except ValueError:
+            continue
+    return now_kst - timedelta(days=6), now_kst
+
+
 def _fetch_window_for(bid_type: str, **kwargs: Any) -> list[dict[str, Any]]:
     """업무구분에 맞는 수집 함수를 호출한다(테스트에서 함수 단위로 대체할 수 있도록 모듈 전역을 참조)."""
     if bid_type == BID_TYPE_THNG:
@@ -358,6 +371,7 @@ def collect_and_save(
             needs_lookup = bssamt <= 0 or (a_val <= 0 and bid_type == BID_TYPE_CNSTWK)
             if needs_lookup and bsis_lookups < max_bsis_lookups:
                 bsis_lookups += 1
+                amount_start, amount_end = notice_amount_window(item, now_kst)
                 bssamt, a_val = enrich_bsis_amount(
                     session=session,
                     api_key=api_key,
@@ -367,8 +381,8 @@ def collect_and_save(
                     a_val=a_val,
                     logger=logger,
                     bid_type=bid_type,
-                    start_dt=windows[0][0] if windows else None,
-                    end_dt=windows[-1][1] if windows else None,
+                    start_dt=amount_start,
+                    end_dt=amount_end,
                     api_budget=api_budget,
                 )
 
