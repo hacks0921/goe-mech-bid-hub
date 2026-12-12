@@ -300,6 +300,52 @@ def test_수집기_참가가능지역_정보를_공고에_반영(tmp_path: Path,
     assert payload["region_stats"]["by_type"][REGION_LIMIT_NATIONWIDE] == 1
 
 
+def test_지역제한_구간은_필요한_만큼만_조회(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """이미 지역제한이 있는 공고는 건너뛰고, 필요한 공고가 채워지면 다음 구간을 조회하지 않는다."""
+    target = tmp_path / "data.json"
+    previous_item = {
+        "bid_key": "G2B-R26BK900051-000",
+        "title": "기존 공고",
+        "agency": "경기도 파주시",
+        "region": "경기도",
+        "region_limit_type": REGION_LIMIT_NATIONWIDE,
+        "eligible_regions": [],
+        "bid_type": "공사",
+        "close_dt": "2099-12-31 10:00:00",
+        "notice_dt": "2026-12-10 10:00:00",
+        "bssamt": 110_000_000,
+        "a_value": 1_000_000,
+    }
+    target.write_text(
+        json.dumps({"scope": "gyeonggi", "items": [previous_item]}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    raws = [
+        _raw("R26BK900051", bidPrceCalclAYnAmt="1000000", bssamt="110000000"),
+        _raw("R26BK900052", bidPrceCalclAYnAmt="1000000", bssamt="110000000"),
+    ]
+    windows: list[datetime] = []
+
+    def fake_window(**kwargs: Any) -> tuple[dict[str, list[str]], bool]:
+        windows.append(kwargs["start_dt"])
+        return {"R26BK900052-000": ["고양시"]}, True
+
+    monkeypatch.setattr(fetch_bids, "fetch_prtcpt_region_window", fake_window)
+    with patch("fetch_bids.fetch_cnstwk_window", return_value=raws), patch(
+        "fetch_bids.fetch_thng_window", return_value=[]
+    ), patch("fetch_bids.fetch_servc_window", return_value=[]), patch(
+        "fetch_bids.fetch_bsis_window", return_value={}
+    ):
+        payload = fetch_bids.collect_and_save(
+            api_key="k", data_path=target, sync_days=6, bid_types=["공사"]
+        )
+
+    assert len(windows) == 1, "필요한 공고가 첫 구간에서 채워지면 다음 구간은 조회하지 않는다"
+    items = {item["bid_key"]: item for item in payload["items"]}
+    assert items["G2B-R26BK900052-000"]["eligible_regions"] == ["고양시"]
+    assert items["G2B-R26BK900051-000"]["region_limit_type"] == REGION_LIMIT_NATIONWIDE
+
+
 def test_지역제한_집계() -> None:
     """지역제한 유형별 집계에 표준 순서와 미확인 건수가 담긴다."""
     summary = fetch_bids.summarize_regions(

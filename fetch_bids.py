@@ -800,6 +800,7 @@ def collect_and_save(
         region_needed_total = len(needed_region_keys)
         region_complete = True
         region_windows = sorted(windows, key=lambda span: span[0], reverse=True)
+        region_fetched_start: datetime | None = None
         region_budget: dict[str, int] = {"calls": 0, "max": max_region_window_calls}
         for start_dt, end_dt in region_windows:
             if not needed_region_keys or region_budget["calls"] >= region_budget["max"]:
@@ -824,6 +825,8 @@ def collect_and_save(
             region_by_key.update(collected)
             needed_region_keys -= set(collected)
             region_complete = region_complete and complete
+            if region_fetched_start is None or start_dt < region_fetched_start:
+                region_fetched_start = start_dt
         if region_needed_total:
             logger.info(
                 "참가가능지역 보완 필요 %d건 → 구간 수집 후 %d건 남음",
@@ -899,7 +902,14 @@ def collect_and_save(
                     if existing and existing.get(key) not in (None, "", []):
                         normalized[key] = existing[key]
                 # 구간을 끝까지 다 읽었는데 행이 없으면 지역제한 자체가 없는 공고다.
-                if region_complete and normalized.get("region_limit_type") == REGION_LIMIT_UNKNOWN:
+                # (조회한 구간에 등록된 공고일 때만 판단한다.)
+                _notice_dt = _parse_notice_datetime(normalized.get("notice_dt"))
+                _in_range = (
+                    region_fetched_start is not None
+                    and _notice_dt is not None
+                    and _notice_dt >= region_fetched_start
+                )
+                if region_complete and _in_range and normalized.get("region_limit_type") == REGION_LIMIT_UNKNOWN:
                     normalized["region_limit_type"] = REGION_LIMIT_NATIONWIDE
                     normalized["eligible_regions"] = []
 
