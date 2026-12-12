@@ -5,8 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>로그인 · 회원가입 | 경기도 입찰 허브</title>
 <link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
+<!-- PWA · 홈 화면에 앱으로 설치 -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#12305c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="입찰비서">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="stylesheet" href="./common.css">
+<script src="./pwa-register.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="site-header">

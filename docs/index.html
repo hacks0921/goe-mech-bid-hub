@@ -6,6 +6,14 @@
 <title>경기도 입찰 허브 · 전 공종·전 기관</title>
 <meta name="description" content="경기도 전 기관(경기도교육청·지자체·공공기관)의 공사·물품·용역 입찰공고를 한곳에서 조회하고, 업종·기관·지역 필터로 골라 보는 무료 입찰 허브입니다.">
 <link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
+<!-- PWA · 홈 화면에 앱으로 설치 -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#12305c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="입찰비서">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="stylesheet" href="./common.css">
 <style>
@@ -18,6 +26,7 @@
     border-color: #2b5fa8;
   }
 </style>
+<script src="./pwa-register.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- 상단 통일 네이비 헤더 & 히어로 -->
