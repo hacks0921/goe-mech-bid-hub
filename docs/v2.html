@@ -29,6 +29,8 @@
   .ibadge-suui { background: #65a30d; color: #fff; }
   .ibadge-local { background: #7e22ce; color: #fff; }
   .ibadge-bss { background: #818cf8; color: #fff; }
+  .ibadge-cancel { background: #dc2626; color: #fff; }
+  .ibadge-nogo { background: #f59e0b; color: #111827; }
   .ibadge-aval { background: #38bdf8; color: #fff; }
   .ibadge-sungan { background: #4d7c0f; color: #fff; }
   .ibadge-main {
@@ -856,6 +858,8 @@ function buildInfoMicroBadges(n, sunganApplicableFlag) {
   const badges = [];
   if (n.is_urgent_now) badges.push('<span class="ibadge ibadge-urgent" title="긴급공고">급</span>');
   if (n.is_revised) badges.push('<span class="ibadge ibadge-rev" title="정정·변경공고">정</span>');
+  if (n.is_cancelled) badges.push('<span class="ibadge ibadge-cancel" title="취소공고">취소</span>');
+  else if (n.is_participable === 0) badges.push('<span class="ibadge ibadge-nogo" title="수의시담·정보공개 공고(계약대상자 외 참여 불가)">참여불가</span>');
   if (n.contract_tag === '수의') badges.push('<span class="ibadge ibadge-suui" title="수의계약·견적제출">수의</span>');
   else badges.push('<span class="ibadge ibadge-jehan" title="제한경쟁">제한</span>');
   if (n.priority === 1) badges.push('<span class="ibadge ibadge-local" title="관내 1순위 소액">관내</span>');
@@ -863,6 +867,28 @@ function buildInfoMicroBadges(n, sunganApplicableFlag) {
   if (Number(n.a_value) > 0) badges.push('<span class="ibadge ibadge-aval" title="A값 적용 공고">A값</span>');
   if (sunganApplicableFlag) badges.push('<span class="ibadge ibadge-sungan" title="순공사원가 98% 대상">순</span>');
   return badges.join(' ');
+}
+
+// ---------- 기초금액 미확보 공고 표시 (미공개/재조회중/참여불가) ----------
+const BSIS_STATUS_TEXT = {
+  pending: '기초금액 재조회 중 (다음 자동 갱신 시 반영)',
+  unpublished: '기초금액 미공개 공고 (발주기관이 기초금액을 공개하지 않음)',
+  not_applicable: '기초금액 없음 (취소공고·수의시담 등 참여 불가 공고)',
+};
+
+function missingAmountHtml(n) {
+  const est = Number(n.bssamt_est) || 0;
+  const label = BSIS_STATUS_TEXT[n.bsis_status] || '기초금액 미발표 공고';
+  const estOptions = est > 0 ? calcOptions(est, n.a_value || 0, n.lwlt_rate || 89.745) : [];
+  const rows = estOptions.map((o) => `
+        <div class="flex items-center justify-between text-xs py-1 border-t border-slate-100 opacity-80">
+          <span class="text-slate-500">${escapeHtml(o.label)} (${escapeHtml(o.rate)}%)</span>
+          <strong class="font-mono text-slate-600">${formatWon(o.price)}</strong>
+        </div>`).join('');
+  const note = est > 0
+    ? `<p class="text-[11px] text-amber-700">${escapeHtml(label)} → 추정금액(${formatWon(est)}) 기준 참고 계산입니다. 사정률에 따라 실제 기초금액과 다를 수 있습니다.</p>`
+    : `<p class="text-xs text-amber-700">${escapeHtml(label)}</p>`;
+  return note + (rows ? `<div class="pt-1">${rows}</div>` : '');
 }
 
 // ---------- 순공사원가(재료비+노무비+경비+부가세) 98% 방어선 ----------
@@ -1462,7 +1488,7 @@ function renderCardItem(n, myBidKeys, folderKeySet) {
         <span><strong>기초:</strong> ${formatWon(n.bssamt)} (A값 ${formatWon(n.a_value)} · 하한 ${escapeHtml(n.lwlt_rate)}%)</span>
       </div>
       ${agencyBadgeHtml(n)}
-      ${opts ? `<div class="pt-1">${jitterBar}${opts}${jitterRow}</div>` : '<p class="text-xs text-amber-700">기초금액 미발표 공고 (다음 자동 갱신 시 반영)</p>'}
+      ${opts ? `<div class="pt-1">${jitterBar}${opts}${jitterRow}</div>` : missingAmountHtml(n)}
       ${sunganPanel}
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
         <input type="text" value="${escapeHtml(n.memo)}" placeholder="이 기기에 메모 남기기..." data-memo-key="${safeKey}" class="flex-1 min-w-[180px] px-2 py-1 border border-slate-200 rounded text-xs bg-white" />
@@ -1545,7 +1571,8 @@ function renderInfoTableView(pageItems, startIndex, myBidKeys, folderKeySet) {
                  <span class="text-[10px] text-blue-800 font-mono">표준 ${formatNum(stdPrice)}</span>
                  <button type="button" data-copy-price="${escapeHtml(stdPrice)}" class="px-1 py-0.2 rounded border border-slate-300 bg-white hover:bg-slate-100 text-[9px] text-slate-600 no-print">복사</button>
                </div>`
-            : '<span class="text-xs text-amber-600 font-semibold">미발표</span>'}
+            : `<span class="text-xs ${n.bsis_status === 'unpublished' || n.bsis_status === 'not_applicable' ? 'text-slate-500' : 'text-amber-600'} font-semibold">${n.bsis_status === 'unpublished' ? '미공개' : (n.bsis_status === 'not_applicable' ? '금액없음' : '재조회중')}</span>
+               ${Number(n.bssamt_est) > 0 ? `<div class="text-[10px] text-slate-500 font-mono mt-0.5">추정 ${formatNum(n.bssamt_est)}</div>` : ''}`}
         </td>
         <td class="text-center whitespace-nowrap font-mono text-xs text-slate-700">
           <div>${escapeHtml(openInfo.date)}</div>
@@ -1604,7 +1631,7 @@ function renderInfoTableView(pageItems, startIndex, myBidKeys, folderKeySet) {
                 <strong class="text-slate-800">💰 추천 투찰가 1·2·3안 (보수 99.65% · 표준 100.05% · 상단 100.45%)</strong>
               </div>
               ${logicSummaryHtml}
-              ${opts ? `<div>${jitterBar}${opts}${jitterRow}</div>` : '<p class="text-xs text-amber-700">기초금액 미발표 공고입니다.</p>'}
+              ${opts ? `<div>${jitterBar}${opts}${jitterRow}</div>` : missingAmountHtml(n)}
               ${sunganPanel}
             </div>
             <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2 flex flex-col justify-between">

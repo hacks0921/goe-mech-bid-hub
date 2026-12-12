@@ -28,19 +28,28 @@ from bid_core import (
     BID_TYPE_CNSTWK,
     BID_TYPE_SERVC,
     BID_TYPE_THNG,
+    BSIS_STATUS_CONFIRMED,
+    BSIS_STATUS_NOT_APPLICABLE,
+    BSIS_STATUS_PENDING,
+    BSIS_STATUS_UNPUBLISHED,
     DEFAULT_BID_TYPES,
     DEFAULT_SYNC_DAYS,
     G2BApiError,
     KST,
     MAIN_CATEGORY_ORDER,
     RETENTION_DAYS,
+    VAT_DIVISOR,
     agency_group_for_item,
     build_time_windows,
+    calc_bid_options,
     classify_contract_method,
     classify_main_category,
+    classify_priority,
     classify_sector,
     configure_logger,
-    enrich_bsis_amount,
+    default_lwlt_for,
+    estimate_bssamt_from_presmpt,
+    fetch_bsis_detail,
     fetch_bsis_window,
     fetch_cnstwk_window,
     fetch_servc_window,
@@ -51,6 +60,7 @@ from bid_core import (
     normalize_g2b_notice,
     notice_sort_key,
     parse_int,
+    resolve_bsis_amounts,
 )
 
 load_dotenv_file()
@@ -62,6 +72,12 @@ DATA_JS_PATH = Path("docs/data.js")
 MAX_STORED_ITEMS = int(os.environ.get("MAX_STORED_ITEMS", "6000") or 6000)
 # 기초금액 상세 API 호출 한도(물품·용역 누락분이 많아 호출 폭증하는 것을 막는다)
 MAX_BSIS_LOOKUPS = int(os.environ.get("MAX_BSIS_LOOKUPS", "40") or 40)
+# 저장된 미확보 공고를 다시 조회하는 한 실행당 호출 한도(주기 동기화마다 자동 보완용)
+MAX_BSIS_REFRESH_LOOKUPS = int(os.environ.get("MAX_BSIS_REFRESH_LOOKUPS", "20") or 20)
+# 한 공고를 최대 몇 번까지 재조회할지(발주기관 미공개 공고에 무한 호출하지 않도록)
+MAX_BSIS_ATTEMPTS = int(os.environ.get("MAX_BSIS_ATTEMPTS", "3") or 3)
+# 같은 공고를 다시 조회하기까지 기다리는 시간(시간 단위)
+BSIS_RETRY_COOLDOWN_HOURS = int(os.environ.get("BSIS_RETRY_COOLDOWN_HOURS", "12") or 12)
 # 실행 1회당 나라장터 API 호출 총 예산(일일 트래픽 한도 보호, 기본 40회/시간 ≒ 960회/일)
 MAX_API_CALLS_PER_RUN = int(os.environ.get("MAX_API_CALLS_PER_RUN", "80") or 80)
 COMPARE_KEYS: tuple[str, ...] = (
@@ -84,12 +100,265 @@ COMPARE_KEYS: tuple[str, ...] = (
     "priority_label",
     "contract_method",
     "sector_tag",
+    "sub_categories",
+    "ntce_kind",
+    "bid_method",
+    "is_cancelled",
+    "is_participable",
     "is_urgent",
     "is_revised",
     "is_closed",
     "detail_url",
     "options",
+    "bssamt_est",
+    "bsis_status",
 )
+
+
+def _parse_notice_datetime(value: Any) -> datetime | None:
+    """공고 일시 문자열을 KST 기준 datetime으로 변환한다(파싱 불가 시 None)."""
+    cleaned = str(value or "").strip()
+    if not cleaned:
+        return None
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(cleaned[: len(fmt) + 2].strip(), fmt).replace(tzinfo=KST)
+        except ValueError:
+            continue
+    return None
+
+
+def _entry_lwlt(entry: dict[str, Any]) -> float:
+    """공고의 낙찰하한율을 읽고, 비어 있거나 이상하면 업무구분·금액 기준 기본값을 쓴다."""
+    try:
+        rate = float(entry.get("lwlt_rate") or 0)
+    except (TypeError, ValueError):
+        rate = 0.0
+    if 0 < rate <= 100:
+        return rate
+    base = parse_int(entry.get("bssamt")) or parse_int(entry.get("presmpt_prce"))
+    return default_lwlt_for(base, bid_type=str(entry.get("bid_type") or BID_TYPE_CNSTWK))
+
+
+def sync_amount_fields(entry: dict[str, Any]) -> dict[str, Any]:
+    """공고 항목의 금액 관련 파생 필드(상태·참고금액·참고투찰가)를 일관되게 맞춘다."""
+    bssamt = parse_int(entry.get("bssamt"))
+    presmpt = parse_int(entry.get("presmpt_prce"))
+    entry.setdefault("bsis_attempts", 0)
+    entry.setdefault("bsis_checked_at", "")
+    if bssamt > 0:
+        entry["bsis_status"] = BSIS_STATUS_CONFIRMED
+        entry["bssamt_est"] = 0
+        return entry
+
+    if not entry.get("is_participable"):
+        entry["bsis_status"] = BSIS_STATUS_NOT_APPLICABLE
+    elif str(entry.get("bsis_status") or "") not in (BSIS_STATUS_PENDING, BSIS_STATUS_UNPUBLISHED):
+        entry["bsis_status"] = BSIS_STATUS_PENDING
+
+    if not entry.get("bssamt_est"):
+        entry["bssamt_est"] = estimate_bssamt_from_presmpt(presmpt)
+    return entry
+
+
+def apply_bsis_amounts(
+    entry: dict[str, Any],
+    bssamt: int,
+    a_val: int,
+    my_city: str,
+    neighbor_cities: list[str],
+    now_iso: str | None = None,
+) -> bool:
+    """기초금액을 확보한 공고의 금액·투찰가·우선순위를 다시 계산한다(확보 실패 시 False)."""
+    if bssamt <= 0:
+        return False
+    entry["bssamt"] = bssamt
+    if a_val > 0:
+        entry["a_value"] = a_val
+    resolved_a = parse_int(entry.get("a_value"))
+    if parse_int(entry.get("presmpt_prce")) <= 0:
+        entry["presmpt_prce"] = round(bssamt / VAT_DIVISOR)
+    lwlt = _entry_lwlt(entry)
+    entry["lwlt_rate"] = lwlt
+    entry["options"] = calc_bid_options(bssamt, resolved_a, lwlt)
+    prio, prio_label = classify_priority(
+        bssamt=bssamt,
+        region=str(entry.get("region") or ""),
+        agency=str(entry.get("agency") or ""),
+        title=str(entry.get("title") or ""),
+        my_city=my_city,
+        neighbor_cities=neighbor_cities,
+    )
+    entry["priority"] = prio
+    entry["priority_label"] = prio_label
+    entry["bsis_status"] = BSIS_STATUS_CONFIRMED
+    entry["bssamt_est"] = 0
+    if now_iso:
+        entry["updated_at"] = now_iso
+    return True
+
+
+def _needs_amount_refresh(entry: dict[str, Any]) -> bool:
+    """기초금액 재조회가 필요한 공고인지 판단한다(공사는 A값 누락도 포함)."""
+    if parse_int(entry.get("bssamt")) <= 0:
+        return True
+    if str(entry.get("bid_type") or BID_TYPE_CNSTWK) == BID_TYPE_CNSTWK:
+        return parse_int(entry.get("a_value")) <= 0
+    return False
+
+
+def refresh_missing_amounts(
+    merged: dict[str, dict[str, Any]],
+    session: Any,
+    api_key: str,
+    now_kst: datetime,
+    now_iso: str,
+    my_city: str,
+    neighbor_cities: list[str],
+    max_lookups: int = MAX_BSIS_REFRESH_LOOKUPS,
+    api_budget: dict[str, int] | None = None,
+    logger: Any = None,
+) -> dict[str, int]:
+    """기초금액이 비어 있는 저장 공고(마감 전 우선)를 다시 조회해 자동 보완한다.
+
+    이미 확보한 공고·취소/수의시담처럼 실제로 금액이 없는 공고는 건너뛰고,
+    조회 결과가 없는 공고는 일정 횟수까지만 재시도한 뒤 '미공개'로 확정한다.
+    """
+    log = logger if logger is not None else globals()["logger"]
+    stats: dict[str, int] = {
+        "candidates": 0,
+        "attempted": 0,
+        "filled": 0,
+        "a_value_filled": 0,
+        "unpublished": 0,
+        "not_applicable": 0,
+        "skipped_cooldown": 0,
+        "skipped_budget": 0,
+    }
+    if max_lookups <= 0:
+        return stats
+
+    candidates: list[dict[str, Any]] = []
+    for entry in merged.values():
+        if not _needs_amount_refresh(entry):
+            continue
+        if not entry.get("is_participable", 1):
+            entry["bsis_status"] = BSIS_STATUS_NOT_APPLICABLE
+            stats["not_applicable"] += 1
+            continue
+        if str(entry.get("bsis_status") or "") == BSIS_STATUS_UNPUBLISHED:
+            continue
+        if parse_int(entry.get("bsis_attempts")) >= MAX_BSIS_ATTEMPTS:
+            entry["bsis_status"] = BSIS_STATUS_UNPUBLISHED
+            continue
+        candidates.append(entry)
+    stats["candidates"] = len(candidates)
+
+    def _order(entry: dict[str, Any]) -> tuple[int, float]:
+        closed = 1 if is_notice_closed(str(entry.get("close_dt") or ""), now_kst=now_kst) else 0
+        close_dt = _parse_notice_datetime(entry.get("close_dt"))
+        if close_dt is None:
+            return (closed, float("inf"))
+        stamp = close_dt.timestamp()
+        # 마감 전 공고는 마감이 임박한 순, 마감된 공고는 최근 마감분 순으로 보완한다.
+        return (closed, stamp if closed == 0 else -stamp)
+
+    candidates.sort(key=_order)
+
+    for entry in candidates:
+        if stats["attempted"] >= max_lookups:
+            stats["skipped_budget"] += 1
+            continue
+        if api_budget is not None and api_budget.get("calls", 0) >= api_budget.get("max", 0):
+            stats["skipped_budget"] += 1
+            continue
+        attempts = parse_int(entry.get("bsis_attempts"))
+        checked_at = _parse_notice_datetime(entry.get("bsis_checked_at"))
+        if checked_at is not None:
+            elapsed_hours = (now_kst - checked_at).total_seconds() / 3600
+            if elapsed_hours < BSIS_RETRY_COOLDOWN_HOURS:
+                stats["skipped_cooldown"] += 1
+                continue
+        closed = is_notice_closed(str(entry.get("close_dt") or ""), now_kst=now_kst)
+        if closed and attempts >= 1:
+            # 마감된 공고는 한 번 확인했으면 더 조회하지 않고 미공개로 정리한다.
+            entry["bsis_status"] = BSIS_STATUS_UNPUBLISHED
+            stats["unpublished"] += 1
+            continue
+
+        parts = str(entry.get("bid_key") or "").split("-")
+        if len(parts) < 3 or parts[0] != "G2B":
+            continue
+        ntce_no, ntce_ord = parts[1], parts[2]
+        bid_type = str(entry.get("bid_type") or BID_TYPE_CNSTWK)
+        amount_start, amount_end = notice_amount_window(entry, now_kst)
+        detail = fetch_bsis_detail(
+            session=session,
+            api_key=api_key,
+            ntce_no=ntce_no,
+            ntce_ord=ntce_ord,
+            logger=log,
+            bid_type=bid_type,
+            start_dt=amount_start,
+            end_dt=amount_end,
+            api_budget=api_budget,
+        )
+        stats["attempted"] += 1
+        entry["bsis_attempts"] = attempts + 1
+        entry["bsis_checked_at"] = now_iso
+        had_amount = parse_int(entry.get("bssamt")) > 0
+        bssamt, a_val = resolve_bsis_amounts(
+            detail, parse_int(entry.get("bssamt")), parse_int(entry.get("a_value"))
+        )
+        if apply_bsis_amounts(entry, bssamt, a_val, my_city, neighbor_cities, now_iso=now_iso):
+            if had_amount:
+                # 금액은 이미 있고 A값만 확인된 경우(공사) — 투찰가만 다시 계산됐다.
+                stats["a_value_filled"] += 1
+            else:
+                stats["filled"] += 1
+            continue
+        if entry["bsis_attempts"] >= MAX_BSIS_ATTEMPTS:
+            entry["bsis_status"] = BSIS_STATUS_UNPUBLISHED
+            stats["unpublished"] += 1
+        else:
+            entry["bsis_status"] = BSIS_STATUS_PENDING
+
+    log.info(
+        "기초금액 보완: 대상 %d건 · 조회 %d건 · 확보 %d건 · 미공개 %d건 · 예산대기 %d건 · 쿨다운 %d건",
+        stats["candidates"],
+        stats["attempted"],
+        stats["filled"],
+        stats["unpublished"],
+        stats["skipped_budget"],
+        stats["skipped_cooldown"],
+    )
+    return stats
+
+
+def summarize_amounts(
+    items: list[dict[str, Any]],
+    refresh_stats: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    """공사 공고의 기초금액 확보 현황을 상태별로 집계한다."""
+    construction = [
+        it for it in items if str(it.get("bid_type") or BID_TYPE_CNSTWK) == BID_TYPE_CNSTWK
+    ]
+    missing = [it for it in construction if parse_int(it.get("bssamt")) <= 0]
+    open_missing = [it for it in missing if not is_notice_closed(str(it.get("close_dt") or ""))]
+    status_counts: dict[str, int] = {}
+    for entry in items:
+        key = str(entry.get("bsis_status") or BSIS_STATUS_PENDING)
+        status_counts[key] = status_counts.get(key, 0) + 1
+    summary: dict[str, Any] = {
+        "construction_total": len(construction),
+        "construction_with_amount": len(construction) - len(missing),
+        "construction_missing": len(missing),
+        "construction_missing_open": len(open_missing),
+        "status_counts": status_counts,
+    }
+    if refresh_stats is not None:
+        summary["last_refresh"] = dict(refresh_stats)
+    return summary
 
 
 def load_existing_payload(data_path: Path = DATA_PATH) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
@@ -188,6 +457,16 @@ def finalize_items(merged: dict[str, dict[str, Any]], now_kst: datetime) -> list
         )
         if not updated_entry.get("sector_tag"):
             updated_entry["sector_tag"] = classify_sector(title_str, str(updated_entry["main_category"]))
+        # 구 스키마 공고도 새 필터·금액 상태 필드를 갖추도록 보완한다.
+        if not updated_entry.get("sub_categories"):
+            updated_entry["sub_categories"] = (
+                [updated_entry["sector_tag"]] if updated_entry.get("sector_tag") else []
+            )
+        updated_entry.setdefault("ntce_kind", "")
+        updated_entry.setdefault("bid_method", "")
+        updated_entry.setdefault("is_cancelled", 0)
+        updated_entry.setdefault("is_participable", 1)
+        sync_amount_fields(updated_entry)
         # 기관구분 기준이 바뀌어도 기존 공고에 바로 적용되도록 다시 판별한다.
         agency_compact = str(updated_entry.get("agency") or "").replace(" ", "")
         if any(token in agency_compact for token in OTHER_REGION_TOKENS):
@@ -237,6 +516,7 @@ def migrate_schema(data_path: Path = DATA_PATH, force_write: bool = False) -> di
         "matched_now": old_payload.get("matched_now", 0),
         "type_errors": {},
         "stats": summarize_items(cleaned_items),
+        "amount_stats": summarize_amounts(cleaned_items),
         "total": len(cleaned_items),
         "items": cleaned_items,
     }
@@ -256,6 +536,7 @@ def collect_and_save(
     force_write: bool = False,
     bid_types: list[str] | str | None = None,
     max_bsis_lookups: int = MAX_BSIS_LOOKUPS,
+    max_bsis_refresh: int = MAX_BSIS_REFRESH_LOOKUPS,
 ) -> dict[str, Any]:
     """나라장터 공고(공사·물품·용역)를 수집·정규화하고 변동 사항이 있으면 JSON 파일로 저장한다."""
     resolved_neighbors = neighbor_cities if neighbor_cities is not None else ["고양시", "김포시"]
@@ -369,22 +650,23 @@ def collect_and_save(
                 bssamt = bssamt or bulk_amount[0]
                 a_val = a_val or bulk_amount[1]
             needs_lookup = bssamt <= 0 or (a_val <= 0 and bid_type == BID_TYPE_CNSTWK)
+            lookup_done = False
             if needs_lookup and bsis_lookups < max_bsis_lookups:
                 bsis_lookups += 1
+                lookup_done = True
                 amount_start, amount_end = notice_amount_window(item, now_kst)
-                bssamt, a_val = enrich_bsis_amount(
+                detail = fetch_bsis_detail(
                     session=session,
                     api_key=api_key,
                     ntce_no=ntce_no,
                     ntce_ord=ntce_ord,
-                    bssamt=bssamt,
-                    a_val=a_val,
                     logger=logger,
                     bid_type=bid_type,
                     start_dt=amount_start,
                     end_dt=amount_end,
                     api_budget=api_budget,
                 )
+                bssamt, a_val = resolve_bsis_amounts(detail, bssamt, a_val)
 
             normalized = normalize_g2b_notice(
                 item=item,
@@ -398,13 +680,40 @@ def collect_and_save(
             if normalized is None:
                 continue
 
+            # 이전 실행에서 쌓인 재조회 횟수·시각을 이어받아 무한 재호출을 막는다.
+            previous_attempts = parse_int((existing or {}).get("bsis_attempts"))
+            normalized["bsis_attempts"] = previous_attempts + (1 if lookup_done else 0)
+            normalized["bsis_checked_at"] = (
+                now_iso if lookup_done else str((existing or {}).get("bsis_checked_at") or "")
+            )
+            if (
+                normalized["bsis_status"] == BSIS_STATUS_PENDING
+                and normalized["bsis_attempts"] >= MAX_BSIS_ATTEMPTS
+            ):
+                normalized["bsis_status"] = BSIS_STATUS_UNPUBLISHED
+
             normalized["is_closed"] = 1 if is_notice_closed(normalized["close_dt"], now_kst=now_kst) else 0
             if existing and not has_substantive_item_change(existing, normalized):
                 normalized["updated_at"] = existing.get("updated_at", now_iso)
             merged[bid_key] = normalized
 
+        # 기간 창 밖으로 벗어난 옛 공고(기초금액 미확보)도 매 주기 재조회해 조금씩 보완한다.
+        refresh_stats = refresh_missing_amounts(
+            merged=merged,
+            session=session,
+            api_key=api_key,
+            now_kst=now_kst,
+            now_iso=now_iso,
+            my_city=my_city,
+            neighbor_cities=resolved_neighbors,
+            max_lookups=max_bsis_refresh,
+            api_budget=api_budget,
+            logger=logger,
+        )
+
     cleaned_items = finalize_items(merged, now_kst=now_kst)
     stats = summarize_items(cleaned_items)
+    amount_stats = summarize_amounts(cleaned_items, refresh_stats=refresh_stats)
     old_items = old_payload.get("items") or []
     js_path = data_path.with_suffix(".js")
     is_unchanged = (
@@ -437,6 +746,7 @@ def collect_and_save(
         "matched_now": len(matched),
         "type_errors": type_errors,
         "stats": stats,
+        "amount_stats": amount_stats,
         "total": len(cleaned_items),
         "items": cleaned_items,
     }

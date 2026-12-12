@@ -93,12 +93,25 @@ MAX_SINGLE_WINDOW_DAYS = 6
 DEFAULT_SYNC_DAYS = 12
 RETENTION_DAYS = 14
 
+# 기초금액 보완 상태 값 (공고별 재조회 이력 관리용)
+BSIS_STATUS_CONFIRMED = "confirmed"            # 기초금액 확보
+BSIS_STATUS_PENDING = "pending"                # 아직 확보 못함(재조회 대기)
+BSIS_STATUS_UNPUBLISHED = "unpublished"        # 발주기관 미공개(재조회 한도 소진)
+BSIS_STATUS_NOT_APPLICABLE = "not_applicable"  # 취소공고·수의시담 등 조회 대상 아님
+BSIS_STATUS_LABELS: dict[str, str] = {
+    BSIS_STATUS_CONFIRMED: "기초금액 확보",
+    BSIS_STATUS_PENDING: "기초금액 재조회 중",
+    BSIS_STATUS_UNPUBLISHED: "기초금액 미공개",
+    BSIS_STATUS_NOT_APPLICABLE: "기초금액 없음(취소·수의시담)",
+}
+
 # 금액 구간 및 낙찰하한율(%) 상수
 SMALL_BID_LIMIT_WON = 220_000_000
 EST_PRICE_10EOK = 1_000_000_000
 EST_PRICE_50EOK = 5_000_000_000
 EST_PRICE_100EOK = 10_000_000_000
 VAT_DIVISOR = 1.1
+VAT_MULTIPLIER = 1.1
 PERCENT_DIVISOR = 100.0
 
 LWLT_UNDER_10EOK = 89.745
@@ -911,25 +924,21 @@ def fetch_bsis_window(
     return amounts
 
 
-def enrich_bsis_amount(
+def fetch_bsis_detail(
     session: requests.Session,
     api_key: str,
     ntce_no: str,
     ntce_ord: str,
-    bssamt: int,
-    a_val: int,
     logger: logging.Logger,
     bid_type: str = BID_TYPE_CNSTWK,
     start_dt: datetime | None = None,
     end_dt: datetime | None = None,
     api_budget: dict[str, int] | None = None,
-) -> tuple[int, int]:
-    """기초금액 또는 A값이 비어 있는 공고에 대해 기초금액 상세 API를 호출하여 보완한다."""
-    if bssamt > 0 and a_val > 0:
-        return bssamt, a_val
+) -> dict[str, Any] | None:
+    """공고 1건(차수)의 기초금액 상세를 조회해 일치하는 응답 항목을 돌려준다(없으면 None)."""
     if api_budget is not None:
         if api_budget.get("calls", 0) >= api_budget.get("max", 0):
-            return bssamt, a_val
+            return None
         api_budget["calls"] = api_budget.get("calls", 0) + 1
 
     operation = BID_TYPE_OPS.get(bid_type, BID_TYPE_OPS[BID_TYPE_CNSTWK])[1]
@@ -956,25 +965,14 @@ def enrich_bsis_amount(
             timeout_sec=API_TIMEOUT_BSIS_SEC,
             logger=logger,
         )
-        b_items = extract_g2b_items(response_obj.get("body"))
-        if not b_items:
-            return bssamt, a_val
-
-        # 동일 공고차수(bidNtceOrd) 항목을 우선 선택하고, 없으면 최신 차수 항목을 사용한다.
-        matched_item = next(
-            (
-                item
-                for item in b_items
-                if str(item.get("bidNtceOrd") or "").strip().zfill(3) == ntce_ord
-            ),
-            b_items[-1],
+    except G2BApiError as api_err:
+        if api_err.is_auth_error:
+            raise
+        logger.warning(
+            "기초금액 상세 조회 건너뜀 (공고번호=%s-%s): %s", ntce_no, ntce_ord, api_err
         )
-        resolved_bssamt = bssamt or parse_int(matched_item.get("bssamt"))
-        resolved_bssamt = resolved_bssamt or parse_int(matched_item.get("asignBdgtAmt"))
-        a_sum = sum(parse_int(matched_item.get(field)) for field in A_VALUE_FIELDS)
-        resolved_a_val = a_sum if a_sum > 0 else a_val
-        return resolved_bssamt, resolved_a_val
-    except Exception as exc:
+        return None
+    except Exception as exc:  # noqa: BLE001 - 네트워크/파싱 오류는 해당 건만 건너뛴다.
         logger.warning(
             "기초금액 상세 조회 건너뜀 (공고번호=%s-%s) [%s]: %s",
             ntce_no,
@@ -982,7 +980,111 @@ def enrich_bsis_amount(
             type(exc).__name__,
             exc,
         )
+        return None
+
+    b_items = extract_g2b_items(response_obj.get("body"))
+    if not b_items:
+        return None
+
+    # 동일 공고차수(bidNtceOrd) 항목을 우선 선택하고, 없으면 최신 차수 항목을 사용한다.
+    return next(
+        (
+            item
+            for item in b_items
+            if str(item.get("bidNtceOrd") or "").strip().zfill(3) == ntce_ord
+        ),
+        b_items[-1],
+    )
+
+
+def resolve_bsis_amounts(
+    detail: dict[str, Any] | None,
+    bssamt: int = 0,
+    a_val: int = 0,
+) -> tuple[int, int]:
+    """기초금액 상세 응답에서 기초금액·A값을 뽑아 이미 알고 있는 값과 합친다."""
+    if not detail:
         return bssamt, a_val
+    resolved_bssamt = bssamt or parse_int(detail.get("bssamt"))
+    resolved_bssamt = resolved_bssamt or parse_int(detail.get("asignBdgtAmt"))
+    a_sum = sum(parse_int(detail.get(field)) for field in A_VALUE_FIELDS)
+    resolved_a_val = a_sum if a_sum > 0 else a_val
+    return resolved_bssamt, resolved_a_val
+
+
+def enrich_bsis_amount(
+    session: requests.Session,
+    api_key: str,
+    ntce_no: str,
+    ntce_ord: str,
+    bssamt: int,
+    a_val: int,
+    logger: logging.Logger,
+    bid_type: str = BID_TYPE_CNSTWK,
+    start_dt: datetime | None = None,
+    end_dt: datetime | None = None,
+    api_budget: dict[str, int] | None = None,
+) -> tuple[int, int]:
+    """기초금액 또는 A값이 비어 있는 공고에 대해 기초금액 상세 API를 호출하여 보완한다."""
+    if bssamt > 0 and a_val > 0:
+        return bssamt, a_val
+    detail = fetch_bsis_detail(
+        session=session,
+        api_key=api_key,
+        ntce_no=ntce_no,
+        ntce_ord=ntce_ord,
+        logger=logger,
+        bid_type=bid_type,
+        start_dt=start_dt,
+        end_dt=end_dt,
+        api_budget=api_budget,
+    )
+    return resolve_bsis_amounts(detail, bssamt, a_val)
+
+
+def classify_sub_categories(title: str, main_category: str, raw_sector: str = "") -> list[str]:
+    """대분류에 해당하는 세부 공종 라벨을 모두 모아 목록으로 반환한다(첫 항목이 대표 공종)."""
+    primary = classify_sector(title=title, main_category=main_category, raw_sector=raw_sector)
+    combined = f"{title} {raw_sector}".lower()
+    labels: list[str] = [primary]
+    for label, keywords in SECTOR_KEYWORDS.get(main_category, ()):
+        if label in labels:
+            continue
+        if any(keyword in combined for keyword in keywords):
+            labels.append(label)
+    return labels
+
+
+def is_cancelled_notice(item: dict[str, Any]) -> bool:
+    """공고종류명·공고명에 '취소'가 있으면 취소공고로 본다."""
+    combined = f"{item.get('ntceKindNm') or ''} {item.get('bidNtceNm') or ''}"
+    return "취소" in combined
+
+
+def is_direct_negotiation_notice(item: dict[str, Any]) -> bool:
+    """입찰방식이 전자시담(수의시담)인 공고인지 확인한다(계약대상자 외 참가 불가)."""
+    method = str(item.get("bidMethdNm") or "").strip()
+    return "시담" in method
+
+
+def is_participable_notice(item: dict[str, Any]) -> bool:
+    """일반 업체가 실제로 투찰할 수 있는 공고인지 판단한다(취소공고·수의시담 제외)."""
+    if is_cancelled_notice(item):
+        return False
+    if is_direct_negotiation_notice(item):
+        return False
+    return True
+
+
+def estimate_bssamt_from_presmpt(presmpt: int) -> int:
+    """기초금액이 공개되지 않은 공고의 참고 금액(추정가격+부가세)을 계산한다.
+
+    기초금액 공개 공고의 실제 값은 추정금액과 같거나 사정률만큼 차이가 나므로,
+    이 값은 '참고용 추정'으로만 쓰고 실제 기초금액으로 저장하지 않는다.
+    """
+    if presmpt <= 0:
+        return 0
+    return presmpt + round(presmpt * (VAT_MULTIPLIER - 1))
 
 
 def classify_mech_sector(title: str, raw_sector: str = "") -> str:
@@ -1068,7 +1170,21 @@ def normalize_g2b_notice(
     raw_sector = str(item.get("mainCnsttyNm") or "").strip()
     main_category = classify_main_category(title=title, bid_type=bid_type, raw_sector=raw_sector)
     sector_tag = classify_sector(title=title, main_category=main_category, raw_sector=raw_sector)
+    sub_categories = classify_sub_categories(
+        title=title, main_category=main_category, raw_sector=raw_sector
+    )
     agency_group = agency_group_for_item(item)
+
+    # 취소공고·수의시담은 기초금액이 공개되지 않고 일반 업체가 참여할 수도 없다.
+    cancelled = is_cancelled_notice(item)
+    participable = is_participable_notice(item)
+    if bssamt > 0:
+        bsis_status = BSIS_STATUS_CONFIRMED
+    elif not participable:
+        bsis_status = BSIS_STATUS_NOT_APPLICABLE
+    else:
+        bsis_status = BSIS_STATUS_PENDING
+    bssamt_est = 0 if bssamt > 0 else estimate_bssamt_from_presmpt(presmpt)
 
     return {
         "source_system": "G2B",
@@ -1090,9 +1206,18 @@ def normalize_g2b_notice(
         "priority_label": prio_label,
         "contract_method": contract_method,
         "sector_tag": sector_tag,
+        "sub_categories": sub_categories,
+        "ntce_kind": ntce_kind,
+        "bid_method": str(item.get("bidMethdNm") or "").strip(),
+        "is_cancelled": 1 if cancelled else 0,
+        "is_participable": 1 if participable else 0,
         "is_urgent": is_urgent,
         "is_revised": is_revised,
         "detail_url": str(item.get("bidNtceDtlUrl") or "").strip(),
         "options": calc_bid_options(bssamt, a_val, lwlt),
+        "bssamt_est": bssamt_est,
+        "bsis_status": bsis_status,
+        "bsis_attempts": 0,
+        "bsis_checked_at": "",
         "updated_at": updated_at,
     }

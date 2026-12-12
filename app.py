@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
 """
-경기도교육청 기계설비 사내 전용 웹 서비스 (FastAPI + SQLite + 모바일/PC 반응형 웹 UI).
+경기도 공공입찰(전 공종·전 기관) 사내 전용 웹 서비스 (FastAPI + SQLite + 반응형 웹 UI).
 
 제공 엔드포인트:
 - GET   /                 : 공고 보드 + 즉석 계산기 + S2B/자체 등록 반응형 웹 UI
-- GET   /api/notices      : 저장 공고 목록 조회 (우선순위·상태·검색어·마감여부 필터)
-- POST  /api/sync         : 나라장터 실시간 수집 실행 (구간 분할 조회 및 기초금액 보완)
+- GET   /api/meta         : 필터용 구분·공종·기관구분·세부공종 목록
+- GET   /api/notices      : 저장 공고 목록 조회 (구분·공종·기관·우선순위·상태·금액 누락 필터)
+- POST  /api/sync         : 나라장터 실시간 수집 실행 (전 공종 구간 분할 조회 + 기초금액 보완)
 - POST  /api/notices      : S2B·교육청 자체 공고 직접 등록
 - PATCH /api/notices/{id} : 투찰 상태 및 사내 메모·기초금액 수정
 - GET   /api/health       : 서버 및 동기화 상태 점검
+
+수집·저장 스키마는 `bid_core.py`의 표준 공고 스키마(공사·물품·용역, bid_type·main_category·
+sub_categories·agency_group 등)와 같으며, 기존 `goe_bid_web.db`가 있어도 `init_db()`의
+컬럼 마이그레이션으로 데이터를 잃지 않고 새 컬럼을 채운다.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import threading
 from collections.abc import Generator
 from contextlib import asynccontextmanager, contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
@@ -28,23 +34,37 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, field_validator
 
 from bid_core import (
-    DEFAULT_SYNC_DAYS,
+    AGENCY_GROUP_ORDER,
+    BID_TYPE_CNSTWK,
+    BSIS_STATUS_CONFIRMED,
+    BSIS_STATUS_PENDING,
+    BSIS_STATUS_UNPUBLISHED,
+    DEFAULT_BID_TYPES,
     G2BApiError,
     KST,
     LWLT_UNDER_10EOK,
+    MAIN_CATEGORY_ORDER,
     VAT_DIVISOR,
+    agency_group_for_item,
     build_time_windows,
     calc_bid_options,
+    classify_main_category,
+    classify_contract_method,
     classify_priority,
+    classify_sector,
+    classify_sub_categories,
     configure_logger,
-    enrich_bsis_amount,
-    fetch_cnstwk_window,
-    is_goe_mech,
+    estimate_bssamt_from_presmpt,
+    fetch_bid_window,
+    fetch_bsis_detail,
+    fetch_bsis_window,
+    is_gyeonggi_bid,
     is_notice_closed,
     load_dotenv_file,
     normalize_g2b_notice,
     notice_sort_key,
     parse_int,
+    resolve_bsis_amounts,
 )
 
 load_dotenv_file()
@@ -59,9 +79,64 @@ MIN_TEXT_LENGTH = 2
 MIN_LWLT_RATE = 50.0
 MAX_LWLT_RATE = 100.0
 ALLOWED_PATCH_COLUMNS: frozenset[str] = frozenset({"bid_status", "memo", "bssamt", "a_value"})
+# 동기화 1회당 나라장터 API 호출 예산(일일 트래픽 한도 보호)
+MAX_API_CALLS_PER_RUN = int(os.environ.get("MAX_API_CALLS_PER_RUN", "80") or 80)
+# 수집 직후 기초금액이 비어 있는 저장 공고를 다시 조회하는 한도
+MAX_BSIS_REFRESH_LOOKUPS = int(os.environ.get("MAX_BSIS_REFRESH_LOOKUPS", "20") or 20)
+MAX_BSIS_ATTEMPTS = int(os.environ.get("MAX_BSIS_ATTEMPTS", "3") or 3)
+BSIS_RETRY_COOLDOWN_HOURS = int(os.environ.get("BSIS_RETRY_COOLDOWN_HOURS", "12") or 12)
 
 _sync_lock = threading.Lock()
-_last_sync_info: dict[str, Any] = {"last_run": None, "fetched": 0, "saved": 0, "error": None}
+_last_sync_info: dict[str, Any] = {
+    "last_run": None,
+    "fetched": 0,
+    "matched": 0,
+    "saved": 0,
+    "filled": 0,
+    "error": None,
+}
+
+# 테이블 정의: (컬럼명, SQL 타입/기본값) — 기존 DB에는 없는 컬럼만 ALTER TABLE로 추가한다.
+NOTICE_COLUMNS: tuple[tuple[str, str], ...] = (
+    ("source_system", "TEXT NOT NULL DEFAULT 'G2B'"),
+    ("bid_key", "TEXT"),
+    ("title", "TEXT NOT NULL DEFAULT ''"),
+    ("agency", "TEXT NOT NULL DEFAULT ''"),
+    ("region", "TEXT DEFAULT '경기도'"),
+    ("bid_type", "TEXT DEFAULT '공사'"),
+    ("main_category", "TEXT DEFAULT ''"),
+    ("sector_tag", "TEXT DEFAULT ''"),
+    ("sub_categories", "TEXT DEFAULT '[]'"),
+    ("agency_group", "TEXT DEFAULT ''"),
+    ("close_dt", "TEXT DEFAULT ''"),
+    ("open_dt", "TEXT DEFAULT ''"),
+    ("notice_dt", "TEXT DEFAULT ''"),
+    ("bssamt", "INTEGER DEFAULT 0"),
+    ("presmpt_prce", "INTEGER DEFAULT 0"),
+    ("bssamt_est", "INTEGER DEFAULT 0"),
+    ("a_value", "INTEGER DEFAULT 0"),
+    ("lwlt_rate", "REAL DEFAULT 89.745"),
+    ("priority", "INTEGER DEFAULT 3"),
+    ("priority_label", "TEXT DEFAULT '3순위 (2억 초과·광역)'"),
+    ("contract_method", "TEXT DEFAULT ''"),
+    ("ntce_kind", "TEXT DEFAULT ''"),
+    ("bid_method", "TEXT DEFAULT ''"),
+    ("is_cancelled", "INTEGER DEFAULT 0"),
+    ("is_participable", "INTEGER DEFAULT 1"),
+    ("is_urgent", "INTEGER DEFAULT 0"),
+    ("is_revised", "INTEGER DEFAULT 0"),
+    ("is_closed", "INTEGER DEFAULT 0"),
+    ("bsis_status", "TEXT DEFAULT 'pending'"),
+    ("bsis_attempts", "INTEGER DEFAULT 0"),
+    ("bsis_checked_at", "TEXT DEFAULT ''"),
+    ("bid_status", "TEXT DEFAULT 'TODO'"),
+    ("memo", "TEXT DEFAULT ''"),
+    ("detail_url", "TEXT DEFAULT ''"),
+    ("options", "TEXT DEFAULT '[]'"),
+    ("updated_at", "TEXT DEFAULT ''"),
+)
+
+_UPSERT_COLUMNS: tuple[str, ...] = tuple(name for name, _ in NOTICE_COLUMNS)
 
 
 def get_db_path() -> Path:
@@ -95,8 +170,13 @@ def db_session() -> Generator[sqlite3.Connection, None, None]:
         conn.close()
 
 
+def _column_names(conn: sqlite3.Connection) -> set[str]:
+    """notices 테이블의 현재 컬럼 이름 집합을 반환한다."""
+    return {str(row["name"]) for row in conn.execute("PRAGMA table_info(notices)").fetchall()}
+
+
 def init_db() -> None:
-    """공고 저장용 SQLite 테이블과 조회 인덱스를 초기화한다."""
+    """공고 저장용 SQLite 테이블·인덱스를 만들고, 기존 DB에는 없는 컬럼을 안전하게 추가한다."""
     with db_session() as conn:
         conn.execute(
             """
@@ -104,29 +184,323 @@ def init_db() -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 source_system TEXT NOT NULL DEFAULT 'G2B',
                 bid_key TEXT NOT NULL UNIQUE,
-                title TEXT NOT NULL,
-                agency TEXT NOT NULL,
+                title TEXT NOT NULL DEFAULT '',
+                agency TEXT NOT NULL DEFAULT '',
                 region TEXT DEFAULT '경기도',
+                bid_type TEXT DEFAULT '공사',
+                main_category TEXT DEFAULT '',
+                sector_tag TEXT DEFAULT '',
+                sub_categories TEXT DEFAULT '[]',
+                agency_group TEXT DEFAULT '',
                 close_dt TEXT DEFAULT '',
+                open_dt TEXT DEFAULT '',
+                notice_dt TEXT DEFAULT '',
                 bssamt INTEGER DEFAULT 0,
                 presmpt_prce INTEGER DEFAULT 0,
+                bssamt_est INTEGER DEFAULT 0,
                 a_value INTEGER DEFAULT 0,
                 lwlt_rate REAL DEFAULT 89.745,
                 priority INTEGER DEFAULT 3,
                 priority_label TEXT DEFAULT '3순위 (2억 초과·광역)',
+                contract_method TEXT DEFAULT '',
+                ntce_kind TEXT DEFAULT '',
+                bid_method TEXT DEFAULT '',
+                is_cancelled INTEGER DEFAULT 0,
+                is_participable INTEGER DEFAULT 1,
+                is_urgent INTEGER DEFAULT 0,
                 is_revised INTEGER DEFAULT 0,
+                is_closed INTEGER DEFAULT 0,
+                bsis_status TEXT DEFAULT 'pending',
+                bsis_attempts INTEGER DEFAULT 0,
+                bsis_checked_at TEXT DEFAULT '',
                 bid_status TEXT DEFAULT 'TODO',
                 memo TEXT DEFAULT '',
                 detail_url TEXT DEFAULT '',
-                updated_at TEXT NOT NULL
+                options TEXT DEFAULT '[]',
+                updated_at TEXT DEFAULT ''
             )
             """
         )
+        existing = _column_names(conn)
+        added: list[str] = []
+        for name, ddl in NOTICE_COLUMNS:
+            if name in existing:
+                continue
+            # 기존 데이터가 깨지지 않도록 기본값이 있는 컬럼으로만 추가한다.
+            conn.execute(f"ALTER TABLE notices ADD COLUMN {name} {ddl}")
+            added.append(name)
         conn.execute("CREATE INDEX IF NOT EXISTS idx_notices_priority_close ON notices(priority, close_dt)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_notices_type_category ON notices(bid_type, main_category)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_notices_amount ON notices(bid_type, bssamt)")
+        if added:
+            logger.info("notices 테이블에 %d개 컬럼을 추가했습니다: %s", len(added), ", ".join(added))
 
 
-def sync_from_g2b(days: int = DEFAULT_API_SYNC_DAYS) -> dict[str, Any]:
-    """나라장터 API에서 최근 지정 일수만큼 경기도교육청 기계설비 공고를 수집하여 DB에 반영한다."""
+def _parse_sub_categories(raw: Any) -> list[str]:
+    """DB에 JSON 문자열로 저장된 세부 공종 목록을 파싱한다."""
+    if isinstance(raw, list):
+        return [str(item) for item in raw if str(item).strip()]
+    text = str(raw or "").strip()
+    if not text:
+        return []
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        return [text]
+    if isinstance(parsed, list):
+        return [str(item) for item in parsed if str(item).strip()]
+    return [str(parsed)]
+
+
+def _row_to_item(row: sqlite3.Row, now_kst: datetime) -> dict[str, Any]:
+    """DB 행을 API 응답용 공고 dict로 변환한다(마감 여부·투찰가 재계산 포함)."""
+    entry = dict(row)
+    entry["sub_categories"] = _parse_sub_categories(entry.get("sub_categories"))
+    entry["options"] = _parse_sub_categories_options(entry.get("options"))
+    bssamt = parse_int(entry.get("bssamt"))
+    a_val = parse_int(entry.get("a_value"))
+    lwlt = float(entry.get("lwlt_rate") or LWLT_UNDER_10EOK)
+    if bssamt > 0 and not entry["options"]:
+        entry["options"] = calc_bid_options(bssamt, a_val, lwlt)
+    est = parse_int(entry.get("bssamt_est"))
+    entry["options_est"] = calc_bid_options(est, a_val, lwlt) if est > 0 else []
+    closed = is_notice_closed(str(entry.get("close_dt") or ""), now_kst=now_kst)
+    entry["is_closed"] = 1 if closed else 0
+    return entry
+
+
+def _parse_sub_categories_options(raw: Any) -> list[dict[str, Any]]:
+    """DB에 JSON 문자열로 저장된 투찰가 옵션 목록을 파싱한다."""
+    text = str(raw or "").strip()
+    if not text:
+        return []
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        return []
+    return [item for item in parsed if isinstance(item, dict)] if isinstance(parsed, list) else []
+
+
+def _resolve_bid_types(raw: str | list[str] | None = None) -> list[str]:
+    """환경변수·인자에서 업무구분 목록을 정한다(기본: 공사·물품·용역)."""
+    if raw is None:
+        raw = os.environ.get("BID_TYPES", "")
+    if isinstance(raw, str):
+        candidates = [token.strip() for token in raw.split(",") if token.strip()]
+    else:
+        candidates = [str(token).strip() for token in raw if str(token).strip()]
+    resolved = [bid_type for bid_type in candidates if bid_type in DEFAULT_BID_TYPES]
+    return resolved or list(DEFAULT_BID_TYPES)
+
+
+def _notice_amount_window(item: dict[str, Any], now_kst: datetime) -> tuple[datetime, datetime]:
+    """공고 게시일 기준 7일 이내 창을 만든다(기초금액 상세 조회의 기간 제한)."""
+    raw = str(item.get("bidNtceDt") or item.get("rgstDt") or "").strip()
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            base = datetime.strptime(raw[: len(fmt) + 2].strip(), fmt).replace(tzinfo=KST)
+            start = base - timedelta(days=1)
+            return start, start + timedelta(days=6)
+        except ValueError:
+            continue
+    return now_kst - timedelta(days=6), now_kst
+
+
+def _upsert_notice(conn: sqlite3.Connection, item: dict[str, Any], now_iso: str) -> None:
+    """정규화된 공고를 notices 테이블에 저장한다(사내 상태·메모는 보존)."""
+    values = {
+        "source_system": item.get("source_system") or "G2B",
+        "bid_key": item.get("bid_key"),
+        "title": item.get("title") or "",
+        "agency": item.get("agency") or "",
+        "region": item.get("region") or "경기도",
+        "bid_type": item.get("bid_type") or BID_TYPE_CNSTWK,
+        "main_category": item.get("main_category") or "",
+        "sector_tag": item.get("sector_tag") or "",
+        "sub_categories": json.dumps(item.get("sub_categories") or [], ensure_ascii=False),
+        "agency_group": item.get("agency_group") or "",
+        "close_dt": item.get("close_dt") or "",
+        "open_dt": item.get("open_dt") or "",
+        "notice_dt": item.get("notice_dt") or "",
+        "bssamt": parse_int(item.get("bssamt")),
+        "presmpt_prce": parse_int(item.get("presmpt_prce")),
+        "bssamt_est": parse_int(item.get("bssamt_est")),
+        "a_value": parse_int(item.get("a_value")),
+        "lwlt_rate": float(item.get("lwlt_rate") or LWLT_UNDER_10EOK),
+        "priority": parse_int(item.get("priority")) or 3,
+        "priority_label": item.get("priority_label") or "",
+        "contract_method": item.get("contract_method") or "",
+        "ntce_kind": item.get("ntce_kind") or "",
+        "bid_method": item.get("bid_method") or "",
+        "is_cancelled": parse_int(item.get("is_cancelled")),
+        "is_participable": parse_int(item.get("is_participable", 1)),
+        "is_urgent": parse_int(item.get("is_urgent")),
+        "is_revised": parse_int(item.get("is_revised")),
+        "is_closed": parse_int(item.get("is_closed")),
+        "bsis_status": item.get("bsis_status") or BSIS_STATUS_PENDING,
+        "bsis_attempts": parse_int(item.get("bsis_attempts")),
+        "bsis_checked_at": item.get("bsis_checked_at") or "",
+        "bid_status": item.get("bid_status") or "TODO",
+        "memo": item.get("memo") or "",
+        "detail_url": item.get("detail_url") or "",
+        "options": json.dumps(item.get("options") or [], ensure_ascii=False),
+        "updated_at": now_iso,
+    }
+    placeholders = ", ".join("?" for _ in _UPSERT_COLUMNS)
+    columns = ", ".join(_UPSERT_COLUMNS)
+    updates = ", ".join(
+        f"{col} = excluded.{col}"
+        for col in _UPSERT_COLUMNS
+        if col not in ("bid_key", "bid_status", "memo")
+    )
+    conn.execute(
+        f"""
+        INSERT INTO notices ({columns}) VALUES ({placeholders})
+        ON CONFLICT(bid_key) DO UPDATE SET
+            {updates},
+            bssamt = CASE WHEN excluded.bssamt > 0 THEN excluded.bssamt ELSE notices.bssamt END,
+            a_value = CASE WHEN excluded.a_value > 0 THEN excluded.a_value ELSE notices.a_value END,
+            presmpt_prce = CASE WHEN excluded.presmpt_prce > 0 THEN excluded.presmpt_prce ELSE notices.presmpt_prce END,
+            detail_url = CASE WHEN excluded.detail_url != '' THEN excluded.detail_url ELSE notices.detail_url END
+        """,
+        [values[col] for col in _UPSERT_COLUMNS],
+    )
+
+
+def _refresh_stored_amounts(
+    session: requests.Session,
+    api_key: str,
+    now_kst: datetime,
+    now_iso: str,
+    my_city: str,
+    neighbor_cities: list[str],
+    api_budget: dict[str, int],
+    max_lookups: int = MAX_BSIS_REFRESH_LOOKUPS,
+) -> dict[str, int]:
+    """DB에 저장된 기초금액 미확보 공고를 다시 조회해 보완한다(마감 전 공고 우선)."""
+    stats = {"candidates": 0, "attempted": 0, "filled": 0, "unpublished": 0, "skipped": 0}
+    if max_lookups <= 0:
+        return stats
+
+    with db_session() as conn:
+        rows = conn.execute(
+            """
+            SELECT * FROM notices
+            WHERE (bssamt <= 0 OR (bid_type = ? AND a_value <= 0))
+              AND COALESCE(is_participable, 1) = 1
+              AND COALESCE(bsis_status, 'pending') != ?
+            ORDER BY CASE WHEN close_dt = '' THEN 1 ELSE 0 END,
+                     CASE WHEN close_dt >= ? THEN 0 ELSE 1 END,
+                     close_dt ASC
+            LIMIT ?
+            """,
+            (BID_TYPE_CNSTWK, BSIS_STATUS_UNPUBLISHED, now_kst.strftime("%Y-%m-%d %H:%M:%S"), max_lookups * 5),
+        ).fetchall()
+
+    for row in rows:
+        entry = _row_to_item(row, now_kst)
+        if entry.get("is_closed") and parse_int(entry.get("bsis_attempts")) >= 1:
+            continue
+        attempts = parse_int(entry.get("bsis_attempts"))
+        if attempts >= MAX_BSIS_ATTEMPTS:
+            continue
+        checked = str(entry.get("bsis_checked_at") or "").strip()
+        if checked:
+            try:
+                elapsed = (now_kst - datetime.strptime(checked[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=KST)).total_seconds()
+            except ValueError:
+                elapsed = None
+            if elapsed is not None and elapsed / 3600 < BSIS_RETRY_COOLDOWN_HOURS:
+                stats["skipped"] += 1
+                continue
+        stats["candidates"] += 1
+        if stats["attempted"] >= max_lookups:
+            stats["skipped"] += 1
+            continue
+        if api_budget.get("calls", 0) >= api_budget.get("max", 0):
+            stats["skipped"] += 1
+            continue
+
+        parts = str(entry.get("bid_key") or "").split("-")
+        if len(parts) < 3 or parts[0] != "G2B":
+            continue
+        ntce_no, ntce_ord = parts[1], parts[2]
+        bid_type = str(entry.get("bid_type") or BID_TYPE_CNSTWK)
+        detail = fetch_bsis_detail(
+            session=session,
+            api_key=api_key,
+            ntce_no=ntce_no,
+            ntce_ord=ntce_ord,
+            logger=logger,
+            bid_type=bid_type,
+            api_budget=api_budget,
+        )
+        stats["attempted"] += 1
+        bssamt, a_val = resolve_bsis_amounts(
+            detail, parse_int(entry.get("bssamt")), parse_int(entry.get("a_value"))
+        )
+        attempts += 1
+        if bssamt > 0:
+            lwlt = float(entry.get("lwlt_rate") or LWLT_UNDER_10EOK)
+            prio, prio_label = classify_priority(
+                bssamt=bssamt,
+                region=str(entry.get("region") or ""),
+                agency=str(entry.get("agency") or ""),
+                title=str(entry.get("title") or ""),
+                my_city=my_city,
+                neighbor_cities=neighbor_cities,
+            )
+            with db_session() as conn:
+                conn.execute(
+                    """
+                    UPDATE notices SET bssamt = ?, a_value = ?, presmpt_prce = CASE WHEN presmpt_prce > 0 THEN presmpt_prce ELSE ? END,
+                        lwlt_rate = ?, priority = ?, priority_label = ?, options = ?, bssamt_est = 0,
+                        bsis_status = ?, bsis_attempts = ?, bsis_checked_at = ?, updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (
+                        bssamt,
+                        a_val,
+                        round(bssamt / VAT_DIVISOR),
+                        lwlt,
+                        prio,
+                        prio_label,
+                        json.dumps(calc_bid_options(bssamt, a_val, lwlt), ensure_ascii=False),
+                        BSIS_STATUS_CONFIRMED,
+                        attempts,
+                        now_iso,
+                        now_iso,
+                        entry["id"],
+                    ),
+                )
+            stats["filled"] += 1
+            continue
+
+        status = BSIS_STATUS_UNPUBLISHED if attempts >= MAX_BSIS_ATTEMPTS else BSIS_STATUS_PENDING
+        if status == BSIS_STATUS_UNPUBLISHED:
+            stats["unpublished"] += 1
+        with db_session() as conn:
+            conn.execute(
+                "UPDATE notices SET bsis_status = ?, bsis_attempts = ?, bsis_checked_at = ?, updated_at = ? WHERE id = ?",
+                (status, attempts, now_iso, now_iso, entry["id"]),
+            )
+
+    logger.info(
+        "저장 공고 기초금액 보완: 대상 %d건 · 조회 %d건 · 확보 %d건 · 미공개 %d건 · 건너뜀 %d건",
+        stats["candidates"],
+        stats["attempted"],
+        stats["filled"],
+        stats["unpublished"],
+        stats["skipped"],
+    )
+    return stats
+
+
+def sync_from_g2b(
+    days: int = DEFAULT_API_SYNC_DAYS,
+    bid_types: list[str] | str | None = None,
+) -> dict[str, Any]:
+    """나라장터 API에서 최근 지정 일수만큼 경기도 전 기관·전 공종 공고를 수집해 DB에 반영한다."""
     api_key = os.environ.get("DATA_GO_KR_API_KEY", "").strip()
     if not api_key:
         raise G2BApiError(
@@ -140,100 +514,149 @@ def sync_from_g2b(days: int = DEFAULT_API_SYNC_DAYS) -> dict[str, Any]:
 
     try:
         my_city, neighbor_cities = get_city_config()
+        resolved_types = _resolve_bid_types(bid_types)
         now_kst = datetime.now(KST).replace(second=0, microsecond=0)
         now_iso = now_kst.strftime("%Y-%m-%d %H:%M:%S")
-        windows = build_time_windows(now_kst=now_kst, total_days=min(max(days, MIN_SYNC_DAYS), DEFAULT_SYNC_DAYS))
+        windows = build_time_windows(
+            now_kst=now_kst, total_days=min(max(days, MIN_SYNC_DAYS), MAX_SYNC_DAYS)
+        )
+        api_budget: dict[str, int] = {"calls": 0, "max": MAX_API_CALLS_PER_RUN}
 
-        raw_items: list[dict[str, Any]] = []
+        raw_items: list[tuple[str, dict[str, Any]]] = []
+        bsis_by_type: dict[str, dict[str, tuple[int, int]]] = {}
+        type_errors: dict[str, str] = {}
+        saved = 0
+        filled = 0
+        fetch_attempts = 0
+
         with requests.Session() as session:
-            for start_dt, end_dt in windows:
-                raw_items.extend(
-                    fetch_cnstwk_window(
-                        session=session,
-                        api_key=api_key,
-                        start_dt=start_dt,
-                        end_dt=end_dt,
-                        logger=logger,
-                    )
-                )
+            for bid_type in resolved_types:
+                try:
+                    for start_dt, end_dt in windows:
+                        if api_budget["calls"] >= api_budget["max"]:
+                            break
+                        for item in fetch_bid_window(
+                            session=session,
+                            api_key=api_key,
+                            start_dt=start_dt,
+                            end_dt=end_dt,
+                            logger=logger,
+                            bid_type=bid_type,
+                            api_budget=api_budget,
+                        ):
+                            raw_items.append((bid_type, item))
+                    for start_dt, end_dt in windows:
+                        if api_budget["calls"] >= api_budget["max"]:
+                            break
+                        bsis_by_type.setdefault(bid_type, {}).update(
+                            fetch_bsis_window(
+                                session=session,
+                                api_key=api_key,
+                                start_dt=start_dt,
+                                end_dt=end_dt,
+                                logger=logger,
+                                bid_type=bid_type,
+                                api_budget=api_budget,
+                            )
+                        )
+                except G2BApiError as api_err:
+                    if api_err.is_auth_error:
+                        raise
+                    type_errors[bid_type] = str(api_err)
+                    logger.warning("%s 수집을 건너뜁니다(다른 구분은 계속): %s", bid_type, api_err)
+                    continue
 
-            matched = [it for it in raw_items if is_goe_mech(it)]
-            saved = 0
+            matched = [(t, it) for t, it in raw_items if is_gyeonggi_bid(it)]
+            if not matched and type_errors and len(type_errors) == len(resolved_types):
+                raise G2BApiError(f"모든 업무구분 수집에 실패했습니다: {type_errors}")
 
-            with db_session() as conn:
-                for it in matched:
-                    ntce_no = str(it.get("bidNtceNo") or "").strip()
-                    if not ntce_no:
-                        continue
-                    ntce_ord = str(it.get("bidNtceOrd") or "000").strip().zfill(3)
-                    bssamt = parse_int(it.get("bssamt"))
-                    a_val = parse_int(it.get("bidPrceCalclAYnAmt"))
-                    bssamt, a_val = enrich_bsis_amount(
+            normalized_items: list[dict[str, Any]] = []
+            for bid_type, item in matched:
+                ntce_no = str(item.get("bidNtceNo") or "").strip()
+                if not ntce_no:
+                    continue
+                ntce_ord = str(item.get("bidNtceOrd") or "000").strip().zfill(3)
+                bssamt = parse_int(item.get("bssamt")) or parse_int(item.get("asignBdgtAmt"))
+                a_val = parse_int(item.get("bidPrceCalclAYnAmt"))
+                bulk = bsis_by_type.get(bid_type, {}).get(f"{ntce_no}-{ntce_ord}")
+                if bulk:
+                    bssamt = bssamt or bulk[0]
+                    a_val = a_val or bulk[1]
+
+                lookup_done = False
+                if (bssamt <= 0 or (a_val <= 0 and bid_type == BID_TYPE_CNSTWK)) and (
+                    fetch_attempts < MAX_BSIS_REFRESH_LOOKUPS
+                    and api_budget["calls"] < api_budget["max"]
+                ):
+                    fetch_attempts += 1
+                    lookup_done = True
+                    amount_window = _notice_amount_window(item, now_kst)
+                    detail = fetch_bsis_detail(
                         session=session,
                         api_key=api_key,
                         ntce_no=ntce_no,
                         ntce_ord=ntce_ord,
-                        bssamt=bssamt,
-                        a_val=a_val,
                         logger=logger,
+                        bid_type=bid_type,
+                        start_dt=amount_window[0],
+                        end_dt=amount_window[1],
+                        api_budget=api_budget,
                     )
+                    bssamt, a_val = resolve_bsis_amounts(detail, bssamt, a_val)
 
-                    normalized = normalize_g2b_notice(
-                        item=it,
-                        bssamt=bssamt,
-                        a_val=a_val,
-                        my_city=my_city,
-                        neighbor_cities=neighbor_cities,
-                        updated_at=now_iso,
-                    )
-                    if normalized is None:
-                        continue
+                normalized = normalize_g2b_notice(
+                    item=item,
+                    bssamt=bssamt,
+                    a_val=a_val,
+                    my_city=my_city,
+                    neighbor_cities=neighbor_cities,
+                    updated_at=now_iso,
+                    bid_type=bid_type,
+                )
+                if normalized is None:
+                    continue
+                normalized["is_closed"] = 1 if is_notice_closed(normalized["close_dt"], now_kst=now_kst) else 0
+                if lookup_done:
+                    normalized["bsis_attempts"] = 1
+                    normalized["bsis_checked_at"] = now_iso
+                normalized_items.append(normalized)
 
-                    conn.execute(
-                        """
-                        INSERT INTO notices (
-                            source_system, bid_key, title, agency, region, close_dt,
-                            bssamt, presmpt_prce, a_value, lwlt_rate, priority, priority_label,
-                            is_revised, detail_url, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        ON CONFLICT(bid_key) DO UPDATE SET
-                            title = excluded.title,
-                            agency = excluded.agency,
-                            region = excluded.region,
-                            close_dt = excluded.close_dt,
-                            bssamt = CASE WHEN excluded.bssamt > 0 THEN excluded.bssamt ELSE notices.bssamt END,
-                            presmpt_prce = CASE WHEN excluded.presmpt_prce > 0 THEN excluded.presmpt_prce ELSE notices.presmpt_prce END,
-                            a_value = CASE WHEN excluded.a_value > 0 THEN excluded.a_value ELSE notices.a_value END,
-                            lwlt_rate = excluded.lwlt_rate,
-                            priority = excluded.priority,
-                            priority_label = excluded.priority_label,
-                            is_revised = excluded.is_revised,
-                            detail_url = CASE WHEN excluded.detail_url != '' THEN excluded.detail_url ELSE notices.detail_url END,
-                            updated_at = excluded.updated_at
-                        """,
-                        (
-                            normalized["source_system"],
-                            normalized["bid_key"],
-                            normalized["title"],
-                            normalized["agency"],
-                            normalized["region"],
-                            normalized["close_dt"],
-                            normalized["bssamt"],
-                            normalized["presmpt_prce"],
-                            normalized["a_value"],
-                            normalized["lwlt_rate"],
-                            normalized["priority"],
-                            normalized["priority_label"],
-                            normalized["is_revised"],
-                            normalized["detail_url"],
-                            now_iso,
-                        ),
-                    )
-                    saved += 1
+            # 네트워크 호출이 끝난 뒤에만 짧은 쓰기 트랜잭션으로 저장한다(서버 동시 요청 보호).
+            if normalized_items:
+                with db_session() as conn:
+                    for normalized in normalized_items:
+                        _upsert_notice(conn, normalized, now_iso)
+                        saved += 1
 
-        _last_sync_info.update({"last_run": now_iso, "fetched": len(raw_items), "saved": saved, "error": None})
-        logger.info("나라장터 동기화 성공: 전체 %d건 조회 / %d건 DB 반영", len(raw_items), saved)
-        return {"status": "ok", **_last_sync_info}
+            refresh_stats = _refresh_stored_amounts(
+                session=session,
+                api_key=api_key,
+                now_kst=now_kst,
+                now_iso=now_iso,
+                my_city=my_city,
+                neighbor_cities=neighbor_cities,
+                api_budget=api_budget,
+            )
+            filled = refresh_stats.get("filled", 0)
+
+        _last_sync_info.update(
+            {
+                "last_run": now_iso,
+                "fetched": len(raw_items),
+                "matched": len(matched),
+                "saved": saved,
+                "filled": filled,
+                "error": None,
+            }
+        )
+        logger.info(
+            "나라장터 동기화 성공: 전체 %d건 조회 / 경기도 %d건 매칭 / %d건 DB 반영 / 기초금액 보완 %d건",
+            len(raw_items),
+            len(matched),
+            saved,
+            filled,
+        )
+        return {"status": "ok", "type_errors": type_errors, "refresh": refresh_stats, **_last_sync_info}
     except Exception as exc:
         _last_sync_info["error"] = str(exc)
         logger.error("나라장터 동기화 실패 [%s]: %s", type(exc).__name__, exc, exc_info=True)
@@ -249,7 +672,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="경기도교육청 기계설비 사내 입찰 웹", lifespan=lifespan)
+app = FastAPI(title="경기도 입찰 비서 (전 공종·전 기관)", lifespan=lifespan)
 
 
 class ManualNoticeCreate(BaseModel):
@@ -260,6 +683,8 @@ class ManualNoticeCreate(BaseModel):
     title: str = Field(..., min_length=MIN_TEXT_LENGTH)
     agency: str = Field(..., min_length=MIN_TEXT_LENGTH)
     region: str = "경기도"
+    bid_type: Literal["공사", "물품", "용역"] = "공사"
+    main_category: str = ""
     close_dt: str = ""
     bssamt: int = Field(..., ge=0)
     a_value: int = Field(default=0, ge=0)
@@ -290,14 +715,67 @@ class NoticePatch(BaseModel):
 def health() -> dict[str, Any]:
     """서버 가동 상태와 기준 도시 및 최근 동기화 정보를 반환한다."""
     my_city, _ = get_city_config()
-    return {"status": "ok", "my_city": my_city, "sync": _last_sync_info}
+    return {"status": "ok", "my_city": my_city, "bid_types": _resolve_bid_types(), "sync": _last_sync_info}
+
+
+@app.get("/api/meta")
+def api_meta() -> dict[str, Any]:
+    """필터 선택지(업무구분·대분류·기관구분·세부공종)를 표준 순서로 반환한다."""
+    with db_session() as conn:
+        rows = conn.execute(
+            "SELECT bid_type, main_category, agency_group, sector_tag, sub_categories, COUNT(*) AS cnt "
+            "FROM notices GROUP BY bid_type, main_category, agency_group, sector_tag, sub_categories"
+        ).fetchall()
+
+    counts: dict[str, dict[str, int]] = {
+        "bid_type": {},
+        "main_category": {},
+        "agency_group": {},
+        "sector": {},
+    }
+    for row in rows:
+        cnt = parse_int(row["cnt"])
+        for key, value in (
+            ("bid_type", row["bid_type"]),
+            ("main_category", row["main_category"]),
+            ("agency_group", row["agency_group"]),
+        ):
+            label = str(value or "").strip()
+            if label:
+                counts[key][label] = counts[key].get(label, 0) + cnt
+        for label in _parse_sub_categories(row["sub_categories"]) or [str(row["sector_tag"] or "")]:
+            label = label.strip()
+            if label:
+                counts["sector"][label] = counts["sector"].get(label, 0) + cnt
+
+    def _ordered(values: dict[str, int], order: tuple[str, ...]) -> list[dict[str, Any]]:
+        known = [{"value": v, "count": values[v]} for v in order if v in values]
+        rest = [
+            {"value": v, "count": c}
+            for v, c in sorted(values.items(), key=lambda kv: (-kv[1], kv[0]))
+            if v not in order
+        ]
+        return known + rest
+
+    return {
+        "bid_type": _ordered(counts["bid_type"], DEFAULT_BID_TYPES),
+        "main_category": _ordered(counts["main_category"], MAIN_CATEGORY_ORDER),
+        "agency_group": _ordered(counts["agency_group"], AGENCY_GROUP_ORDER),
+        "sector": _ordered(counts["sector"], ()),
+    }
 
 
 @app.get("/api/notices")
 def api_list_notices(
     priority: int | None = Query(default=None, ge=1, le=3),
     bid_status: Literal["TODO", "BIDDED", "SKIP"] | None = Query(default=None),
+    bid_type: Literal["공사", "물품", "용역"] | None = Query(default=None),
+    main_category: str | None = Query(default=None),
+    sector: str | None = Query(default=None),
+    agency_group: str | None = Query(default=None),
+    amount: Literal["all", "missing"] = Query(default="all"),
     include_closed: bool = Query(default=True),
+    participable_only: bool = Query(default=False),
     q: str | None = Query(default=None),
 ) -> dict[str, Any]:
     """조건에 맞는 공고 목록을 진행 중 공고 우선 순서로 정렬하여 반환한다."""
@@ -310,6 +788,22 @@ def api_list_notices(
     if bid_status:
         clauses.append("bid_status = ?")
         params.append(bid_status)
+    if bid_type:
+        clauses.append("bid_type = ?")
+        params.append(bid_type)
+    if main_category:
+        clauses.append("main_category = ?")
+        params.append(main_category)
+    if agency_group:
+        clauses.append("agency_group = ?")
+        params.append(agency_group)
+    if sector:
+        clauses.append("(sector_tag = ? OR sub_categories LIKE ?)")
+        params.extend([sector, f'%"{sector}"%'])
+    if amount == "missing":
+        clauses.append("bssamt <= 0")
+    if participable_only:
+        clauses.append("COALESCE(is_participable, 1) = 1 AND COALESCE(is_cancelled, 0) = 0")
     if q:
         clauses.append("(title LIKE ? OR agency LIKE ? OR region LIKE ? OR memo LIKE ?)")
         like = f"%{q.strip()}%"
@@ -324,12 +818,9 @@ def api_list_notices(
     now_kst = datetime.now(KST)
     items: list[dict[str, Any]] = []
     for row in rows:
-        entry = dict(row)
-        closed = is_notice_closed(entry.get("close_dt") or "", now_kst=now_kst)
-        if not include_closed and closed:
+        entry = _row_to_item(row, now_kst)
+        if not include_closed and entry["is_closed"]:
             continue
-        entry["is_closed"] = 1 if closed else 0
-        entry["options"] = calc_bid_options(entry["bssamt"], entry["a_value"], entry["lwlt_rate"])
         items.append(entry)
 
     items.sort(key=lambda x: notice_sort_key(x, now_kst=now_kst))
@@ -337,10 +828,13 @@ def api_list_notices(
 
 
 @app.post("/api/sync")
-def api_sync(days: int = Query(default=DEFAULT_API_SYNC_DAYS, ge=MIN_SYNC_DAYS, le=MAX_SYNC_DAYS)) -> dict[str, Any]:
+def api_sync(
+    days: int = Query(default=DEFAULT_API_SYNC_DAYS, ge=MIN_SYNC_DAYS, le=MAX_SYNC_DAYS),
+    bid_types: str = Query(default=""),
+) -> dict[str, Any]:
     """나라장터 공고 동기화를 실행하고 결과를 반환한다."""
     try:
-        return sync_from_g2b(days=days)
+        return sync_from_g2b(days=days, bid_types=bid_types or None)
     except G2BApiError as api_err:
         status_code = 400 if api_err.is_auth_error else 502
         raise HTTPException(status_code=status_code, detail=str(api_err)) from api_err
@@ -356,57 +850,60 @@ def api_create_notice(payload: ManualNoticeCreate) -> dict[str, Any]:
     """S2B 또는 자체 입찰공고를 수동으로 등록하거나 갱신한다."""
     my_city, neighbor_cities = get_city_config()
     bid_key = f"{payload.source_system}-{payload.bid_no.strip()}"
+    title = payload.title.strip()
     prio, prio_label = classify_priority(
         bssamt=payload.bssamt,
         region=payload.region,
         agency=payload.agency,
-        title=payload.title,
+        title=title,
         my_city=my_city,
         neighbor_cities=neighbor_cities,
     )
+    main_category = payload.main_category.strip() or classify_main_category(title, payload.bid_type)
+    sector_tag = classify_sector(title, main_category)
+    sub_categories = classify_sub_categories(title, main_category)
+    agency_group = agency_group_for_item(
+        {"dminsttNm": payload.agency, "prtcptLmtRgnNm": payload.region}
+    )
     now_iso = datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S")
-
+    presmpt = round(payload.bssamt / VAT_DIVISOR)
+    bssamt_est = 0 if payload.bssamt > 0 else estimate_bssamt_from_presmpt(presmpt)
+    item = {
+        "source_system": payload.source_system,
+        "bid_key": bid_key,
+        "title": title,
+        "agency": payload.agency.strip(),
+        "region": payload.region.strip(),
+        "bid_type": payload.bid_type,
+        "main_category": main_category,
+        "sector_tag": sector_tag,
+        "sub_categories": sub_categories,
+        "agency_group": agency_group,
+        "close_dt": payload.close_dt.strip(),
+        "open_dt": "",
+        "notice_dt": now_iso,
+        "bssamt": payload.bssamt,
+        "presmpt_prce": presmpt,
+        "bssamt_est": bssamt_est,
+        "a_value": payload.a_value,
+        "lwlt_rate": payload.lwlt_rate,
+        "priority": prio,
+        "priority_label": prio_label,
+        "contract_method": classify_contract_method(title, "", payload.bssamt),
+        "is_cancelled": 0,
+        "is_participable": 1,
+        "is_closed": 0,
+        "bsis_status": BSIS_STATUS_CONFIRMED if payload.bssamt > 0 else BSIS_STATUS_PENDING,
+        "bsis_attempts": 0,
+        "bsis_checked_at": "",
+        "memo": payload.memo.strip(),
+        "detail_url": payload.detail_url.strip(),
+        "options": calc_bid_options(payload.bssamt, payload.a_value, payload.lwlt_rate),
+    }
     with db_session() as conn:
-        conn.execute(
-            """
-            INSERT INTO notices (
-                source_system, bid_key, title, agency, region, close_dt,
-                bssamt, presmpt_prce, a_value, lwlt_rate, priority, priority_label,
-                memo, detail_url, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(bid_key) DO UPDATE SET
-                title = excluded.title,
-                agency = excluded.agency,
-                region = excluded.region,
-                close_dt = excluded.close_dt,
-                bssamt = excluded.bssamt,
-                presmpt_prce = excluded.presmpt_prce,
-                a_value = excluded.a_value,
-                lwlt_rate = excluded.lwlt_rate,
-                priority = excluded.priority,
-                priority_label = excluded.priority_label,
-                memo = excluded.memo,
-                detail_url = excluded.detail_url,
-                updated_at = excluded.updated_at
-            """,
-            (
-                payload.source_system,
-                bid_key,
-                payload.title.strip(),
-                payload.agency.strip(),
-                payload.region.strip(),
-                payload.close_dt.strip(),
-                payload.bssamt,
-                round(payload.bssamt / VAT_DIVISOR),
-                payload.a_value,
-                payload.lwlt_rate,
-                prio,
-                prio_label,
-                payload.memo.strip(),
-                payload.detail_url.strip(),
-                now_iso,
-            ),
-        )
+        _upsert_notice(conn, item, now_iso)
+        # 수동 등록은 사내 메모를 입력값으로 갱신한다(투찰 상태는 보존).
+        conn.execute("UPDATE notices SET memo = ? WHERE bid_key = ?", (payload.memo.strip(), bid_key))
     return {"status": "saved", "bid_key": bid_key}
 
 
@@ -432,14 +929,14 @@ INDEX_HTML = """<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>경기도교육청 기계설비 입찰 비서</title>
+<title>경기도 입찰 비서 (전 공종·전 기관)</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
   <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <div>
-        <h1 class="text-base sm:text-lg font-bold text-slate-900">경기도교육청 기계설비 입찰 비서</h1>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900">경기도 입찰 비서 <span class="text-slate-400 font-normal text-xs">전 공종·전 기관</span></h1>
         <p id="sub-status" class="text-xs text-slate-500">불러오는 중...</p>
       </div>
       <div class="flex items-center gap-2">
@@ -453,10 +950,24 @@ INDEX_HTML = """<!DOCTYPE html>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-5 space-y-4">
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-4">
     <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-        <input id="q" type="text" placeholder="학교명, 교육지원청, 공고명, 메모 검색..." class="sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-slate-300" />
+        <input id="q" type="text" placeholder="공고명, 기관, 지역, 메모 검색..." class="sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-slate-300" />
+        <select id="f-type" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+          <option value="">구분: 전체</option>
+        </select>
+        <select id="f-category" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+          <option value="">공종: 전체</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <select id="f-sector" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+          <option value="">세부업종: 전체</option>
+        </select>
+        <select id="f-agency" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+          <option value="">기관: 전체</option>
+        </select>
         <select id="prio" class="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
           <option value="">우선순위: 전체</option>
           <option value="1">1순위 (관내 소액)</option>
@@ -470,17 +981,27 @@ INDEX_HTML = """<!DOCTYPE html>
           <option value="SKIP">패스</option>
         </select>
       </div>
-      <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
-        <input id="hide-closed" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
-        <span>마감된 공고 숨기기 (진행 중 공고만 보기)</span>
-      </label>
+      <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="hide-closed" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
+          <span>마감된 공고 숨기기</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="hide-inactive" type="checkbox" checked class="rounded border-slate-300 text-blue-700" />
+          <span>취소·수의시담(참여 불가) 숨기기</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="only-missing" type="checkbox" class="rounded border-slate-300 text-blue-700" />
+          <span>기초금액 미확보만 보기</span>
+        </label>
+      </div>
     </div>
 
     <div id="list" class="space-y-3"></div>
   </main>
 
   <div id="add-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-900/50 p-4">
-    <form id="add-form" class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl">
+    <form id="add-form" class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2.5">
         <h2 class="font-bold text-base">S2B · 자체 입찰 공고 등록</h2>
         <button type="button" id="btn-close-add" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
@@ -490,9 +1011,13 @@ INDEX_HTML = """<!DOCTYPE html>
         <input id="a-no" required minlength="2" placeholder="공고번호 (예: S2B-2026-01)" class="px-3 py-2 text-sm border rounded-lg" />
       </div>
       <input id="a-title" required minlength="2" placeholder="공고명 *" class="w-full px-3 py-2 text-sm border rounded-lg" />
+      <div class="grid grid-cols-3 gap-2.5">
+        <input id="a-agency" required minlength="2" placeholder="수요기관명 (예: 파주교육지원청)" class="col-span-2 px-3 py-2 text-sm border rounded-lg" />
+        <select id="a-type" class="px-3 py-2 text-sm border rounded-lg"><option value="공사">공사</option><option value="물품">물품</option><option value="용역">용역</option></select>
+      </div>
       <div class="grid grid-cols-2 gap-2.5">
-        <input id="a-agency" required minlength="2" placeholder="수요기관명 (예: 파주교육지원청)" class="px-3 py-2 text-sm border rounded-lg" />
         <input id="a-region" value="경기도" placeholder="지역제한" class="px-3 py-2 text-sm border rounded-lg" />
+        <input id="a-category" placeholder="공종(비우면 자동 분류)" class="px-3 py-2 text-sm border rounded-lg" />
       </div>
       <div class="grid grid-cols-3 gap-2.5">
         <input id="a-bssamt" type="number" min="0" required placeholder="기초금액(원)" class="px-3 py-2 text-sm border rounded-lg" />
@@ -535,23 +1060,78 @@ const sanitizeUrl = (rawUrl) => {
   }
 };
 
+const STATUS_TEXT = {
+  confirmed: '기초금액 확보',
+  pending: '기초금액 재조회 중',
+  unpublished: '기초금액 미공개(발주기관)',
+  not_applicable: '기초금액 없음(취소·수의시담)',
+};
+
+async function loadMeta() {
+  try {
+    const res = await fetch('/api/meta');
+    if (!res.ok) return;
+    const meta = await res.json();
+    const fill = (id, label, rows) => {
+      const sel = document.getElementById(id);
+      rows.forEach((row) => {
+        const opt = document.createElement('option');
+        opt.value = row.value;
+        opt.textContent = `${row.value} (${row.count})`;
+        sel.appendChild(opt);
+      });
+      sel.setAttribute('title', label);
+    };
+    fill('f-type', '구분', meta.bid_type || []);
+    fill('f-category', '공종', meta.main_category || []);
+    fill('f-sector', '세부업종', meta.sector || []);
+    fill('f-agency', '기관', meta.agency_group || []);
+  } catch {
+    /* 필터 선택지는 없어도 목록 조회는 계속한다 */
+  }
+}
+
+function optionRows(options, muted) {
+  return (options || []).map((o) => `
+    <div class="flex items-center justify-between text-xs py-1 border-t border-slate-100 ${muted ? 'opacity-80' : ''}">
+      <span class="text-slate-600">${escapeHtml(o.label)} (${escapeHtml(o.rate)}%)</span>
+      <div class="flex items-center gap-2">
+        <strong class="font-mono ${muted ? 'text-slate-600' : 'text-blue-800'}">${formatWon(o.price)}</strong>
+        <button type="button" data-copy-price="${escapeHtml(o.price)}" class="px-2 py-0.5 rounded border border-slate-300 hover:bg-slate-100">복사</button>
+      </div>
+    </div>`).join('');
+}
+
 async function loadNotices() {
   try {
     const params = new URLSearchParams();
     const q = document.getElementById('q').value.trim();
     const prio = document.getElementById('prio').value;
     const st = document.getElementById('st').value;
+    const type = document.getElementById('f-type').value;
+    const category = document.getElementById('f-category').value;
+    const sector = document.getElementById('f-sector').value;
+    const agency = document.getElementById('f-agency').value;
     const hideClosed = document.getElementById('hide-closed').checked;
+    const hideInactive = document.getElementById('hide-inactive').checked;
+    const onlyMissing = document.getElementById('only-missing').checked;
     if (q) params.set('q', q);
     if (prio) params.set('priority', prio);
     if (st) params.set('bid_status', st);
+    if (type) params.set('bid_type', type);
+    if (category) params.set('main_category', category);
+    if (sector) params.set('sector', sector);
+    if (agency) params.set('agency_group', agency);
+    if (hideInactive) params.set('participable_only', 'true');
+    if (onlyMissing) params.set('amount', 'missing');
     params.set('include_closed', hideClosed ? 'false' : 'true');
 
     const res = await fetch('/api/notices?' + params.toString());
     if (!res.ok) throw new Error('목록을 불러오지 못했습니다.');
     const data = await res.json();
     document.getElementById('sub-status').textContent =
-      `기준 지역: ${data.my_city} · 표시 ${data.total}건 · 최근 동기화: ${data.sync.last_run || '아직 없음 (새로고침 클릭)'}`;
+      `표시 ${data.total}건 · 최근 동기화: ${data.sync.last_run || '아직 없음 (새로고침 클릭)'}` +
+      (data.sync.filled ? ` · 직전 보완 ${data.sync.filled}건` : '');
 
     const list = document.getElementById('list');
     if (!data.items.length) {
@@ -564,23 +1144,28 @@ async function loadNotices() {
     list.innerHTML = data.items.map((n) => {
       const pCls = n.priority === 1 ? 'bg-blue-700 text-white' : (n.priority === 2 ? 'bg-teal-700 text-white' : 'bg-slate-200 text-slate-700');
       const cardBg = n.is_closed ? 'opacity-70 bg-slate-50/80' : 'bg-white';
-      const opts = (n.options || []).map((o) => `
-        <div class="flex items-center justify-between text-xs py-1 border-t border-slate-100">
-          <span class="text-slate-600">${escapeHtml(o.label)} (${escapeHtml(o.rate)}%)</span>
-          <div class="flex items-center gap-2">
-            <strong class="font-mono text-blue-800">${formatWon(o.price)}</strong>
-            <button type="button" data-copy-price="${escapeHtml(o.price)}" class="px-2 py-0.5 rounded border border-slate-300 hover:bg-slate-100">복사</button>
-          </div>
-        </div>`).join('');
+      const opts = optionRows(n.options, false);
+      const estOpts = (!opts && n.bssamt_est > 0) ? optionRows(n.options_est, true) : '';
+      const missingHint = (!opts && !estOpts)
+        ? `<p class="text-xs text-amber-700">${escapeHtml(STATUS_TEXT[n.bsis_status] || '기초금액 미확보')} (다음 새로고침 때 자동 재조회)</p>`
+        : '';
+      const estHint = estOpts
+        ? `<p class="text-[11px] text-amber-700">기초금액 미공개 → 추정금액(${formatWon(n.bssamt_est)}) 기준 참고 계산입니다. 사정률에 따라 실제 기초금액과 다를 수 있습니다.</p>`
+        : '';
       const safeDetailUrl = sanitizeUrl(n.detail_url);
+      const badge = (text, cls) => `<span class="px-2 py-0.5 rounded text-xs font-semibold ${cls}">${escapeHtml(text)}</span>`;
       return `
         <article class="${cardBg} border border-slate-200 rounded-xl p-4 space-y-2 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="px-2 py-0.5 rounded text-xs font-bold ${pCls}">${escapeHtml(n.priority_label)}</span>
-              <span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(n.source_system)}</span>
-              ${n.is_revised ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-700">정정</span>' : ''}
-              ${n.is_closed ? '<span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-600 text-white">마감됨</span>' : ''}
+              ${badge(n.bid_type || '공사', 'bg-indigo-100 text-indigo-800')}
+              ${badge(n.main_category || '-', 'bg-slate-100 text-slate-700')}
+              ${n.agency_group ? badge(n.agency_group, 'bg-slate-100 text-slate-700') : ''}
+              ${n.is_revised ? badge('정정', 'bg-rose-100 text-rose-700') : ''}
+              ${n.is_cancelled ? badge('취소공고', 'bg-rose-600 text-white') : ''}
+              ${n.is_participable === 0 && !n.is_cancelled ? badge('수의시담·참여불가', 'bg-amber-200 text-amber-900') : ''}
+              ${n.is_closed ? badge('마감됨', 'bg-slate-600 text-white') : ''}
               <span class="text-xs text-slate-400">${escapeHtml(n.bid_key)}</span>
             </div>
             <select data-notice-id="${n.id}" data-action="status" class="text-xs border rounded-md px-2 py-1 bg-slate-50 font-semibold">
@@ -594,9 +1179,12 @@ async function loadNotices() {
             <span><strong>기관:</strong> ${escapeHtml(n.agency)}</span>
             <span><strong>지역:</strong> ${escapeHtml(n.region)}</span>
             <span><strong>마감:</strong> ${escapeHtml(n.close_dt || '-')}</span>
-            <span><strong>기초:</strong> ${formatWon(n.bssamt)} (A값 ${formatWon(n.a_value)} · 하한 ${escapeHtml(n.lwlt_rate)}%)</span>
+            <span><strong>기초:</strong> ${n.bssamt > 0 ? formatWon(n.bssamt) : '미확보'} (A값 ${formatWon(n.a_value)} · 하한 ${escapeHtml(n.lwlt_rate)}%)</span>
           </div>
-          ${opts ? `<div class="pt-1">${opts}</div>` : '<p class="text-xs text-amber-700">기초금액 미발표 공고 (추후 새로고침으로 자동 반영)</p>'}
+          ${estHint}
+          ${opts ? `<div class="pt-1">${opts}</div>` : ''}
+          ${estOpts ? `<div class="pt-1">${estOpts}</div>` : ''}
+          ${missingHint}
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
             <input type="text" value="${escapeHtml(n.memo)}" placeholder="사내 공유 메모 입력..." data-notice-id="${n.id}" data-action="memo" class="flex-1 min-w-[180px] px-2 py-1 border border-slate-200 rounded text-xs bg-white" />
             ${safeDetailUrl ? `<a href="${escapeHtml(safeDetailUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-700 underline whitespace-nowrap">나라장터 원문 →</a>` : ''}
@@ -647,7 +1235,8 @@ document.getElementById('btn-sync').addEventListener('click', async (e) => {
     const res = await fetch('/api/sync?days=12', { method: 'POST' });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || '동기화 오류');
-    showToast(`수집 완료: 전체 ${data.fetched}건 중 경기도교육청 기계설비 ${data.saved}건 반영`);
+    showToast(`수집 완료: 조회 ${data.fetched}건 · 경기도 ${data.matched}건 · 반영 ${data.saved}건 · 기초금액 보완 ${data.filled}건`);
+    await loadMeta();
     await loadNotices();
   } catch (err) {
     showToast('오류: ' + err.message);
@@ -669,6 +1258,8 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
       title: document.getElementById('a-title').value.trim(),
       agency: document.getElementById('a-agency').value.trim(),
       region: document.getElementById('a-region').value.trim(),
+      bid_type: document.getElementById('a-type').value,
+      main_category: document.getElementById('a-category').value.trim(),
       bssamt: Number(document.getElementById('a-bssamt').value),
       a_value: Number(document.getElementById('a-aval').value) || 0,
       lwlt_rate: Number(document.getElementById('a-lwlt').value) || 89.745,
@@ -689,15 +1280,20 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
     showToast('새 공고가 저장되었습니다.');
+    await loadMeta();
     await loadNotices();
   } catch (err) {
     showToast('등록 실패: ' + err.message);
   }
 });
 
-['q', 'prio', 'st'].forEach((id) => document.getElementById(id).addEventListener('input', loadNotices));
-document.getElementById('hide-closed').addEventListener('change', loadNotices);
-loadNotices();
+['q', 'prio', 'st', 'f-type', 'f-category', 'f-sector', 'f-agency'].forEach((id) =>
+  document.getElementById(id).addEventListener('input', loadNotices)
+);
+['hide-closed', 'hide-inactive', 'only-missing'].forEach((id) =>
+  document.getElementById(id).addEventListener('change', loadNotices)
+);
+loadMeta().then(loadNotices);
 </script>
 </body>
 </html>

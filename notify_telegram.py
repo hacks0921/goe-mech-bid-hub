@@ -198,6 +198,9 @@ def select_new_items(
         key = notice_key(item)
         if not key or key in baseline_keys or key in notified_ids:
             continue
+        # 취소공고·수의시담은 알릴 실제 입찰 기회가 아니다.
+        if parse_int(item.get("is_cancelled")) == 1 or item.get("is_participable") in (0, "0"):
+            continue
         if not is_notice_open(item, now_kst=now_kst):
             continue
         fresh.append(item)
