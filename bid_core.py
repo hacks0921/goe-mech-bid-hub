@@ -942,12 +942,11 @@ def enrich_bsis_amount(
         "bidNtceNo": ntce_no,
         "type": "json",
     }
-    # 용역 기초금액 조회는 조회기간이 필수다.
-    if bid_type == BID_TYPE_SERVC:
-        ref_end = end_dt or datetime.now(KST)
-        ref_start = start_dt or (ref_end - timedelta(days=30))
-        params["inqryBgnDt"] = ref_start.strftime("%Y%m%d%H%M")
-        params["inqryEndDt"] = ref_end.strftime("%Y%m%d%H%M")
+    # 기초금액 조회는 화면 명세상 조회기간이 필수인 경우가 있어 항상 함께 보낸다.
+    ref_end = end_dt or datetime.now(KST)
+    ref_start = start_dt or (ref_end - timedelta(days=30))
+    params["inqryBgnDt"] = ref_start.strftime("%Y%m%d%H%M")
+    params["inqryEndDt"] = ref_end.strftime("%Y%m%d%H%M")
 
     try:
         response_obj = request_g2b_json(
