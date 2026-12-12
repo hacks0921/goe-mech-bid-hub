@@ -24,6 +24,7 @@ import requests
 
 from bid_core import (
     AGENCY_GROUP_ORDER,
+    OTHER_REGION_TOKENS,
     BID_TYPE_CNSTWK,
     BID_TYPE_SERVC,
     BID_TYPE_THNG,
@@ -173,10 +174,18 @@ def finalize_items(merged: dict[str, dict[str, Any]], now_kst: datetime) -> list
         )
         if not updated_entry.get("sector_tag"):
             updated_entry["sector_tag"] = classify_sector(title_str, str(updated_entry["main_category"]))
-        if not updated_entry.get("agency_group"):
-            updated_entry["agency_group"] = agency_group_for_item(
-                {"dminsttNm": updated_entry.get("agency"), "prtcptLmtRgnNm": updated_entry.get("region")}
-            )
+        # 기관구분 기준이 바뀌어도 기존 공고에 바로 적용되도록 다시 판별한다.
+        agency_compact = str(updated_entry.get("agency") or "").replace(" ", "")
+        if any(token in agency_compact for token in OTHER_REGION_TOKENS):
+            # 타 시·도 기관 공고는 지역제한과 무관하게 목록에서 제외한다(파일 비대화·오분류 방지).
+            continue
+        recomputed_group = agency_group_for_item(
+            {"dminsttNm": updated_entry.get("agency"), "prtcptLmtRgnNm": updated_entry.get("region")}
+        )
+        if not recomputed_group:
+            # 기관·지역 모두 경기도와 무관한 공고도 제외한다.
+            continue
+        updated_entry["agency_group"] = recomputed_group
         if "is_urgent" not in updated_entry:
             updated_entry["is_urgent"] = 1 if "긴급" in title_str else 0
         updated_entry["is_closed"] = 1 if is_notice_closed(close_dt_str, now_kst=now_kst) else 0

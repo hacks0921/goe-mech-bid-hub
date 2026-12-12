@@ -72,8 +72,14 @@ def test_기관구분_교육청지자체공공기관_정확히분류() -> None:
     assert classify_agency_group("경기도청") == AGENCY_GROUP_LOCAL
     assert classify_agency_group("경기도 파주시청") == AGENCY_GROUP_LOCAL
     assert classify_agency_group("경기도수원시청") == AGENCY_GROUP_LOCAL
+    assert classify_agency_group("경기도 고양시") == AGENCY_GROUP_LOCAL
+    assert classify_agency_group("경기도 수원시 영통구") == AGENCY_GROUP_LOCAL
+    assert classify_agency_group("경기도") == AGENCY_GROUP_LOCAL
+    assert classify_agency_group("경기도 소방재난본부") == AGENCY_GROUP_LOCAL
     assert classify_agency_group("경기주택도시공사") == AGENCY_GROUP_OTHER
     assert classify_agency_group("경기도경제과학진흥원") == AGENCY_GROUP_OTHER
+    assert classify_agency_group("재단법인성남시청소년청년재단") == AGENCY_GROUP_OTHER
+    assert classify_agency_group("경기도 수원시시설관리공단") == AGENCY_GROUP_OTHER
     assert classify_agency_group("서울특별시교육청") == ""
     assert classify_agency_group("부산광역시 사하구청") == ""
 

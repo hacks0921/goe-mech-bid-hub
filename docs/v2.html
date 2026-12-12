@@ -623,7 +623,8 @@ const BID_TYPES = ['공사', '물품', '용역'];
 const MAIN_CATEGORIES = ['기계설비', '전기', '통신', '소방', '건축·토목', '조경·기타', '물품', '용역'];
 const AGENCY_GROUPS = ['경기도교육청', '경기도·지자체', '기타 경기도 기관'];
 const GYEONGGI_CITIES = ['수원시', '성남시', '의정부시', '안양시', '부천시', '광명시', '평택시', '안산시', '고양시', '과천시', '구리시', '남양주시', '오산시', '시흥시', '군포시', '의왕시', '하남시', '용인시', '파주시', '이천시', '안성시', '김포시', '화성시', '광주시', '양주시', '포천시', '동두천시', '여주시', '연천군', '가평군', '양평군'];
-const OTHER_REGION_TOKENS = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시', '세종특별자치시', '강원특별자치도', '충청북도', '충청남도', '전북특별자치도', '전라남도', '전라북도', '경상북도', '경상남도', '제주특별자치도'];
+const OTHER_REGION_TOKENS = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시', '세종특별자치시', '강원특별자치도', '충청북도', '충청남도', '전북특별자치도', '전라남도', '전라북도', '경상북도', '경상남도', '제주특별자치도', '강원도', '전남광주통합특별시', '전남광주', '전라남북도', '제주도', '서울시', '부산시', '대구시', '인천시', '대전시', '울산시', '충북', '충남', '경북', '경남'];
+const PUBLIC_CORP_MARKERS = ['재단', '공사', '공단', '진흥원', '연구원', '의료원', '대학교', '대학', '병원', '청소년', '시설관리', '도시개발', '테크노파크', '문화원', '체육회', '협회', '조합', '농협', '버스', '철도', '관광공사'];
 const MAIN_CATEGORY_KEYWORDS = {
   기계설비: [['기계설비', 5], ['기계가스', 5], ['기계공사', 3], ['가스설비', 2], ['가스배관', 2], ['냉난방', 2], ['공조', 2], ['보일러', 2], ['환기', 2], ['저수조', 2], ['급탕', 2], ['에어컨', 2], ['ghp', 2], ['ehp', 2], ['급수', 1], ['배관', 1], ['위생', 1], ['가스', 1]],
   소방: [['소방', 3], ['스프링클러', 3], ['화재', 2], ['소화', 2], ['경보설비', 2]],
@@ -786,18 +787,24 @@ function inferAgencyGroup(item) {
   const compact = String(item.agency || '').replace(/\s+/g, '');
   if (!compact) return '';
   if (OTHER_REGION_TOKENS.some((token) => compact.includes(token))) return '';
-  if (compact.includes('경기도교육청') || compact.includes('경기도교육감') || compact.includes('교육청') || compact.includes('교육지원청')) {
+  const hasGyeonggi = compact.includes('경기도') || compact.startsWith('경기');
+  const hasCity = GYEONGGI_CITIES.some((city) => compact.includes(city))
+    || GYEONGGI_CITIES.some((city) => compact.includes(city.slice(0, -1)));
+  if (compact.includes('경기도교육청') || compact.includes('경기도교육감')) {
     return '경기도교육청';
   }
-  if (['경기도청', '경기도의회', '경기도소방', '경기도경찰', '경기도재난'].some((token) => compact.includes(token))) {
+  if ((compact.includes('교육청') || compact.includes('교육지원청')) && (hasGyeonggi || hasCity)) {
+    return '경기도교육청';
+  }
+  if (PUBLIC_CORP_MARKERS.some((marker) => compact.includes(marker))) {
+    return (hasGyeonggi || hasCity) ? '기타 경기도 기관' : '';
+  }
+  if (['경기도청', '경기도의회', '경기도소방', '경기도경찰', '경기도재난', '경기도북부', '경기도남부', '경기도건설본부'].some((token) => compact.includes(token))) {
     return '경기도·지자체';
   }
-  if (GYEONGGI_CITIES.some((city) => compact.includes(`${city}청`) || compact.includes(`${city}의회`))) {
-    return '경기도·지자체';
-  }
-  if (compact.includes('경기도') || compact.startsWith('경기') || GYEONGGI_CITIES.some((city) => compact.includes(city))) {
-    return '기타 경기도 기관';
-  }
+  if (compact === '경기도') return '경기도·지자체';
+  if (hasCity) return '경기도·지자체';
+  if (hasGyeonggi) return '기타 경기도 기관';
   return '';
 }
 

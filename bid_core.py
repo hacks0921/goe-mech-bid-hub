@@ -150,6 +150,16 @@ OTHER_REGION_TOKENS: tuple[str, ...] = (
     "서울특별시", "부산광역시", "대구광역시", "인천광역시", "광주광역시", "대전광역시",
     "울산광역시", "세종특별자치시", "강원특별자치도", "충청북도", "충청남도",
     "전북특별자치도", "전라남도", "전라북도", "경상북도", "경상남도", "제주특별자치도",
+    # 축약·개편 명칭(2026년 전남·광주 통합 등)
+    "강원도", "전남광주통합특별시", "전남광주", "전라남북도", "제주도",
+    "서울시", "부산시", "대구시", "인천시", "대전시", "울산시", "충북", "충남", "경북", "경남",
+)
+
+# 경기도 공공기관(공사·공단·재단 등) 표시 키워드 — 시·군청과 구분한다.
+PUBLIC_CORP_MARKERS: tuple[str, ...] = (
+    "재단", "공사", "공단", "진흥원", "연구원", "의료원", "대학교", "대학", "병원",
+    "청소년", "시설관리", "도시개발", "테크노파크", "문화원", "체육회", "협회", "조합",
+    "농협", "버스", "철도", "관광공사",
 )
 
 # 경기도교육청 및 25개 교육지원청 키워드
@@ -400,23 +410,34 @@ def classify_agency_group(*agency_texts: str) -> str:
         return ""
     if any(token in compact for token in OTHER_REGION_TOKENS):
         return ""
-    # 교육청·교육지원청·단위학교 직발주(경기도교육청 관할)
-    if "경기도교육청" in compact or "경기도교육감" in compact or "교육청" in compact or "교육지원청" in compact:
+    has_gyeonggi = "경기도" in compact or compact.startswith("경기")
+    has_city = any(city in compact for city in GYEONGGI_CITIES) or any(
+        stem in compact for stem in GYEONGGI_CITY_STEMS
+    )
+    # 교육청·교육지원청·단위학교 직발주(경기도교육청 관할만)
+    if "경기도교육청" in compact or "경기도교육감" in compact:
         return AGENCY_GROUP_GOE
+    if ("교육청" in compact or "교육지원청" in compact) and (has_gyeonggi or has_city):
+        return AGENCY_GROUP_GOE
+    # 공사·공단·재단 등 출연기관은 시·군청과 구분해 '기타 경기도 기관'으로 둔다.
+    if any(marker in compact for marker in PUBLIC_CORP_MARKERS):
+        return AGENCY_GROUP_OTHER if (has_gyeonggi or has_city) else ""
+
     # 경기도청·의회·소방·경찰 등 광역 지자체
     if any(
         token in compact
-        for token in ("경기도청", "경기도의회", "경기도소방", "경기도경찰", "경기도재난")
+        for token in (
+            "경기도청", "경기도의회", "경기도소방", "경기도경찰", "경기도재난",
+            "경기도북부", "경기도남부", "경기도건설본부",
+        )
     ):
         return AGENCY_GROUP_LOCAL
-    # 31개 시·군청 및 시·군의회
-    if any(
-        f"{city}{(suffix)}" in compact
-        for city in GYEONGGI_CITIES
-        for suffix in ("청", "의회")
-    ):
+    if compact == "경기도":
         return AGENCY_GROUP_LOCAL
-    if "경기도" in compact or compact.startswith("경기") or any(city in compact for city in GYEONGGI_CITIES):
+    # 31개 시·군 본청·구청·사업소 및 시·군의회
+    if has_city:
+        return AGENCY_GROUP_LOCAL
+    if has_gyeonggi:
         return AGENCY_GROUP_OTHER
     return ""
 

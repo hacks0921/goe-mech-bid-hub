@@ -139,7 +139,7 @@ let goeMissing = 0;
 for (const item of data.items) {
   const { stats: st } = api.agencyStatsFor(item.agency);
   if (st) matched += 1;
-  else if (/교육청|교육지원청/.test(String(item.agency || ''))) goeMissing += 1;
+  else if (/교육지원청/.test(String(item.agency || '')) || String(item.agency || '').trim() === '경기도교육청') goeMissing += 1;
 }
 assert.strictEqual(goeMissing, 0, '경기도교육청 기관 공고의 기관통계 미매칭 발생');
 assert.ok(matched > 0 && matched <= data.items.length, '기관통계 매칭 건수 이상');
