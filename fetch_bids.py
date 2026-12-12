@@ -793,6 +793,7 @@ def collect_and_save(
             region_windows = region_windows[offset:] + region_windows[:offset]
         region_budget: dict[str, int] = {"calls": 0, "max": max_region_window_calls}
         for start_dt, end_dt in region_windows:
+            calls_before = region_budget["calls"]
             collected, complete = fetch_prtcpt_region_window(
                 session=session,
                 api_key=api_key,
@@ -800,6 +801,14 @@ def collect_and_save(
                 end_dt=end_dt,
                 logger=logger,
                 api_budget=region_budget,
+            )
+            logger.info(
+                "참가가능지역 구간 %s ~ %s: %d건 · 호출 %d회 · %s",
+                start_dt.strftime("%Y-%m-%d %H:%M"),
+                end_dt.strftime("%Y-%m-%d %H:%M"),
+                len(collected),
+                region_budget["calls"] - calls_before,
+                "완전" if complete else "부분",
             )
             region_by_key.update(collected)
             region_complete = region_complete and complete
