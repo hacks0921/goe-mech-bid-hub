@@ -378,7 +378,14 @@ def _refresh_stored_amounts(
     max_lookups: int = MAX_BSIS_REFRESH_LOOKUPS,
 ) -> dict[str, int]:
     """DB에 저장된 기초금액 미확보 공고를 다시 조회해 보완한다(마감 전 공고 우선)."""
-    stats = {"candidates": 0, "attempted": 0, "filled": 0, "unpublished": 0, "skipped": 0}
+    stats = {
+        "candidates": 0,
+        "attempted": 0,
+        "filled": 0,
+        "a_value_filled": 0,
+        "unpublished": 0,
+        "skipped": 0,
+    }
     if max_lookups <= 0:
         return stats
 
@@ -436,11 +443,11 @@ def _refresh_stored_amounts(
             api_budget=api_budget,
         )
         stats["attempted"] += 1
-        bssamt, a_val = resolve_bsis_amounts(
-            detail, parse_int(entry.get("bssamt")), parse_int(entry.get("a_value"))
-        )
+        before_amount = parse_int(entry.get("bssamt"))
+        before_a = parse_int(entry.get("a_value"))
+        bssamt, a_val = resolve_bsis_amounts(detail, before_amount, before_a)
         attempts += 1
-        if bssamt > 0:
+        if bssamt > before_amount or (a_val > before_a and before_amount > 0):
             lwlt = float(entry.get("lwlt_rate") or LWLT_UNDER_10EOK)
             prio, prio_label = classify_priority(
                 bssamt=bssamt,
@@ -473,7 +480,13 @@ def _refresh_stored_amounts(
                         entry["id"],
                     ),
                 )
-            stats["filled"] += 1
+            if bssamt > before_amount:
+                stats["filled"] += 1
+            else:
+                stats["a_value_filled"] += 1
+            continue
+        if before_amount > 0:
+            # 기초금액은 이미 확보한 공고 — A값만 확인되지 않은 상태로 둔다.
             continue
 
         status = BSIS_STATUS_UNPUBLISHED if attempts >= MAX_BSIS_ATTEMPTS else BSIS_STATUS_PENDING
@@ -486,10 +499,11 @@ def _refresh_stored_amounts(
             )
 
     logger.info(
-        "저장 공고 기초금액 보완: 대상 %d건 · 조회 %d건 · 확보 %d건 · 미공개 %d건 · 건너뜀 %d건",
+        "저장 공고 기초금액 보완: 대상 %d건 · 조회 %d건 · 확보 %d건(A값 %d건) · 미공개 %d건 · 건너뜀 %d건",
         stats["candidates"],
         stats["attempted"],
         stats["filled"],
+        stats["a_value_filled"],
         stats["unpublished"],
         stats["skipped"],
     )

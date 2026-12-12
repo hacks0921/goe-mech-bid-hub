@@ -203,7 +203,10 @@ def _needs_amount_refresh(entry: dict[str, Any]) -> bool:
     if parse_int(entry.get("bssamt")) <= 0:
         return True
     if str(entry.get("bid_type") or BID_TYPE_CNSTWK) == BID_TYPE_CNSTWK:
-        return parse_int(entry.get("a_value")) <= 0
+        # 기초금액은 있는데 A값만 비어 있는 공고는 정해진 횟수까지만 다시 확인한다.
+        return parse_int(entry.get("a_value")) <= 0 and (
+            parse_int(entry.get("bsis_attempts")) < MAX_BSIS_ATTEMPTS
+        )
     return False
 
 
@@ -249,7 +252,8 @@ def refresh_missing_amounts(
         if str(entry.get("bsis_status") or "") == BSIS_STATUS_UNPUBLISHED:
             continue
         if parse_int(entry.get("bsis_attempts")) >= MAX_BSIS_ATTEMPTS:
-            entry["bsis_status"] = BSIS_STATUS_UNPUBLISHED
+            if parse_int(entry.get("bssamt")) <= 0:
+                entry["bsis_status"] = BSIS_STATUS_UNPUBLISHED
             continue
         candidates.append(entry)
     stats["candidates"] = len(candidates)
@@ -280,7 +284,7 @@ def refresh_missing_amounts(
                 stats["skipped_cooldown"] += 1
                 continue
         closed = is_notice_closed(str(entry.get("close_dt") or ""), now_kst=now_kst)
-        if closed and attempts >= 1:
+        if closed and attempts >= 1 and parse_int(entry.get("bssamt")) <= 0:
             # 마감된 공고는 한 번 확인했으면 더 조회하지 않고 미공개로 정리한다.
             entry["bsis_status"] = BSIS_STATUS_UNPUBLISHED
             stats["unpublished"] += 1
@@ -304,18 +308,21 @@ def refresh_missing_amounts(
             api_budget=api_budget,
         )
         stats["attempted"] += 1
+        before_amount = parse_int(entry.get("bssamt"))
+        before_a = parse_int(entry.get("a_value"))
+        bssamt, a_val = resolve_bsis_amounts(detail, before_amount, before_a)
         entry["bsis_attempts"] = attempts + 1
         entry["bsis_checked_at"] = now_iso
-        had_amount = parse_int(entry.get("bssamt")) > 0
-        bssamt, a_val = resolve_bsis_amounts(
-            detail, parse_int(entry.get("bssamt")), parse_int(entry.get("a_value"))
-        )
-        if apply_bsis_amounts(entry, bssamt, a_val, my_city, neighbor_cities, now_iso=now_iso):
-            if had_amount:
-                # 금액은 이미 있고 A값만 확인된 경우(공사) — 투찰가만 다시 계산됐다.
-                stats["a_value_filled"] += 1
-            else:
-                stats["filled"] += 1
+        gained_amount = bssamt > before_amount
+        gained_a = a_val > before_a
+        if gained_amount or (gained_a and before_amount > 0):
+            # 새로 얻은 값이 있으면 금액·투찰가·우선순위를 다시 계산한다.
+            apply_bsis_amounts(entry, bssamt, a_val, my_city, neighbor_cities, now_iso=now_iso)
+            stats["filled" if gained_amount else "a_value_filled"] += 1
+            continue
+        if before_amount > 0:
+            # 기초금액은 이미 확보한 공고 — A값만 확인되지 않은 상태로 둔다.
+            entry["bsis_status"] = BSIS_STATUS_CONFIRMED
             continue
         if entry["bsis_attempts"] >= MAX_BSIS_ATTEMPTS:
             entry["bsis_status"] = BSIS_STATUS_UNPUBLISHED
@@ -649,7 +656,10 @@ def collect_and_save(
             if bulk_amount:
                 bssamt = bssamt or bulk_amount[0]
                 a_val = a_val or bulk_amount[1]
-            needs_lookup = bssamt <= 0 or (a_val <= 0 and bid_type == BID_TYPE_CNSTWK)
+            stored_amount = parse_int((existing or {}).get("bssamt"))
+            needs_lookup = bssamt <= 0 or (
+                a_val <= 0 and bid_type == BID_TYPE_CNSTWK and stored_amount <= 0
+            )
             lookup_done = False
             if needs_lookup and bsis_lookups < max_bsis_lookups:
                 bsis_lookups += 1

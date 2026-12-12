@@ -336,6 +336,49 @@ def test_재조회_기초금액있고_A값만없는공고_A값보완(tmp_path: P
     assert payload["amount_stats"]["last_refresh"]["a_value_filled"] == 1
 
 
+def test_재조회_A값만없는공고_시도한도후_중단(tmp_path: Path) -> None:
+    """기초금액은 있고 A값만 없는 공사 공고는 시도 한도 뒤에 조용히 멈춘다(미공개 처리 안 함)."""
+    target = tmp_path / "data.json"
+    old = (_now_kst() - timedelta(days=2)).strftime("%Y-%m-%d %H:%M:%S")
+    _write_payload(
+        target,
+        [
+            _stored_item(
+                "G2B-R26BK800901-000",
+                bssamt=90_000_000,
+                a_value=0,
+                bsis_attempts=2,
+                bsis_checked_at=old,
+            )
+        ],
+    )
+
+    with patch("fetch_bids.fetch_bsis_detail", return_value=None) as mocked:
+        first = _collect(target)
+        second = _collect(target)
+
+    assert mocked.call_count == 1
+    item = first["items"][0]
+    assert item["bsis_attempts"] == 3
+    assert item["bsis_status"] == BSIS_STATUS_CONFIRMED
+    assert second["items"][0]["bsis_status"] == BSIS_STATUS_CONFIRMED
+
+
+def test_재조회_금액확보공고는_조회하지않음(tmp_path: Path) -> None:
+    """기초금액·A값이 모두 있는 공고는 재조회 대상에서 빠진다."""
+    target = tmp_path / "data.json"
+    _write_payload(
+        target,
+        [_stored_item("G2B-R26BK800902-000", bssamt=90_000_000, a_value=2_000_000)],
+    )
+
+    with patch("fetch_bids.fetch_bsis_detail", return_value=None) as mocked:
+        payload = _collect(target)
+
+    assert mocked.call_count == 0
+    assert payload["amount_stats"]["last_refresh"]["candidates"] == 0
+
+
 def test_재조회_예산한도_초과시_남은공고보류(tmp_path: Path) -> None:
     """실행 한도(max_bsis_refresh)를 넘는 공고는 다음 실행으로 미룬다."""
     target = tmp_path / "data.json"
