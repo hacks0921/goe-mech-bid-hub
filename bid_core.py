@@ -585,15 +585,6 @@ def normalize_region_limit(
     return (REGION_LIMIT_UNKNOWN, [], note)
 
 
-def region_limit_from_region_text(region_text: Any) -> tuple[str, list[str], str]:
-    """구 스키마의 region(참가제한지역) 문자열만 있을 때 지역제한 유형을 추정한다."""
-    text = str(region_text or "").strip()
-    if not text:
-        return (REGION_LIMIT_UNKNOWN, [], "")
-    rtype, regions, note = normalize_region_limit(possible_regions=text)
-    return (rtype, regions, note)
-
-
 def normalize_my_region(my_region: Any) -> str:
     """내 소재지 선택 값을 표준 표기(경기도 전체 또는 31개 시·군)로 맞춘다."""
     text = str(my_region or "").replace(" ", "").strip()
