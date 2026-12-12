@@ -10,5 +10,7 @@ window.__SUPABASE_CONFIG__ = {
   url: 'https://aoymvpbghpnhyujjifla.supabase.co',
   anonKey: 'sb_publishable_woN0LLwXoxbN8IyjBl3xrg_LjQqBE8J',
   // true로 설정 시 로그인하지 않은 사용자를 자동으로 로그인 페이지(auth.html)로 이동시킵니다.
-  requireAuth: true,
+  // 2026-12-13: 비로그인 무료 공개로 전환(플레이스토어 TWA 심사·공개 배포 대응).
+  //   공고 조회·투찰가 시뮬레이션은 로그인 없이 이용하고, 회원 기능(클라우드 동기화·관리자)만 로그인을 요구합니다.
+  requireAuth: false,
 };
