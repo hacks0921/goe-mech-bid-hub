@@ -226,7 +226,7 @@ def migrate_schema(data_path: Path = DATA_PATH, force_write: bool = False) -> di
         "total": len(cleaned_items),
         "items": cleaned_items,
     }
-    json_text = json.dumps(payload, ensure_ascii=False, indent=2)
+    json_text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     data_path.write_text(json_text + "\n", encoding="utf-8")
     js_path.write_text(f"window.__GOE_BID_DATA__ = {json_text};\n", encoding="utf-8")
     logger.info("스키마 보완 완료: %d건 (%s, %s)", len(cleaned_items), data_path, js_path)
@@ -401,7 +401,8 @@ def collect_and_save(
         "items": cleaned_items,
     }
     data_path.parent.mkdir(parents=True, exist_ok=True)
-    json_text = json.dumps(payload, ensure_ascii=False, indent=2)
+    # 파일 크기를 줄이기 위해 공백 없는 JSON으로 쓴다(페이지 로딩·커밋 용량 절감).
+    json_text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     data_path.write_text(json_text + "\n", encoding="utf-8")
     # 로컬 탐색기에서 index.html을 직접 더블클릭(file://)해도 CORS 없이 로드되도록 JS 번들 동시 생성
     js_path.write_text(f"window.__GOE_BID_DATA__ = {json_text};\n", encoding="utf-8")
