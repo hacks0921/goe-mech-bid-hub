@@ -259,3 +259,37 @@ $$;
 
 revoke all on function public.goe_admin_delete_user(uuid) from public, anon;
 grant execute on function public.goe_admin_delete_user(uuid) to authenticated;
+
+-- 8) 회원 본인 즉시 탈퇴 RPC (Google Play 계정 삭제 정책 대응)
+create or replace function public.goe_delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid;
+  v_role text;
+  v_other_admins integer;
+begin
+  v_uid := (select auth.uid());
+  if v_uid is null then
+    raise exception '로그인이 필요합니다.';
+  end if;
+
+  select role into v_role from public.goe_profiles where id = v_uid;
+  if v_role = 'admin' then
+    select count(*) into v_other_admins
+    from public.goe_profiles
+    where role = 'admin' and status = 'active' and id <> v_uid;
+    if v_other_admins = 0 then
+      raise exception '다른 관리자를 지정한 뒤 탈퇴해 주세요.';
+    end if;
+  end if;
+
+  delete from auth.users where id = v_uid;
+end;
+$$;
+
+revoke all on function public.goe_delete_my_account() from public, anon;
+grant execute on function public.goe_delete_my_account() to authenticated;

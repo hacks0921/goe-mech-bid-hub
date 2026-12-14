@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="입찰 허브">
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="./tailwind-bundle.css">
 <link rel="stylesheet" href="./common.css">
 <style>
   @media print {
@@ -501,7 +501,7 @@
             <li>· 표본이 <strong>5건 미만</strong>이면 "표본 N건(참고용)"으로 표시하고, 경기도교육청 전체 분포를 함께 보여줍니다. 표본이 적을수록 우연에 흔들리니 그대로 믿지 마세요.</li>
             <li>· 집계는 <strong>2026-01-30 이후 개찰건</strong>만 씁니다. 낙찰하한율 개정 전(1월 초·중순) 30건은 사정률 분포에서도 빼 두었습니다.</li>
           </ul>
-          <p class="mt-3 text-[11px] text-slate-500">※ 집계 원본: 한국입찰(hkbid.co.kr) 경기도교육청 개찰 결과 중 <strong>2026-01-30(낙찰하한율 개정 시행일) 이후 개찰 546건</strong>(2026-02-03~2026-11-27). 유찰 5건은 사정률이 없어 제외했습니다.</p>
+          <p class="mt-3 text-[11px] text-slate-500">※ 집계 원본: 조달청 나라장터(G2B) 경기도교육청 개찰 결과 통계 중 <strong>2026-01-30(낙찰하한율 개정 시행일) 이후 개찰 546건</strong>(2026-02-03~2026-11-27). 유찰 5건은 사정률이 없어 제외했습니다.</p>
         </div>
 
         <div class="bg-white border border-rose-200 rounded-2xl p-4 sm:p-5 shadow-sm">
@@ -540,7 +540,7 @@
       <div class="bg-white border border-orange-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
         <div class="rounded-xl bg-orange-50 border border-orange-100 px-3 py-2.5 text-xs sm:text-sm text-orange-900 leading-relaxed">
           <p class="font-bold">근거</p>
-          <p class="mt-1">국가계약법 제10조③, 지방계약법 제13조④ — <strong>예정가격 100억 원 미만 공사</strong>의 경쟁입찰에서 재료비·노무비·경비와 이에 대한 부가가치세를 합한 금액(순공사원가)의 <strong>100분의 98 미만</strong>으로 입찰한 자는 낙찰자로 결정하지 않습니다. 물품·용역 입찰에는 적용되지 않습니다.</p>
+          <p class="mt-1">국가계약법 제10조③, 지방계약법 제13조④ — <strong>추정가격 100억 원 미만 공사</strong>의 경쟁입찰에서 재료비·노무비·경비와 이에 대한 부가가치세를 합한 금액(순공사원가)의 <strong>100분의 98 미만</strong>으로 입찰한 자는 낙찰자로 결정하지 않습니다. 물품·용역 입찰에는 적용되지 않습니다.</p>
         </div>
         <div>
           <h3 class="font-bold text-slate-900 text-sm sm:text-base">계산 순서 (공고문 산정방식)</h3>
@@ -648,9 +648,14 @@
   </main>
 
   <footer class="max-w-4xl mx-auto px-4 pb-10 pt-2 text-[11px] sm:text-xs text-slate-500">
-    <p>경기도 입찰 허브 · 용어·산출 원리 가이드</p>
+    <p>경기도 입찰 허브 · 정부·경기도·조달청 공식 앱이 아닌 민간 정보 서비스 · 출처:
+      <a href="https://www.data.go.kr" target="_blank" rel="noopener" class="underline hover:text-slate-700">공공데이터포털(data.go.kr)</a> ·
+      <a href="https://www.g2b.go.kr" target="_blank" rel="noopener" class="underline hover:text-slate-700">나라장터(g2b.go.kr)</a>
+    </p>
     <p class="mt-1">계산 결과는 참고용입니다. 투찰 전 나라장터 공고문의 최신 기초금액·A값·낙찰하한율을 반드시 확인하세요.</p>
     <p class="mt-1">
+      <a href="./terms.html" class="underline hover:text-slate-700">이용약관</a>
+      <span class="mx-1.5 text-slate-300">·</span>
       <a href="./privacy.html" class="underline hover:text-slate-700">개인정보처리방침</a>
       <span class="mx-1.5 text-slate-300">·</span>
       문의 <a href="mailto:hacks0921@gmail.com" class="underline hover:text-slate-700">hacks0921@gmail.com</a>

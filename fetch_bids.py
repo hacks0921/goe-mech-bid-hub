@@ -74,6 +74,9 @@ logger = configure_logger("goe_bid_collector")
 
 DATA_PATH = Path("docs/data.json")
 DATA_JS_PATH = Path("docs/data.js")
+SUMMARY_PATH = Path("docs/summary.json")
+OPEN_DATA_PATH = Path("docs/open_data.json")
+MAX_PREVIEW_ITEMS = 200
 # 한 번에 보관할 최대 공고 수(파일 비대화 방지, 진행 중·마감 임박 순으로 남긴다)
 MAX_STORED_ITEMS = int(os.environ.get("MAX_STORED_ITEMS", "6000") or 6000)
 # 기초금액 상세 API 호출 한도(물품·용역 누락분이 많아 호출 폭증하는 것을 막는다)
@@ -203,6 +206,8 @@ def apply_bsis_amounts(
         title=str(entry.get("title") or ""),
         my_city=my_city,
         neighbor_cities=neighbor_cities,
+        bid_type=str(entry.get("bid_type") or ""),
+        main_category=str(entry.get("main_category") or ""),
     )
     entry["priority"] = prio
     entry["priority_label"] = prio_label
@@ -643,6 +648,123 @@ def finalize_items(merged: dict[str, dict[str, Any]], now_kst: datetime) -> list
     return cleaned_items
 
 
+def write_lightweight_bundles(
+    payload: dict[str, Any],
+    summary_path: Path = SUMMARY_PATH,
+    open_path: Path = OPEN_DATA_PATH,
+    now_kst: datetime | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """홈 고속 로딩용 summary.json과 진행 중 공고 전용 open_data.json을 생성한다."""
+    items = list(payload.get("items") or [])
+    open_items = [
+        it for it in items if not is_notice_closed(str(it.get("close_dt") or ""), now_kst=now_kst)
+    ]
+
+    type_counts: dict[str, int] = {t: 0 for t in DEFAULT_BID_TYPES}
+    category_counts: dict[str, int] = {}
+    group_counts: dict[str, int] = {}
+    p1_count = 0
+
+    for it in open_items:
+        bt = str(it.get("bid_type") or BID_TYPE_CNSTWK)
+        if bt not in type_counts:
+            bt = BID_TYPE_CNSTWK
+        type_counts[bt] += 1
+        cat = str(it.get("main_category") or (bt if bt != BID_TYPE_CNSTWK else "기계설비"))
+        category_counts[cat] = category_counts.get(cat, 0) + 1
+        grp = str(it.get("agency_group") or "기타 경기도 기관")
+        group_counts[grp] = group_counts.get(grp, 0) + 1
+        if int(it.get("priority") or 9) == 1:
+            p1_count += 1
+
+    # 홈 맞춤 공고 미리보기용: 업종·마감 임박 순으로 기초금액 확정 공고 우선 추출 (최대 MAX_PREVIEW_ITEMS건)
+    scored_open = [it for it in open_items if parse_int(it.get("bssamt")) > 0]
+    if len(scored_open) < MAX_PREVIEW_ITEMS:
+        seen_keys = {it.get("bid_key") for it in scored_open}
+        for it in open_items:
+            if it.get("bid_key") not in seen_keys:
+                scored_open.append(it)
+            if len(scored_open) >= MAX_PREVIEW_ITEMS * 2:
+                break
+
+    # 각 업종에서 골고루 추출해 온보딩 업종 필터 시 공백이 생기지 않게 한다.
+    selected_preview: list[dict[str, Any]] = []
+    selected_keys: set[str] = set()
+    per_cat_limit = 25
+    by_cat_taken: dict[str, int] = {}
+    for it in scored_open:
+        cat = str(it.get("main_category") or "기타")
+        if by_cat_taken.get(cat, 0) >= per_cat_limit:
+            continue
+        bk = str(it.get("bid_key") or "")
+        if not bk or bk in selected_keys:
+            continue
+        selected_keys.add(bk)
+        by_cat_taken[cat] = by_cat_taken.get(cat, 0) + 1
+        selected_preview.append(it)
+        if len(selected_preview) >= MAX_PREVIEW_ITEMS:
+            break
+    if len(selected_preview) < MAX_PREVIEW_ITEMS:
+        for it in scored_open:
+            bk = str(it.get("bid_key") or "")
+            if bk and bk not in selected_keys:
+                selected_keys.add(bk)
+                selected_preview.append(it)
+                if len(selected_preview) >= MAX_PREVIEW_ITEMS:
+                    break
+
+    preview_compact = [
+        {
+            "bid_key": it.get("bid_key", ""),
+            "title": it.get("title", ""),
+            "agency": it.get("agency", ""),
+            "region": it.get("region", ""),
+            "region_limit_type": it.get("region_limit_type", ""),
+            "eligible_regions": it.get("eligible_regions") or [],
+            "bid_type": it.get("bid_type", ""),
+            "main_category": it.get("main_category", ""),
+            "agency_group": it.get("agency_group", ""),
+            "close_dt": it.get("close_dt", ""),
+            "bssamt": parse_int(it.get("bssamt")),
+            "priority": int(it.get("priority") or 9),
+            "priority_label": it.get("priority_label", ""),
+            "contract_method": it.get("contract_method", ""),
+            "options": it.get("options") or [],
+        }
+        for it in selected_preview
+    ]
+
+    summary_payload: dict[str, Any] = {
+        "updated_at": payload.get("updated_at", ""),
+        "my_city": payload.get("my_city", "파주시"),
+        "total": len(items),
+        "open_count": len(open_items),
+        "p1_count": p1_count,
+        "type_counts": type_counts,
+        "category_counts": category_counts,
+        "group_counts": group_counts,
+        "preview_items": preview_compact,
+    }
+
+    open_payload: dict[str, Any] = {
+        **payload,
+        "total": len(open_items),
+        "full_total": len(items),
+        "items": open_items,
+    }
+
+    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    summary_path.write_text(
+        json.dumps(summary_payload, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+    open_path.write_text(
+        json.dumps(open_payload, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+    return summary_payload, open_payload
+
+
 def migrate_schema(data_path: Path = DATA_PATH, force_write: bool = False) -> dict[str, Any]:
     """API 호출 없이 기존 docs/data.json에 새 필드(구분·업종·기관구분·통계)를 보완한다."""
     old_payload, merged = load_existing_payload(data_path=data_path)
@@ -653,7 +775,15 @@ def migrate_schema(data_path: Path = DATA_PATH, force_write: bool = False) -> di
     cleaned_items = finalize_items(merged, now_kst=now_kst)
     old_items = old_payload.get("items") or []
     js_path = data_path.with_suffix(".js")
-    if not force_write and old_items == cleaned_items and old_payload.get("scope") == "gyeonggi":
+    summary_path = data_path.with_name("summary.json")
+    open_path = data_path.with_name("open_data.json")
+    if (
+        not force_write
+        and old_items == cleaned_items
+        and old_payload.get("scope") == "gyeonggi"
+        and summary_path.exists()
+        and open_path.exists()
+    ):
         logger.info("스키마 보완이 필요 없습니다(이미 최신).")
         return old_payload
     payload = {
@@ -675,7 +805,8 @@ def migrate_schema(data_path: Path = DATA_PATH, force_write: bool = False) -> di
     json_text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     data_path.write_text(json_text + "\n", encoding="utf-8")
     js_path.write_text(f"window.__GOE_BID_DATA__ = {json_text};\n", encoding="utf-8")
-    logger.info("스키마 보완 완료: %d건 (%s, %s)", len(cleaned_items), data_path, js_path)
+    write_lightweight_bundles(payload, summary_path=summary_path, open_path=open_path, now_kst=now_kst)
+    logger.info("스키마 보완 완료: %d건 (%s, %s, %s, %s)", len(cleaned_items), data_path, js_path, summary_path, open_path)
     return payload
 
 
@@ -969,10 +1100,14 @@ def collect_and_save(
     region_stats = summarize_regions(cleaned_items, refresh_stats=region_stats)
     old_items = old_payload.get("items") or []
     js_path = data_path.with_suffix(".js")
+    summary_path = data_path.with_name("summary.json")
+    open_path = data_path.with_name("open_data.json")
     is_unchanged = (
         not force_write
         and data_path.exists()
         and js_path.exists()
+        and summary_path.exists()
+        and open_path.exists()
         and old_payload.get("my_city") == my_city
         and old_payload.get("neighbor_cities") == resolved_neighbors
         and old_payload.get("bid_types") == resolved_types
@@ -1010,6 +1145,7 @@ def collect_and_save(
     data_path.write_text(json_text + "\n", encoding="utf-8")
     # 로컬 탐색기에서 index.html을 직접 더블클릭(file://)해도 CORS 없이 로드되도록 JS 번들 동시 생성
     js_path.write_text(f"window.__GOE_BID_DATA__ = {json_text};\n", encoding="utf-8")
+    write_lightweight_bundles(payload, summary_path=summary_path, open_path=open_path, now_kst=now_kst)
     logger.info(
         "수집 및 저장 완료: 원본 %d건 중 경기도 전 기관·전 공종 %d건 매칭 / 총 %d건 저장 (%s, %s)",
         len(typed_raw),

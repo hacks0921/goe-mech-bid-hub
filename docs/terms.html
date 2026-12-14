@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서비스 이용약관 | 경기도 입찰 허브</title>
+<meta name="description" content="경기도 입찰 허브 서비스 이용약관입니다. 비공식 민간 정보 서비스 고지, 공공데이터 출처, 투찰 계산 면책 및 회원 탈퇴 기준을 안내합니다.">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png">
+<link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#12305c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="입찰 허브">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link rel="stylesheet" href="./tailwind-bundle.css">
+<link rel="stylesheet" href="./common.css">
+<style>
+  .terms-body { color: #1e293b; }
+  .terms-body h2 {
+    margin: 24px 0 8px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #12305c;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .terms-body h2:first-of-type { margin-top: 0; }
+  .terms-body p, .terms-body li { font-size: 13.5px; line-height: 1.75; }
+  .terms-body p { margin: 6px 0; }
+  .terms-body ul, .terms-body ol { margin: 6px 0 6px 4px; padding-left: 18px; }
+  .terms-body li { margin: 3px 0; }
+  .terms-body .note {
+    margin: 12px 0;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #eaf1fa;
+    border: 1px solid #cfe0f5;
+    font-size: 13px;
+    color: #1e4680;
+  }
+  .terms-body .warn {
+    margin: 12px 0;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #fff8e6;
+    border: 1px solid #f5d98a;
+    font-size: 13px;
+    color: #78350f;
+  }
+</style>
+<script src="./pwa-register.js" defer></script>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="site-header sticky top-0 z-20">
+    <div class="site-header-inner space-y-2.5">
+      <div class="site-topbar no-print">
+        <a href="./index.html" class="site-brand">
+          <img src="./assets/brand-icon.svg" alt="경기도 입찰 허브 로고" />
+          <span>경기도 입찰 허브</span>
+        </a>
+        <nav class="site-nav" aria-label="사이트 메뉴">
+          <a href="./index.html">🏠 홈</a>
+          <a href="./v2.html">📋 공고 리스트</a>
+          <a href="./sim.html">🎯 시뮬레이션</a>
+          <a href="./guide.html">📖 용어집</a>
+          <a href="./feedback.html">💬 요청·개선</a>
+        </nav>
+      </div>
+      <div class="site-subbar" style="padding-top:2px;">
+        <div>
+          <h1 class="site-page-title">서비스 이용약관</h1>
+          <p class="site-page-desc">경기도 입찰 허브 이용 조건, 비공식 민간 서비스 안내 및 면책 기준입니다.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main flex-1">
+    <div class="max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8 terms-body">
+        <p class="text-xs text-slate-500">시행일 <strong>2026년 12월 14일</strong> · 버전 1.0</p>
+
+        <div class="warn">
+          <strong>비공식 민간 정보 서비스 및 데이터 출처 고지</strong><br>
+          「경기도 입찰 허브」는 대한민국 정부·경기도·경기도교육청·조달청을 대표하거나 대행하는 공식 앱이 아닌 <strong>민간 정보 서비스</strong>입니다.
+          입찰 공고·기초금액·참가가능지역·개찰 정보의 원천 출처는 공공데이터포털(<a href="https://www.data.go.kr" target="_blank" rel="noopener" class="underline font-semibold">data.go.kr</a>) 및
+          조달청 나라장터(<a href="https://www.g2b.go.kr" target="_blank" rel="noopener" class="underline font-semibold">g2b.go.kr</a>)의 공개 OpenAPI입니다.
+        </div>
+
+        <h2>제1조 (목적)</h2>
+        <p>이 약관은 경기도 입찰 허브(이하 “서비스”)가 제공하는 공공입찰 공고 조회, 맞춤 필터링, 투찰가 계산 시뮬레이터 및 관련 부가 기능의 이용 조건과 절차, 운영자와 이용자 간의 권리·의무를 규정합니다.</p>
+
+        <h2>제2조 (데이터 출처 및 정확성 고지)</h2>
+        <ol>
+          <li>서비스의 공고 목록과 기초금액·A값·낙찰하한율 등 공고 정보는 조달청 나라장터 공공데이터포털 OpenAPI를 통해 주기적으로 자동 수집됩니다.</li>
+          <li>수집 주기와 발주기관의 정정·취소 공고 시점 차이로 실제 나라장터 원문과 일시적 차이가 발생할 수 있습니다.</li>
+        </ol>
+
+        <h2>제3조 (이용 자격)</h2>
+        <p>서비스는 건설·물품·용역 입찰 업무 종사자를 위한 업무 보조 서비스로서 <strong>만 14세 이상</strong>만 회원으로 가입할 수 있습니다. 공고 조회 및 기본 계산 기능은 로그인 없이도 이용할 수 있습니다.</p>
+
+        <h2>제4조 (투찰 계산 결과에 대한 면책)</h2>
+        <div class="note">
+          서비스가 제공하는 예상 사정률, 추천 투찰가, 낙찰하한가, 순공사원가 98% 방어선 등 모든 계산 값은 과거 공개 개찰 통계와 이용자 입력 조건에 기반한 <strong>참고용 자료</strong>입니다.
+          실제 입찰 참여 전 반드시 나라장터(g2b.go.kr) 공고문 원문의 최신 기초금액·A값·낙찰하한율·산정기준을 직접 확인하셔야 하며, 최종 투찰 금액 결정과 그로 인한 낙찰·실격·손실에 대한 모든 책임은 입찰자 본인에게 있습니다.
+        </div>
+
+        <h2>제5조 (계정 관리 및 즉시 회원 탈퇴)</h2>
+        <ol>
+          <li>이용자는 언제든지 앱 내 <a href="./auth.html?mode=profile" class="text-blue-700 underline font-semibold">내 정보 · 탈퇴</a> 화면에서 직접 계정을 삭제(회원 탈퇴)하거나 이메일(<a href="mailto:hacks0921@gmail.com" class="text-blue-700 underline">hacks0921@gmail.com</a>)로 삭제를 요청할 수 있습니다.</li>
+          <li>회원 탈퇴 시 서버에 저장된 회원 정보, 접속 이력, 클라우드 동기화 데이터는 지체 없이 파기됩니다.</li>
+        </ol>
+
+        <h2>제6조 (서비스 변경·중단 및 향후 유료 기능)</h2>
+        <ol>
+          <li>운영자는 시스템 점검, 공공데이터포털 장애 등의 사유로 서비스 제공을 일시 중단하거나 기능을 개선·변경할 수 있습니다.</li>
+          <li>향후 유료 구독 또는 유료 부가 기능을 도입하는 경우 시행 전에 서비스 화면 및 약관을 통해 요금·이용 조건·「전자상거래 등에서의 소비자보호에 관한 법률」에 따른 청약철회 및 환불 절차를 명확히 공지합니다.</li>
+        </ol>
+
+        <h2>제7조 (준거법 및 문의)</h2>
+        <p>이 약관은 대한민국 법령에 따라 해석되며, 서비스 관련 문의는 <a href="mailto:hacks0921@gmail.com" class="text-blue-700 underline">hacks0921@gmail.com</a> 또는 <a href="./feedback.html" class="text-blue-700 underline">요청·개선 게시판</a>으로 접수해 주세요.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    경기도 입찰 허브 · 정부·지자체 공식 앱이 아닌 민간 정보 서비스 · 출처:
+    <a href="https://www.data.go.kr" target="_blank" rel="noopener" class="underline hover:text-slate-600">공공데이터포털</a> ·
+    <a href="https://www.g2b.go.kr" target="_blank" rel="noopener" class="underline hover:text-slate-600">나라장터</a> ·
+    <a href="./terms.html" class="underline hover:text-slate-600">이용약관</a> ·
+    <a href="./privacy.html" class="underline hover:text-slate-600">개인정보처리방침</a>
+  </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="./auth-client.js"></script>
+</body>
+</html>

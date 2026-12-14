@@ -26,7 +26,8 @@
   function isStandalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
       (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
-      window.navigator.standalone === true;
+      window.navigator.standalone === true ||
+      Boolean(document.referrer && document.referrer.indexOf('android-app://') === 0);
   }
 
   function isMobileBrowser() {

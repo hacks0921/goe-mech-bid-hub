@@ -324,6 +324,7 @@
           <span>${escapeAuthHtml(state.profile.company || state.profile.email)}</span>
         </div>
         <button type="button" id="btn-menu-mycity"><span>📍 내 지역 설정</span><span style="font-size:11px;color:#2b5fa8">${cityLabel}</span></button>
+        <a href="./auth.html?mode=profile"><span>👤 내 정보 · 탈퇴</span></a>
         <a href="./v2.html#bids"><span>🎯 내 투찰함 · 복기</span></a>
         <a href="./v2.html#folder"><span>📁 내 서류함</span></a>
         ${isAdmin ? '<a href="./admin.html"><span>⚙️ 회원관리 · 이력</span></a>' : ''}
@@ -369,8 +370,8 @@
       return state;
     }
 
-    // 로그인 없이 누구나 열 수 있어야 하는 페이지 (Google Play 심사용 개인정보처리방침 포함)
-    const PUBLIC_PAGES = ['auth.html', 'privacy.html'];
+    // 로그인 없이 누구나 열 수 있어야 하는 페이지 (Google Play 심사용 개인정보처리방침·이용약관 포함)
+    const PUBLIC_PAGES = ['auth.html', 'privacy.html', 'terms.html'];
     const isPublicPage = PUBLIC_PAGES.includes(currentPageFile());
     if (state.profile && state.profile.status === 'suspended') {
       try { await client.auth.signOut(); } catch {}

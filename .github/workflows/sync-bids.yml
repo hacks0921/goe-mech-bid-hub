@@ -59,6 +59,8 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add docs/data.json docs/data.js
+          if [ -f docs/summary.json ]; then git add docs/summary.json; fi
+          if [ -f docs/open_data.json ]; then git add docs/open_data.json; fi
           if [ -f docs/notified_ids.json ]; then git add docs/notified_ids.json; fi
           if git diff --staged --quiet; then
             echo "공고 데이터 변동 없음 - 커밋을 생략합니다."

@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="입찰 허브">
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="./tailwind-bundle.css">
 <link rel="stylesheet" href="./common.css">
 <style>
   /* 인포21C 스타일 마이크로 배지 및 인쇄 전용 스타일 */
@@ -129,7 +129,7 @@
             🧮 즉석 계산기
           </button>
           <button id="btn-open-add" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#12305c] hover:bg-blue-50 shadow-sm">
-            + S2B/자체 추가
+            + 직접 공고 메모
           </button>
         </div>
       </div>
@@ -242,7 +242,7 @@
       <div class="rounded-lg border border-rose-200 bg-rose-50/50 px-3 py-2.5 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-1.5">
           <p class="text-xs font-bold text-rose-900">🔥 순공사원가 98% 방어선
-            <span class="font-normal text-rose-700">공사 · 예정가격 100억 원 미만</span>
+            <span class="font-normal text-rose-700">공사 · 추정가격 100억 원 미만</span>
           </p>
           <label class="text-[11px] text-rose-800 inline-flex items-center gap-1">기준
             <select id="c-sungan-basis" class="px-2 py-1 text-[11px] border border-rose-200 rounded bg-white font-semibold text-rose-900">
@@ -385,7 +385,7 @@
                   <div class="bg-slate-50 border border-slate-200/80 rounded px-2.5 py-1 text-[11px] text-slate-600 flex flex-wrap gap-x-4 gap-y-0.5">
                     <span>▪ <strong>예가/기초</strong> : ±3% 기준 (표준 100.05%)</span>
                     <span>▪ <strong>낙찰하한율</strong> : 2026 개정 (10억 미만 89.745%)</span>
-                    <span>▪ <strong>순공사원가</strong> : 예정가격 100억 미만 98% 방어선</span>
+                    <span>▪ <strong>순공사원가</strong> : 추정가격 100억 미만 98% 방어선</span>
                   </div>
                 </div>
               </td>
@@ -538,9 +538,15 @@
    </div>
 
     <footer class="text-center text-xs text-slate-400 py-6 space-y-1">
-      <p>매시간 정각 자동 점검 및 변동 시 갱신 (GitHub Actions) · 투찰가는 참고치이며 최종 투찰 전 반드시 나라장터 원문을 확인하세요.</p>
-      <p class="text-[11px] text-slate-400/90">면책 고지: 본 서비스의 계산 결과·우선순위·통계 자료는 입찰 의사결정을 돕기 위한 참고용이며, 최종 투찰 금액 결정 및 낙찰·실격에 대한 책임은 입찰자 본인에게 있습니다.</p>
+      <p>경기도 입찰 허브 · 본 서비스는 정부·경기도·조달청의 공식 앱이 아닌 민간 정보 서비스입니다.</p>
       <p class="text-[11px] text-slate-400/90">
+        공고 출처: <a href="https://www.data.go.kr" target="_blank" rel="noopener" class="underline hover:text-slate-600">공공데이터포털(data.go.kr)</a> ·
+        <a href="https://www.g2b.go.kr" target="_blank" rel="noopener" class="underline hover:text-slate-600">조달청 나라장터(g2b.go.kr)</a> ·
+        매시간 정각 자동 갱신 · 추천 투찰가는 참고치이며 투찰 전 원문을 확인하세요.
+      </p>
+      <p class="text-[11px] text-slate-400/90">
+        <a href="./terms.html" class="underline hover:text-slate-600">이용약관</a>
+        <span class="mx-1.5 text-slate-300">·</span>
         <a href="./privacy.html" class="underline hover:text-slate-600">개인정보처리방침</a>
         <span class="mx-1.5 text-slate-300">·</span>
         문의 <a href="mailto:hacks0921@gmail.com" class="underline hover:text-slate-600">hacks0921@gmail.com</a>
@@ -646,7 +652,6 @@
 <script src="./supabase-config.js"></script>
 <script src="./auth-client.js"></script>
 <script src="./agency_stats.js"></script>
-<script src="./data.js"></script>
 <script src="./awards.js"></script>
 <script>
 const LS_STATE = 'goe_bid_state_v1';
@@ -656,7 +661,7 @@ const LS_FOLDER = 'goe_bid_folder_v1';
 const LS_FILTERS = 'goe_bid_filters_v2';
 const SMALL_BID_LIMIT = 220000000;
 const STANDARD_RATE = 100.05;
-// 순공사원가 98% 규정: 국가계약법 §10③ · 지방계약법 §13④ — 예정가격 100억 원 미만 공사
+// 순공사원가 98% 규정: 국가계약법 §10③ · 지방계약법 §13④ — 추정가격 100억 원 미만 공사
 const SUNGAN_RATIO = 0.98;
 const PRESUMPTIVE_LIMIT = 10000000000;
 
@@ -1173,7 +1178,16 @@ function syncChipBoxes(selector, selectedSet) {
 
 function restoreFilterState() {
   const saved = loadLocal(LS_FILTERS, null);
-  if (!saved || typeof saved !== 'object') return false;
+  if (!saved || typeof saved !== 'object') {
+    try {
+      const myCat = localStorage.getItem('goe_my_cat_v1') || '';
+      if (myCat && MAIN_CATEGORIES.includes(myCat)) {
+        selectedCategories.add(myCat);
+        syncChipBoxes('[data-cat-box]', selectedCategories);
+      }
+    } catch {}
+    return false;
+  }
   selectedTypes.clear();
   selectedCategories.clear();
   selectedSectors.clear();
@@ -1353,7 +1367,7 @@ function agencyPanelHtml(item, stats, open) {
       </div>
       ${metrics}
       ${sectors ? `<p class="text-[11px] text-slate-500">업종별 중위: ${sectors}</p>` : ''}
-      <p class="text-[10px] text-slate-400">사정률 = 예정가격 ÷ 기초금액 × 100 (개찰 결과 실측) · 출처: 한국입찰 개찰 결과</p>
+      <p class="text-[10px] text-slate-400">사정률 = 예정가격 ÷ 기초금액 × 100 (개찰 결과 실측) · 출처: 조달청 나라장터(G2B) 개찰 통계 기반</p>
     </div>`;
 }
 
@@ -1443,7 +1457,7 @@ function renderSunganResult({ bss, aval, lwlt, customRate, safety }) {
   if (!(bss > 0)) { box.innerHTML = ''; return; }
   if (!(safety.line > 0)) {
     box.innerHTML = `<p class="text-[11px] text-slate-500 leading-snug rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2">
-      🔥 <strong class="text-slate-700">순공사원가 98% 방어선</strong> — 공고문에 <strong>“기초금액 중 순공사원가”</strong>가 적힌 <strong>공사</strong> 공고에서만 의미가 있습니다(예정가격 100억 원 미만). 위 칸에 금액을 넣으면 98% 실격선과 안전 최저 사정률을 계산합니다. 물품·용역 공고는 해당 없음.
+      🔥 <strong class="text-slate-700">순공사원가 98% 방어선</strong> — 공고문에 <strong>“기초금액 중 순공사원가”</strong>가 적힌 <strong>공사</strong> 공고에서만 의미가 있습니다(추정가격 100억 원 미만). 위 칸에 금액을 넣으면 98% 실격선과 안전 최저 사정률을 계산합니다. 물품·용역 공고는 해당 없음.
     </p>`;
     return;
   }
@@ -1479,7 +1493,7 @@ function renderSunganResult({ bss, aval, lwlt, customRate, safety }) {
       ${gap < 0
         ? `순공사원가 98% 선이 낙찰하한가보다 <strong>${formatWon(-gap)}</strong> 높아, 이 공고의 실질 하한은 <strong>순공사원가 98% 선</strong>입니다. 직접입력 ${escapeHtml(customRate)}% 투찰가 <strong class="font-mono">${formatWon(myPrice)}</strong>는 그보다 낮아 <strong>낙찰 배제 대상</strong>이니${mr !== null ? ` 사정률 <strong class="font-mono">${mr.toFixed(3)}%</strong> 이상(투찰가 <strong class="font-mono">${formatWon(mrPrice)}</strong> 이상)으로 올리세요.` : ' 금액을 올려야 합니다.'}`
         : `낙찰하한가가 실질 하한입니다 — 순공사원가 98% 선이 그보다 <strong>${formatWon(floorPrice - safety.line)}</strong> 낮아 이 공고에서는 걸리지 않습니다. 같은 사정률 기준으로는 낙찰하한가만 넘기면 됩니다.`}
-      ${applicable ? '' : '<br><strong>⚠ 예정가격이 100억 원 이상으로 보여 순공사원가 98% 규정 적용 대상이 아닐 수 있습니다(공고문 확인).</strong>'}
+      ${applicable ? '' : '<br><strong>⚠ 추정가격이 100억 원 이상으로 보여 순공사원가 98% 규정 적용 대상이 아닐 수 있습니다(공고문 확인).</strong>'}
     </div>`;
 }
 
@@ -1547,7 +1561,7 @@ function buildAnalysisBlocks(n) {
             <option value="presumed" ${sunganState && sunganState.basis === 'presumed' ? 'selected' : ''}>예정가격 중 순공사원가</option>
           </select>
         </div>
-        ${sunganLineVal > 0 ? `<p class="text-[11px] text-slate-600 leading-snug">안전선 <strong class="font-mono">${formatWon(sunganLineVal)}</strong> (사정률 ${STANDARD_RATE}% 환산) · 낙찰하한가 <strong class="font-mono">${formatWon(floorPrice)}</strong> → 실질 최저선 <strong class="font-mono text-slate-900">${formatWon(effFloor)}</strong>${safeRate !== null ? ` · 최저 안전 사정률 <strong class="font-mono text-rose-800">${safeRate.toFixed(3)}%</strong> (${formatWon(calcPrice(n.bssamt, n.a_value, n.lwlt_rate, safeRate))})` : ''}</p>` : '<p class="text-[10px] text-slate-500">금액을 넣고 바깥을 누르면 자동 저장됩니다. 공사·예정가격 100억 원 미만에 적용됩니다.</p>'}
+        ${sunganLineVal > 0 ? `<p class="text-[11px] text-slate-600 leading-snug">안전선 <strong class="font-mono">${formatWon(sunganLineVal)}</strong> (사정률 ${STANDARD_RATE}% 환산) · 낙찰하한가 <strong class="font-mono">${formatWon(floorPrice)}</strong> → 실질 최저선 <strong class="font-mono text-slate-900">${formatWon(effFloor)}</strong>${safeRate !== null ? ` · 최저 안전 사정률 <strong class="font-mono text-rose-800">${safeRate.toFixed(3)}%</strong> (${formatWon(calcPrice(n.bssamt, n.a_value, n.lwlt_rate, safeRate))})` : ''}</p>` : '<p class="text-[10px] text-slate-500">금액을 넣고 바깥을 누르면 자동 저장됩니다. 공사·추정가격 100억 원 미만에 적용됩니다.</p>'}
       </div>
     </div>`;
 
@@ -2940,9 +2954,36 @@ function switchView(name) {
   setTab(document.getElementById('tab-list'), viewMode === 'list');
   setTab(document.getElementById('tab-folder'), viewMode === 'folder');
   setTab(document.getElementById('tab-bids'), viewMode === 'bids');
-  if (viewMode === 'folder') renderFolderView();
-  if (viewMode === 'bids') renderBids();
+  if (viewMode === 'folder') { renderFolderView(); ensureFullDataLoaded(); }
+  if (viewMode === 'bids') { renderBids(); ensureFullDataLoaded(); }
   if (window && typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let fullDataLoaded = false;
+let fullDataPromise = null;
+
+async function ensureFullDataLoaded() {
+  if (fullDataLoaded) return;
+  if (!(window.location.protocol === 'http:' || window.location.protocol === 'https:')) return;
+  if (!fullDataPromise) {
+    fullDataPromise = (async () => {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now());
+        if (res.ok) {
+          serverData = await res.json();
+          fullDataLoaded = true;
+          populateAgencyDropdown();
+          updateSubStatusBanner();
+          renderList();
+          renderFolderView();
+          renderBids();
+        }
+      } catch (err) {
+        console.warn('전체 데이터(data.json) 지연 로드 실패:', err);
+      }
+    })();
+  }
+  return fullDataPromise;
 }
 
 function exportBids() {
@@ -2961,6 +3002,7 @@ function exportBids() {
 async function init() {
   if (window.__GOE_BID_DATA__ && typeof window.__GOE_BID_DATA__ === 'object') {
     serverData = window.__GOE_BID_DATA__;
+    fullDataLoaded = true;
   }
   if (window.__AGENCY_STATS__ && typeof window.__AGENCY_STATS__ === 'object') {
     agencyStats = window.__AGENCY_STATS__;
@@ -2970,10 +3012,20 @@ async function init() {
   }
   if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
     try {
-      const res = await fetch('./data.json?t=' + Date.now());
-      if (res.ok) serverData = await res.json();
+      const resOpen = await fetch('./open_data.json?t=' + Date.now());
+      if (resOpen.ok) {
+        serverData = await resOpen.json();
+      } else {
+        const resFull = await fetch('./data.json?t=' + Date.now());
+        if (resFull.ok) { serverData = await resFull.json(); fullDataLoaded = true; }
+      }
     } catch (err) {
-      console.warn('data.json 로드 실패 (내장 data.js 폴백 사용):', err);
+      try {
+        const resFull = await fetch('./data.json?t=' + Date.now());
+        if (resFull.ok) { serverData = await resFull.json(); fullDataLoaded = true; }
+      } catch (err2) {
+        console.warn('공고 JSON 로드 실패:', err2);
+      }
     }
     try {
       const res = await fetch('./agency_stats.json?t=' + Date.now());
@@ -2989,6 +3041,17 @@ async function init() {
     } catch (err) {
       console.warn('awards.json 로드 실패 (내장 awards.js 폴백 사용):', err);
     }
+  } else if (!fullDataLoaded && typeof document.createElement === 'function' && document.head) {
+    await new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = './data.js';
+      s.onload = () => {
+        if (window.__GOE_BID_DATA__) { serverData = window.__GOE_BID_DATA__; fullDataLoaded = true; }
+        resolve();
+      };
+      s.onerror = resolve;
+      document.head.appendChild(s);
+    });
   }
   buildAgencyIndex();
   buildAwardIndex();
@@ -3223,6 +3286,9 @@ document.getElementById('add-form').addEventListener('submit', (e) => {
 ].forEach((id) => document.getElementById(id).addEventListener('change', () => {
   currentPage = 1;
   saveFilterState();
+  if (id === 'hide-closed' && !document.getElementById('hide-closed').checked) {
+    ensureFullDataLoaded();
+  }
   renderList();
 }));
 

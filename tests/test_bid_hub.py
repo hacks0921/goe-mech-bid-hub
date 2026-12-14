@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 import app as web_app
 from bid_core import (
+    A_VALUE_FIELDS,
     G2BApiError,
     KST,
     LWLT_10_TO_50EOK,
@@ -32,8 +33,9 @@ from bid_core import (
     normalize_g2b_notice,
     notice_sort_key,
     request_g2b_json,
+    small_bid_limit_for,
 )
-from fetch_bids import collect_and_save
+from fetch_bids import collect_and_save, write_lightweight_bundles
 
 
 def test_공고필터링_경기도교육청기계설비공고_매칭성공() -> None:
@@ -396,4 +398,67 @@ def test_공고정규화_개찰일시및긴급공고메타데이터_정상추출
     assert norm["is_urgent"] == 1
     assert norm["contract_method"] == "제한"
     assert norm["sector_tag"] == "급식·환기"
+
+
+def test_지방계약법_업종별소액한도_및_A값환경보전비포함_정상동작() -> None:
+    """업종별 소액 수의계약 한도와 A값 환경보전비 필드 포함이 법령 기준에 맞아야 한다."""
+    assert "envrnmntCnsrvtnCst" in A_VALUE_FIELDS
+    assert small_bid_limit_for("공사", "건축·토목") == 440_000_000
+    assert small_bid_limit_for("공사", "기계설비") == 220_000_000
+    assert small_bid_limit_for("공사", "전기") == 176_000_000
+    assert small_bid_limit_for("물품", "물품") == 110_000_000
+
+    # 종합공사 3.5억은 관내 1순위, 물품 1.5억은 1.1억 초과이므로 3순위
+    prio_civil, _ = classify_priority(
+        350_000_000, "경기도 파주시", "파주시청", "파주 청사 증축 건축공사",
+        my_city="파주시", bid_type="공사", main_category="건축·토목",
+    )
+    prio_goods, _ = classify_priority(
+        150_000_000, "경기도 파주시", "파주시청", "물품 구매",
+        my_city="파주시", bid_type="물품", main_category="물품",
+    )
+    assert prio_civil == 1
+    assert prio_goods == 3
+
+
+def test_경량번들생성_summary및open_data_정상생성(tmp_path: Path) -> None:
+    """write_lightweight_bundles가 진행 중 공고만 담은 open_data.json과 summary.json을 만든다."""
+    payload = {
+        "updated_at": "2026-12-14 17:00 KST",
+        "my_city": "파주시",
+        "items": [
+            {
+                "bid_key": "G2B-OPEN-1",
+                "title": "파주초 냉난방 공사",
+                "agency": "경기도파주교육지원청",
+                "region": "경기도 파주시",
+                "bid_type": "공사",
+                "main_category": "기계설비",
+                "agency_group": "경기도교육청",
+                "close_dt": "2099-12-31 10:00:00",
+                "bssamt": 120_000_000,
+                "priority": 1,
+            },
+            {
+                "bid_key": "G2B-CLOSED-1",
+                "title": "마감된 옛 공고",
+                "agency": "경기도파주교육지원청",
+                "region": "경기도",
+                "bid_type": "물품",
+                "main_category": "물품",
+                "agency_group": "경기도교육청",
+                "close_dt": "2020-01-01 10:00:00",
+                "bssamt": 50_000_000,
+                "priority": 2,
+            },
+        ],
+    }
+    s_path = tmp_path / "summary.json"
+    o_path = tmp_path / "open_data.json"
+    summary, open_data = write_lightweight_bundles(payload, summary_path=s_path, open_path=o_path)
+    assert s_path.exists() and o_path.exists()
+    assert summary["open_count"] == 1
+    assert summary["p1_count"] == 1
+    assert len(open_data["items"]) == 1
+    assert open_data["items"][0]["bid_key"] == "G2B-OPEN-1"
 

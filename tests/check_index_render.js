@@ -44,6 +44,8 @@ for (const page of ['docs/auth.html', 'docs/feedback.html', 'docs/admin.html']) 
   assert.ok(pageHtml.includes('href="./feedback.html"'), `${page}에 요청·개선 탭 누락`);
   if (page === 'docs/auth.html') {
     assert.ok(pageHtml.includes('id="s-agree-privacy"') && pageHtml.includes('id="s-region"'), 'auth.html 개인정보 동의 또는 주력 지역 선택 누락');
+    assert.ok(pageHtml.includes('id="profile-panel"') && pageHtml.includes('id="btn-delete-account"'), 'auth.html 내 정보/즉시 회원탈퇴 UI 누락');
+    assert.ok(!pageHtml.includes('최초 가입 계정'), 'auth.html 내부 관리자 안내 문구 잔존');
   }
 }
 console.log('[ok] 시뮬레이션 · 가이드 · auth-client · auth/feedback/admin JS 구문 및 신규 기능 검증');
@@ -321,5 +323,30 @@ assert.strictEqual(api.regionLimitMatches(regionItems[3], '파주시', true), fa
 api.setServerData(window.__GOE_BID_DATA__);
 api.renderList();
 console.log('[ok] 참가 가능 지역(지역제한) 필터 · 배지 · localStorage 저장/복원 검증');
+
+// 9) 앱 출시 법적 문서 · 금지 문구 · 경량 번들 · 정적 Tailwind CSS 검증
+const termsHtml = fs.readFileSync(path.join(REPO, 'docs/terms.html'), 'utf8');
+assert.ok(termsHtml.includes('민간 정보 서비스') && termsHtml.includes('data.go.kr') && termsHtml.includes('g2b.go.kr'), 'terms.html 비공식 서비스·출처 고지 누락');
+
+const twBundlePath = path.join(REPO, 'docs/tailwind-bundle.css');
+assert.ok(fs.existsSync(twBundlePath) && fs.statSync(twBundlePath).size > 10000, 'docs/tailwind-bundle.css 정적 빌드 누락');
+
+for (const fn of ['index.html', 'v2.html', 'sim.html', 'guide.html', 'privacy.html', 'terms.html', 'auth.html', 'feedback.html', 'admin.html']) {
+  const src = fs.readFileSync(path.join(REPO, 'docs', fn), 'utf8');
+  assert.ok(!/hkbid/i.test(src), `${fn}에 HKBID 참조 잔존`);
+  assert.ok(!src.includes('ROUNDDOWN'), `${fn}에 ROUNDDOWN(원단위 내림) 잔존`);
+  assert.ok(!src.includes('81.795'), `${fn}에 81.795 오기 잔존`);
+  assert.ok(!src.includes('예정가격 100억'), `${fn}에 예정가격 100억 오기 잔존`);
+  assert.ok(!src.includes('최초 가입 계정'), `${fn}에 최초 가입 계정 문구 잔존`);
+  if (['index.html', 'v2.html', 'sim.html'].includes(fn)) {
+    assert.ok(!src.includes('<script src="./data.js"></script>'), `${fn}에 동기 data.js 태그 잔존`);
+  }
+}
+
+const sumObj = JSON.parse(fs.readFileSync(path.join(REPO, 'docs/summary.json'), 'utf8'));
+const openObj = JSON.parse(fs.readFileSync(path.join(REPO, 'docs/open_data.json'), 'utf8'));
+assert.ok(sumObj.open_count > 0 && Array.isArray(sumObj.preview_items) && sumObj.preview_items.length > 0, 'summary.json 내용 비정상');
+assert.ok(Array.isArray(openObj.items) && openObj.items.length === sumObj.open_count, 'open_data.json 건수 불일치');
+console.log('[ok] 앱 출시 법적 문서 · 금지 문구 0건 · 경량 번들 · 정적 Tailwind CSS 검증');
 
 console.log('ALL PASS');

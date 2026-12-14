@@ -125,7 +125,12 @@ BSIS_STATUS_LABELS: dict[str, str] = {
 }
 
 # 금액 구간 및 낙찰하한율(%) 상수
+# 지방계약법 시행령 제25조 제1항 제5호 업종별 소액 수의계약 한도 (기초금액 = 추정가격 * 1.1 환산 기준)
 SMALL_BID_LIMIT_WON = 220_000_000
+SMALL_BID_LIMIT_GENERAL_CNSTWK = 440_000_000  # 종합공사(건축·토목): 추정가격 4억 이하
+SMALL_BID_LIMIT_SPEC_CNSTWK = 220_000_000     # 전문공사(기계설비·조경 등): 추정가격 2억 이하
+SMALL_BID_LIMIT_ETC_CNSTWK = 176_000_000      # 전기·통신·소방공사: 추정가격 1.6억 이하
+SMALL_BID_LIMIT_GOODS_SERVC = 110_000_000     # 물품·용역: 추정가격 1억 이하
 EST_PRICE_10EOK = 1_000_000_000
 EST_PRICE_50EOK = 5_000_000_000
 EST_PRICE_100EOK = 10_000_000_000
@@ -164,6 +169,7 @@ A_VALUE_FIELDS: tuple[str, ...] = (
     "sftyMngcst",
     "sftyChckMngcst",
     "qltyMngcst",
+    "envrnmntCnsrvtnCst",
 )
 
 # 경기도 31개 시·군 (기관·지역 판별용)
@@ -706,6 +712,20 @@ def default_lwlt_for(est_price: int, bid_type: str = BID_TYPE_CNSTWK) -> float:
     return default_lwlt(est_price)
 
 
+def small_bid_limit_for(bid_type: str = "", main_category: str = "") -> int:
+    """지방계약법 시행령 제25조 기준 업종·업무구분별 소액 수의계약 한도(기초금액 환산)를 반환한다."""
+    if bid_type in (BID_TYPE_THNG, BID_TYPE_SERVC) or main_category in (
+        MAIN_CATEGORY_GOODS,
+        MAIN_CATEGORY_SERVC,
+    ):
+        return SMALL_BID_LIMIT_GOODS_SERVC
+    if main_category == MAIN_CATEGORY_CIVIL:
+        return SMALL_BID_LIMIT_GENERAL_CNSTWK
+    if main_category in (MAIN_CATEGORY_ELEC, MAIN_CATEGORY_COMM, MAIN_CATEGORY_FIRE):
+        return SMALL_BID_LIMIT_ETC_CNSTWK
+    return SMALL_BID_LIMIT_SPEC_CNSTWK
+
+
 def classify_priority(
     bssamt: int,
     region: str,
@@ -713,13 +733,20 @@ def classify_priority(
     title: str,
     my_city: str = "파주시",
     neighbor_cities: list[str] | tuple[str, ...] = ("고양시", "김포시"),
+    bid_type: str = "",
+    main_category: str = "",
 ) -> tuple[int, str]:
-    """기초금액(추정가격)과 지역·기관 정보를 바탕으로 입찰 우선순위(1~3순위)를 분류한다."""
+    """기초금액(추정가격)과 지역·기관·업종 정보를 바탕으로 입찰 우선순위(1~3순위)를 분류한다."""
     def normalize_city(city_name: str) -> str:
         return city_name.replace("시", "").replace("군", "").strip()
 
     haystack = f"{region} {agency} {title}"
-    is_small = 0 < bssamt <= SMALL_BID_LIMIT_WON
+    small_limit = (
+        small_bid_limit_for(bid_type=bid_type, main_category=main_category)
+        if (bid_type or main_category)
+        else SMALL_BID_LIMIT_WON
+    )
+    is_small = 0 < bssamt <= small_limit
     norm_my_city = normalize_city(my_city)
 
     if is_small and norm_my_city and norm_my_city in haystack:
@@ -728,7 +755,8 @@ def classify_priority(
         return PRIORITY_SECOND, "2순위 (인접 시·군 소액)"
     if is_small:
         return PRIORITY_SECOND, "2순위 (도내 소액)"
-    return PRIORITY_THIRD, "3순위 (2억 초과·광역)"
+    limit_eok = f"{small_limit / 100_000_000:.1f}".rstrip("0").rstrip(".")
+    return PRIORITY_THIRD, f"3순위 ({limit_eok}억 초과·광역)"
 
 
 def default_lwlt(est_price: int) -> float:
@@ -1453,6 +1481,8 @@ def normalize_g2b_notice(
     title = str(item.get("bidNtceNm") or "").strip()
     agency = str(item.get("dminsttNm") or item.get("ntceInsttNm") or "").strip()
     region = str(item.get("prtcptLmtRgnNm") or "경기도").strip()
+    raw_sector = str(item.get("mainCnsttyNm") or "").strip()
+    main_category = classify_main_category(title=title, bid_type=bid_type, raw_sector=raw_sector)
     base_amt = bssamt or presmpt
     prio, prio_label = classify_priority(
         bssamt=base_amt,
@@ -1461,6 +1491,8 @@ def normalize_g2b_notice(
         title=title,
         my_city=my_city,
         neighbor_cities=neighbor_cities,
+        bid_type=bid_type,
+        main_category=main_category,
     )
     ntce_kind = str(item.get("ntceKindNm") or "").strip()
     is_revised = 1 if (ntce_ord != "000" or "변경" in ntce_kind or "정정" in title) else 0
@@ -1473,8 +1505,6 @@ def normalize_g2b_notice(
         raw_method=str(item.get("cntrctCnclsMthdNm") or "").strip(),
         base_amount=base_amt,
     )
-    raw_sector = str(item.get("mainCnsttyNm") or "").strip()
-    main_category = classify_main_category(title=title, bid_type=bid_type, raw_sector=raw_sector)
     sector_tag = classify_sector(title=title, main_category=main_category, raw_sector=raw_sector)
     sub_categories = classify_sub_categories(
         title=title, main_category=main_category, raw_sector=raw_sector
