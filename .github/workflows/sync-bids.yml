@@ -49,6 +49,19 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python notify_telegram.py
 
+      - name: Sync recent G2B award results to Supabase (VIP-only RLS)
+        continue-on-error: true
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://aoymvpbghpnhyujjifla.supabase.co' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -n "$DATA_GO_KR_API_KEY" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            python fetch_awards_g2b.py --days 3 --sync-supabase --supabase-only
+          else
+            echo "Skipping goe_awards Supabase sync (secret not configured)"
+          fi
+
       - name: Keep Supabase project active (prevent Free-tier hibernation)
         run: |
           curl -fsS --max-time 10 "https://aoymvpbghpnhyujjifla.supabase.co/auth/v1/health" \

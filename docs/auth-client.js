@@ -92,7 +92,7 @@
       const user = sessData.session.user;
       const { data: prof } = await client
         .from('goe_profiles')
-        .select('id, email, full_name, company, phone, my_city, user_sync, role, status, created_at, last_login_at')
+        .select('id, email, full_name, company, phone, my_city, user_sync, role, status, plan, created_at, last_login_at')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -107,6 +107,7 @@
         user_sync: {},
         role: 'member',
         status: 'active',
+        plan: 'free',
       };
       const resolvedProfile = prof || fallbackProfile;
       if (resolvedProfile.my_city) {
@@ -306,15 +307,17 @@
     }
 
     const displayName = escapeAuthHtml(state.profile.full_name || state.profile.email.split('@')[0]);
-    const roleTag = state.profile.role === 'admin' ? ' · 관리자' : '';
-    const cityLabel = escapeAuthHtml(getMyCity() || '경기도 전체');
     const isAdmin = state.profile.role === 'admin';
+    const isVip = isVipOrAdmin(state.profile);
+    const roleTag = isAdmin ? ' · 관리자' : (state.profile.plan === 'vip' ? ' · VIP' : '');
+    const cityLabel = escapeAuthHtml(getMyCity() || '경기도 전체');
+    const activeMenuPage = currentPageFile() === 'admin.html' || currentPageFile() === 'intel.html';
 
     const wrap = document.createElement('div');
     wrap.setAttribute('data-auth-injected', '1');
     wrap.className = 'site-user-menu';
     wrap.innerHTML = `
-      <button type="button" id="btn-site-user-trigger" class="site-user-trigger ${currentPageFile() === 'admin.html' ? 'is-active' : ''}">
+      <button type="button" id="btn-site-user-trigger" class="site-user-trigger ${activeMenuPage ? 'is-active' : ''}">
         <span>👤 ${displayName}${roleTag}</span>
         <span style="font-size:10px;opacity:.85">▾</span>
       </button>
@@ -327,6 +330,7 @@
         <a href="./auth.html?mode=profile"><span>👤 내 정보 · 탈퇴</span></a>
         <a href="./v2.html#bids"><span>🎯 내 투찰함 · 복기</span></a>
         <a href="./v2.html#folder"><span>📁 내 서류함</span></a>
+        ${isVip ? '<a href="./intel.html"><span>🔒 Pro 분석실 (시크릿)</span></a>' : ''}
         ${isAdmin ? '<a href="./admin.html"><span>⚙️ 회원관리 · 이력</span></a>' : ''}
         <button type="button" id="btn-site-logout" class="is-danger"><span>🚪 로그아웃</span></button>
       </div>`;
@@ -361,6 +365,12 @@
     }
   }
 
+  /** 활성 상태인 관리자 또는 VIP(Pro) 등급 여부를 판별한다. */
+  function isVipOrAdmin(profile) {
+    if (!profile || profile.status !== 'active') return false;
+    return profile.role === 'admin' || profile.plan === 'vip';
+  }
+
   async function guardAndInit(options) {
     const opts = options || {};
     const state = await fetchCurrentSessionAndProfile();
@@ -391,6 +401,9 @@
     if (opts.requireAdmin && (!state.profile || state.profile.role !== 'admin')) {
       return { ...state, forbidden: true };
     }
+    if (opts.requireVip && !isVipOrAdmin(state.profile)) {
+      return { ...state, forbidden: true };
+    }
 
     if (state.session && state.profile && !isPublicPage) {
       recordPageAccess(state.profile);
@@ -405,6 +418,7 @@
     getConfig: () => cfg,
     getState: fetchCurrentSessionAndProfile,
     guardAndInit,
+    isVipOrAdmin,
     escapeHtml: escapeAuthHtml,
     GYEONGGI_CITIES,
     getMyCity,

@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Pro 분석실 (시크릿) | 경기도 입찰 허브</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png">
+<link rel="icon" type="image/svg+xml" href="./assets/brand-icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#12305c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="입찰 허브">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link rel="stylesheet" href="./tailwind-bundle.css">
+<link rel="stylesheet" href="./common.css">
+<script src="./pwa-register.js" defer></script>
+<style>
+  .intel-hidden { display: none !important; }
+  .intel-vip-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    color: #12305c;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
+    white-space: nowrap;
+  }
+  .intel-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .intel-lock-box {
+    max-width: 520px;
+    margin: 36px auto;
+    padding: 32px 24px;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #fecdd3;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  .intel-lock-icon { font-size: 36px; margin-bottom: 10px; }
+  .intel-lock-title { font-size: 18px; font-weight: 800; color: #881337; margin: 0 0 8px; }
+  .intel-lock-desc { font-size: 13px; color: #475569; line-height: 1.6; margin: 0 0 18px; }
+  .intel-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: #12305c;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    border: 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .intel-btn-primary:hover { background: #1c4480; }
+  .intel-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .intel-btn-secondary:hover { background: #eef2ff; border-color: #94a3b8; }
+  .intel-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    padding: 14px 16px;
+  }
+  .intel-field { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+  .intel-field-grow { flex: 1 1 220px; min-width: 180px; }
+  .intel-label { font-size: 11px; font-weight: 700; color: #475569; }
+  .intel-input, .intel-select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 600;
+    outline: none;
+  }
+  .intel-input:focus, .intel-select:focus { border-color: #12305c; box-shadow: 0 0 0 2px rgba(18, 48, 92, 0.12); }
+  .intel-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 900px) {
+    .intel-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .intel-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .intel-kpi-label { font-size: 11px; font-weight: 700; color: #64748b; }
+  .intel-kpi-value { font-size: 22px; font-weight: 800; color: #12305c; margin-top: 4px; letter-spacing: -0.02em; }
+  .intel-kpi-sub { font-size: 11px; color: #64748b; margin-top: 3px; }
+  .intel-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px;
+    background: #e2e8f0;
+    border-radius: 14px;
+  }
+  .intel-tab-btn {
+    flex: 1 1 180px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .intel-tab-btn:hover { background: rgba(255, 255, 255, 0.65); color: #0f172a; }
+  .intel-tab-btn.is-active {
+    background: #12305c;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(18, 48, 92, 0.25);
+  }
+  .intel-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .intel-panel-title { font-size: 15px; font-weight: 800; color: #12305c; margin: 0; }
+  .intel-panel-sub { font-size: 11.5px; color: #64748b; margin: 3px 0 0; }
+  .intel-table-wrap { overflow-x: auto; max-height: 540px; overflow-y: auto; }
+  .intel-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+  .intel-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f8fafc;
+    border-bottom: 1px solid #cbd5e1;
+    color: #475569;
+  }
+  .intel-table th { padding: 10px 12px; font-weight: 800; white-space: nowrap; }
+  .intel-table th.is-sortable { cursor: pointer; user-select: none; }
+  .intel-table th.is-sortable:hover { color: #12305c; background: #eef2ff; }
+  .intel-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .intel-table tbody tr:hover { background: #f8fafc; }
+  .intel-table tbody tr.is-clickable { cursor: pointer; }
+  .intel-table tbody tr.is-selected { background: #eff6ff; }
+  .intel-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .intel-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .intel-badge-blue { background: #dbeafe; color: #1e40af; }
+  .intel-badge-green { background: #dcfce7; color: #166534; }
+  .intel-badge-amber { background: #fef3c7; color: #92400e; }
+  .intel-badge-rose { background: #ffe4e6; color: #9f1239; }
+  .intel-badge-slate { background: #f1f5f9; color: #475569; }
+  .intel-heat-track {
+    width: 110px;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .intel-heat-fill { height: 100%; border-radius: 999px; }
+  .intel-drawer {
+    margin-top: 14px;
+    padding: 16px 18px;
+    background: #f8fafc;
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+  }
+  .intel-toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+  }
+  .intel-toggle-chip.is-on { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+  .intel-empty { text-align: center; padding: 34px 16px; color: #64748b; font-size: 12.5px; }
+  .intel-subgrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  @media (max-width: 720px) {
+    .intel-subgrid { grid-template-columns: 1fr; }
+    .intel-filter-bar { padding: 12px; }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="site-header sticky top-0 z-20">
+    <div class="site-header-inner">
+      <div class="site-topbar">
+        <a href="./index.html" class="site-brand">
+          <img src="./assets/brand-icon.svg" alt="경기도 입찰 허브 로고" />
+          <span>경기도 입찰 허브</span>
+        </a>
+        <nav class="site-nav" aria-label="사이트 메뉴">
+          <a href="./index.html">🏠 홈</a>
+          <a href="./v2.html">📋 공고 리스트</a>
+          <a href="./sim.html">🎯 시뮬레이션</a>
+          <a href="./guide.html">📖 용어집</a>
+          <a href="./feedback.html">💬 요청·개선</a>
+        </nav>
+      </div>
+      <div class="site-subbar">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="intel-vip-pill">🔒 VIP · 관리자 시크릿</span>
+            <h1 class="site-page-title">개찰 인텔리전스 Pro 분석실</h1>
+          </div>
+          <p class="site-page-desc">조달청 공식 개찰 데이터 기반 다수 낙찰사 프로파일러 · 저경쟁 꿀공고 레이더 · 발주기관 사정률 편향 · 원도급 영업 리드</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-intel-refresh" type="button" class="intel-btn-secondary">🔄 최신 데이터 불러오기</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main flex-1 space-y-5">
+    <!-- 권한/인증 확인 중 표시 -->
+    <section id="intel-loading" class="intel-card" style="padding:36px 20px;text-align:center;">
+      <div style="font-size:24px;margin-bottom:8px;">🔐</div>
+      <div style="font-size:14px;font-weight:800;color:#12305c;">VIP · 관리자 권한을 확인하고 있습니다...</div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px;">Supabase 보안 세션과 등급을 검증 중입니다.</div>
+    </section>
+
+    <!-- 비로그인 / Free 등급 차단 화면 (쿼리 원천 차단) -->
+    <section id="intel-block" class="intel-lock-box intel-hidden">
+      <div class="intel-lock-icon">🔒</div>
+      <h2 class="intel-lock-title">VIP · 관리자 전용 시크릿 분석실입니다</h2>
+      <p id="intel-block-msg" class="intel-lock-desc">
+        이 페이지는 승인된 VIP(Pro) 회원 및 관리자 계정만 열람할 수 있습니다.<br>
+        무료(Free) 회원 계정은 보안 정책(RLS)에 의해 데이터 조회가 제한됩니다.
+      </p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <a href="./index.html" class="intel-btn-primary">🏠 홈으로 돌아가기</a>
+        <a href="./feedback.html" class="intel-btn-secondary">💬 VIP 등급 문의·요청</a>
+      </div>
+    </section>
+
+    <!-- 승인된 VIP · 관리자 전용 본문 -->
+    <div id="intel-body" class="space-y-5 intel-hidden">
+      <!-- 공통 필터 바 -->
+      <section class="intel-card intel-filter-bar" aria-label="분석 데이터 필터">
+        <div class="intel-field">
+          <label class="intel-label" for="flt-sector">업종 · 공종</label>
+          <select id="flt-sector" class="intel-select">
+            <option value="ALL">전체 업종</option>
+          </select>
+        </div>
+        <div class="intel-field">
+          <label class="intel-label" for="flt-period">개찰 기간</label>
+          <select id="flt-period" class="intel-select">
+            <option value="ALL">전체 기간</option>
+            <option value="30">최근 30일</option>
+            <option value="90">최근 90일</option>
+            <option value="180">최근 180일</option>
+            <option value="365">최근 1년</option>
+          </select>
+        </div>
+        <div class="intel-field intel-field-grow">
+          <label class="intel-label" for="flt-search">통합 검색 (공고명 · 발주기관 · 낙찰사)</label>
+          <input id="flt-search" type="search" class="intel-input" placeholder="예: 파주, 기계설비, 주식회사 ..." />
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-flt-reset" type="button" class="intel-btn-secondary">초기화</button>
+        </div>
+      </section>
+
+      <!-- 상단 KPI 4카드 -->
+      <section class="intel-kpi-grid" aria-label="핵심 요약 지표">
+        <div class="intel-kpi-card">
+          <div class="intel-kpi-label">분석 개찰 건수</div>
+          <div id="kpi-count" class="intel-kpi-value">-</div>
+          <div id="kpi-period" class="intel-kpi-sub">-</div>
+        </div>
+        <div class="intel-kpi-card">
+          <div class="intel-kpi-label">총 낙찰 규모</div>
+          <div id="kpi-amount" class="intel-kpi-value">-</div>
+          <div id="kpi-first-rate" class="intel-kpi-sub">평균 낙찰률 -</div>
+        </div>
+        <div class="intel-kpi-card">
+          <div class="intel-kpi-label">평균 사정률 · 하한 여유</div>
+          <div id="kpi-rate" class="intel-kpi-value">-</div>
+          <div id="kpi-margin" class="intel-kpi-sub">평균 여유마진 -</div>
+        </div>
+        <div class="intel-kpi-card">
+          <div class="intel-kpi-label">평균 참여업체수</div>
+          <div id="kpi-bidders" class="intel-kpi-value">-</div>
+          <div id="kpi-lowcomp" class="intel-kpi-sub">저경쟁(30사 이하) -</div>
+        </div>
+      </section>
+
+      <!-- 4대 분석 탭 바 -->
+      <div class="intel-tabs" role="tablist" aria-label="분석실 기능 탭">
+        <button type="button" role="tab" class="intel-tab-btn is-active" data-tab="winners" aria-selected="true">🏆 다수 낙찰사 TOP 30</button>
+        <button type="button" role="tab" class="intel-tab-btn" data-tab="radar" aria-selected="false">🍯 저경쟁 꿀공고 레이더</button>
+        <button type="button" role="tab" class="intel-tab-btn" data-tab="bias" aria-selected="false">🗺️ 발주기관 사정률 히트맵</button>
+        <button type="button" role="tab" class="intel-tab-btn" data-tab="leads" aria-selected="false">💼 대형 원도급 영업 리드</button>
+      </div>
+
+      <!-- TAB 1: 다수 낙찰 업체 TOP 30 & 경쟁사 프로파일러 -->
+      <section id="panel-winners" class="intel-card">
+        <div class="intel-panel-head">
+          <div>
+            <h2 class="intel-panel-title">🏆 다수 낙찰 업체 TOP 30 & 경쟁사 프로파일러</h2>
+            <p class="intel-panel-sub">행을 클릭하면 해당 경쟁사의 사정률 분포, 주력 발주처, 수주 이력을 상세 분석합니다.</p>
+          </div>
+          <button id="btn-norm-company" type="button" class="intel-toggle-chip is-on" aria-pressed="true">
+            ✅ 업체명 정규화 (주식회사/(주) 통합) ON
+          </button>
+        </div>
+        <div class="intel-table-wrap">
+          <table class="intel-table">
+            <thead>
+              <tr>
+                <th>순위</th>
+                <th>업체명</th>
+                <th>주력 업종</th>
+                <th class="intel-num">낙찰건수</th>
+                <th class="intel-num">누적 낙찰액</th>
+                <th class="intel-num">평균 사정률</th>
+                <th class="intel-num">평균 하한여유</th>
+                <th>최다 수주 발주처</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-winners"></tbody>
+          </table>
+        </div>
+        <div id="competitor-drawer" class="intel-drawer intel-hidden" style="margin:14px 16px 16px;"></div>
+      </section>
+
+      <!-- TAB 2: 저경쟁 "꿀공고" 레이더 -->
+      <section id="panel-radar" class="intel-card intel-hidden">
+        <div class="intel-panel-head">
+          <div>
+            <h2 class="intel-panel-title">🍯 저경쟁 "꿀공고" 레이더 (진행중 공고 매칭)</h2>
+            <p class="intel-panel-sub">현재 진행중 공고(`open_data.json`)와 과거 개찰의 업종·지역·금액대별 평균 참여업체수를 대조해 경쟁이 덜한 공고를 포착합니다.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label class="intel-label" for="sel-radar-limit">예상 참여 기준</label>
+            <select id="sel-radar-limit" class="intel-select" style="height:32px;">
+              <option value="25">25개사 이하</option>
+              <option value="35" selected>35개사 이하</option>
+              <option value="50">50개사 이하</option>
+            </select>
+          </div>
+        </div>
+        <div id="radar-status-bar" style="padding:10px 18px;font-size:12px;color:#475569;background:#f8fafc;border-bottom:1px solid #e2e8f0;">
+          진행중 공고 매칭 분석 준비 중...
+        </div>
+        <div class="intel-table-wrap">
+          <table class="intel-table">
+            <thead>
+              <tr>
+                <th>추천도</th>
+                <th>마감일시</th>
+                <th>업종 · 지역제한</th>
+                <th>발주기관 / 공고명</th>
+                <th class="intel-num">기초금액</th>
+                <th class="intel-num">예상 참여</th>
+                <th>매칭 근거</th>
+                <th>바로가기</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-radar-open"></tbody>
+          </table>
+        </div>
+
+        <div class="intel-panel-head" style="border-top:1px solid #e2e8f0;">
+          <div>
+            <h3 class="intel-panel-title" style="font-size:14px;">📌 역대 저경쟁 개찰 사례 (실제 참여 30개사 이하)</h3>
+            <p class="intel-panel-sub">필터 조건 내 실제 참여업체수가 30개사 이하로 마감된 개찰 이력입니다.</p>
+          </div>
+        </div>
+        <div class="intel-table-wrap" style="max-height:360px;">
+          <table class="intel-table">
+            <thead>
+              <tr>
+                <th>개찰일</th>
+                <th>업종</th>
+                <th>발주기관 / 공고명</th>
+                <th class="intel-num">낙찰금액</th>
+                <th class="intel-num">참여사수</th>
+                <th class="intel-num">사정률</th>
+                <th>낙찰업체</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-radar-hist"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: 발주기관별 사정률 편향 히트맵 -->
+      <section id="panel-bias" class="intel-card intel-hidden">
+        <div class="intel-panel-head">
+          <div>
+            <h2 class="intel-panel-title">🗺️ 발주기관별 사정률 편향 히트맵</h2>
+            <p class="intel-panel-sub">발주기관별 `+사정률(100% 이상)` 비율과 평균/중앙 사정률을 비교해 투찰가 상향·보수 전략을 세웁니다.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label class="intel-label" for="sel-bias-min">최소 표본</label>
+            <select id="sel-bias-min" class="intel-select" style="height:32px;">
+              <option value="1">1건 이상</option>
+              <option value="2" selected>2건 이상</option>
+              <option value="3">3건 이상</option>
+              <option value="5">5건 이상</option>
+            </select>
+          </div>
+        </div>
+        <div class="intel-table-wrap">
+          <table class="intel-table">
+            <thead>
+              <tr>
+                <th>발주기관</th>
+                <th class="intel-num is-sortable" data-bias-sort="count">개찰건수 ↕</th>
+                <th class="is-sortable" data-bias-sort="plusShare">+사정 비중 (≥100%) ↕</th>
+                <th class="intel-num is-sortable" data-bias-sort="avgRate">평균 사정률 ↕</th>
+                <th class="intel-num">중앙 사정률</th>
+                <th class="intel-num is-sortable" data-bias-sort="avgBidders">평균 참여사 ↕</th>
+                <th class="intel-num">평균 하한여유</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-bias"></tbody>
+          </table>
+        </div>
+        <div id="org-drawer" class="intel-drawer intel-hidden" style="margin:14px 16px 16px;"></div>
+      </section>
+
+      <!-- TAB 4: 대형 공사 원도급 낙찰사 영업 리드 -->
+      <section id="panel-leads" class="intel-card intel-hidden">
+        <div class="intel-panel-head">
+          <div>
+            <h2 class="intel-panel-title">💼 대형 공사 · 프로젝트 원도급 낙찰사 영업 리드</h2>
+            <p class="intel-panel-sub">대형 프로젝트 수주 원도급사를 추출해 하도급·장비·자재 납품 B2B 영업 타깃으로 활용합니다.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="sel-leads-min" class="intel-select" style="height:34px;">
+              <option value="300000000" selected>낙찰 3억 이상</option>
+              <option value="500000000">낙찰 5억 이상</option>
+              <option value="1000000000">낙찰 10억 이상</option>
+            </select>
+            <button id="btn-leads-cnst-only" type="button" class="intel-toggle-chip is-on" aria-pressed="true">
+              🏗️ 공사만 보기 ON
+            </button>
+            <button id="btn-export-leads" type="button" class="intel-btn-primary">📥 영업 리드 CSV 다운로드</button>
+          </div>
+        </div>
+        <div class="intel-table-wrap">
+          <table class="intel-table">
+            <thead>
+              <tr>
+                <th>개찰일</th>
+                <th>업종 · 공종</th>
+                <th>발주기관 / 공고명</th>
+                <th>원도급 낙찰사</th>
+                <th>사업자번호</th>
+                <th class="intel-num">낙찰금액</th>
+                <th class="intel-num">낙찰률 / 참여</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-leads"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    경기도 입찰 허브 · VIP 전용 Pro 분석실 ·
+    <a href="./privacy.html" class="underline hover:text-slate-600">개인정보처리방침</a>
+  </footer>
+  <div id="toast" class="fixed bottom-5 right-5 z-40 hidden bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg"></div>
+
+<script>window.__GOE_AUTH_MANUAL_INIT__ = true;</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="./auth-client.js"></script>
+<script>
+const PAGE_BATCH_SIZE = 1000;
+const MAX_AWARDS_ROWS = 30000;
+const LOW_COMP_HIST_LIMIT = 30;
+const TOP_WINNERS_LIMIT = 30;
+
+const intelState = {
+  awards: [],
+  filteredAwards: [],
+  openBids: [],
+  openLoaded: false,
+  activeTab: 'winners',
+  normalizeCompany: true,
+  selectedCompanyKey: '',
+  selectedOrg: '',
+  biasSortKey: 'count',
+  biasSortDir: 'desc',
+  leadsCnstOnly: true,
+  currentLeads: [],
+};
+
+const esc = (v) => (window.GoeAuth && window.GoeAuth.escapeHtml)
+  ? window.GoeAuth.escapeHtml(v)
+  : String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window.__intelToastTimer);
+  window.__intelToastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
+function fmtEok(won) {
+  const num = Number(won || 0);
+  if (!num) return '-';
+  if (num >= 100000000) return `${(num / 100000000).toFixed(2)}억`;
+  if (num >= 10000) return `${Math.round(num / 10000).toLocaleString('ko-KR')}만`;
+  return `${num.toLocaleString('ko-KR')}원`;
+}
+
+function fmtWon(won) {
+  const num = Number(won || 0);
+  return num ? `${Math.round(num).toLocaleString('ko-KR')}원` : '-';
+}
+
+function fmtPct(v, digits = 2) {
+  if (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) return '-';
+  return `${Number(v).toFixed(digits)}%`;
+}
+
+function avg(arr) {
+  if (!arr.length) return null;
+  return arr.reduce((a, b) => a + b, 0) / arr.length;
+}
+
+function median(arr) {
+  if (!arr.length) return null;
+  const sorted = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+/** 업체명의 법인 표기·공백을 정규화해 동일 경쟁사 그룹핑 키를 생성한다. */
+function normalizeCompanyKey(name, enabled) {
+  const raw = String(name || '').trim();
+  if (!raw) return '미상';
+  if (!enabled) return raw;
+  return raw
+    .replace(/주식회사|\(주\)|（주）|㈜|유한회사|\(유\)|합자회사|\(합\)|합명회사|사단법인|\(사\)|재단법인|\(재\)|협동조합/g, '')
+    .replace(/\s+/g, '')
+    .toLowerCase() || raw;
+}
+
+function budgetBandOf(amount) {
+  const n = Number(amount || 0);
+  if (n < 50000000) return '5천만 미만';
+  if (n < 100000000) return '5천만~1억';
+  if (n < 300000000) return '1억~3억';
+  if (n < 1000000000) return '3억~10억';
+  return '10억 이상';
+}
+
+function regionScopeOfAward(row) {
+  const r = String(row.region || '');
+  if (!r || r.includes('전국') || r.includes('제한없음')) return '전국';
+  if (r === '경기도' || r === '경기') return '경기도 전체';
+  return '시·군 제한';
+}
+
+function regionScopeOfOpenBid(bid) {
+  const t = String(bid.region_limit_type || '');
+  if (t.includes('시·군')) return '시·군 제한';
+  if (t.includes('경기도')) return '경기도 전체';
+  if (t.includes('전국')) return '전국';
+  return '기타';
+}
+
+/** Supabase `goe_awards` 테이블 전체 행을 페이지네이션으로 안전하게 로드한다. */
+async function fetchAwardsFromSupabase() {
+  const sb = window.GoeAuth.getClient();
+  if (!sb) throw new Error('Supabase 클라이언트가 초기화되지 않았습니다.');
+  const rows = [];
+  for (let offset = 0; offset < MAX_AWARDS_ROWS; offset += PAGE_BATCH_SIZE) {
+    const { data, error } = await sb
+      .from('goe_awards')
+      .select('bid_no, open_date, open_time, bid_type, org, sector, region, bssamt, est_price, first_price, winner, winner_bizno, rate, first_rate, lwlt_rate, floor_price, margin_pct, bidders, title')
+      .order('open_date', { ascending: false })
+      .order('bid_no', { ascending: false })
+      .range(offset, offset + PAGE_BATCH_SIZE - 1);
+    if (error) {
+      throw new Error(`개찰 DB 조회 실패: ${error.message}`);
+    }
+    if (!data || !data.length) break;
+    rows.push(...data);
+    if (data.length < PAGE_BATCH_SIZE) break;
+  }
+  return rows;
+}
+
+/** 진행중 공고 데이터(`./open_data.json`)를 비동기로 불러온다. */
+async function fetchOpenBidsSafe() {
+  try {
+    const resp = await fetch('./open_data.json', { cache: 'no-store' });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const payload = await resp.json();
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    intelState.openBids = items.filter((b) => !b.is_cancelled && !b.is_closed && b.is_participable !== 0);
+    intelState.openLoaded = true;
+  } catch (err) {
+    intelState.openBids = [];
+    intelState.openLoaded = false;
+    showToast(`진행중 공고(open_data.json) 불러오기 실패: ${err.message || '네트워크 오류'}`);
+  }
+}
+
+function populateSectorOptions() {
+  const sel = document.getElementById('flt-sector');
+  const prev = sel.value || 'ALL';
+  const sectors = new Set();
+  const types = new Set();
+  for (const r of intelState.awards) {
+    if (r.bid_type) types.add(r.bid_type);
+    if (r.sector) sectors.add(r.sector);
+  }
+  const typeOpts = [...types].sort().map((t) => `<option value="TYPE:${esc(t)}">[구분] ${esc(t)}</option>`);
+  const sectorOpts = [...sectors].sort().map((s) => `<option value="SEC:${esc(s)}">[세부] ${esc(s)}</option>`);
+  sel.innerHTML = `<option value="ALL">전체 업종·공종</option>${typeOpts.join('')}${sectorOpts.join('')}`;
+  if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+}
+
+function applyFilters() {
+  const sectorVal = document.getElementById('flt-sector').value;
+  const periodDays = document.getElementById('flt-period').value;
+  const q = document.getElementById('flt-search').value.trim().toLowerCase();
+
+  let cutoff = '';
+  if (periodDays !== 'ALL') {
+    const days = Number(periodDays);
+    const kstNow = new Date(Date.now() + 9 * 3600 * 1000 - days * 86400 * 1000);
+    cutoff = kstNow.toISOString().slice(0, 10);
+  }
+
+  intelState.filteredAwards = intelState.awards.filter((r) => {
+    if (sectorVal.startsWith('TYPE:') && r.bid_type !== sectorVal.slice(5)) return false;
+    if (sectorVal.startsWith('SEC:') && r.sector !== sectorVal.slice(4)) return false;
+    if (cutoff && String(r.open_date || '') < cutoff) return false;
+    if (q) {
+      const hay = `${r.title || ''} ${r.org || ''} ${r.winner || ''} ${r.sector || ''} ${r.bid_no || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  renderAll();
+}
+
+function renderKpis() {
+  const rows = intelState.filteredAwards;
+  const dates = rows.map((r) => r.open_date).filter(Boolean).sort();
+  const totalAmt = rows.reduce((acc, r) => acc + Number(r.first_price || 0), 0);
+  const rates = rows.map((r) => Number(r.rate)).filter((n) => Number.isFinite(n) && n > 0);
+  const firstRates = rows.map((r) => Number(r.first_rate)).filter((n) => Number.isFinite(n) && n > 0);
+  const margins = rows.map((r) => Number(r.margin_pct)).filter((n) => Number.isFinite(n));
+  const bidderNums = rows.map((r) => Number(r.bidders)).filter((n) => Number.isFinite(n) && n > 0);
+  const lowCompCnt = bidderNums.filter((b) => b <= LOW_COMP_HIST_LIMIT).length;
+
+  document.getElementById('kpi-count').textContent = `${rows.length.toLocaleString('ko-KR')}건`;
+  document.getElementById('kpi-period').textContent = dates.length ? `${dates[0]} ~ ${dates[dates.length - 1]}` : '데이터 없음';
+
+  document.getElementById('kpi-amount').textContent = totalAmt ? `${(totalAmt / 100000000).toFixed(1)}억` : '0원';
+  document.getElementById('kpi-first-rate').textContent = `평균 낙찰률 ${fmtPct(avg(firstRates), 3)}`;
+
+  const avgRate = avg(rates);
+  const avgMargin = avg(margins);
+  document.getElementById('kpi-rate').textContent = fmtPct(avgRate, 3);
+  document.getElementById('kpi-margin').textContent = `평균 하한대비 여유 ${avgMargin === null ? '-' : `+${avgMargin.toFixed(3)}%p`}`;
+
+  const avgBidders = avg(bidderNums);
+  const lowPct = bidderNums.length ? ((lowCompCnt / bidderNums.length) * 100).toFixed(1) : '0.0';
+  document.getElementById('kpi-bidders').textContent = avgBidders === null ? '-' : `${avgBidders.toFixed(1)}개사`;
+  document.getElementById('kpi-lowcomp').textContent = `저경쟁(30사 이하) ${lowCompCnt}건 (${lowPct}%)`;
+}
+
+/** Tab 1: 다수 낙찰 업체 TOP 30 & 경쟁사 상세 프로파일러 */
+function renderWinnersTab() {
+  const rows = intelState.filteredAwards;
+  const groups = new Map();
+
+  for (const r of rows) {
+    const winnerName = String(r.winner || '').trim();
+    if (!winnerName) continue;
+    const key = normalizeCompanyKey(winnerName, intelState.normalizeCompany);
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key,
+        names: new Map(),
+        sectors: new Map(),
+        orgs: new Map(),
+        items: [],
+        totalAmt: 0,
+        rates: [],
+        margins: [],
+      });
+    }
+    const g = groups.get(key);
+    g.names.set(winnerName, (g.names.get(winnerName) || 0) + 1);
+    const sec = r.sector || r.bid_type || '-';
+    g.sectors.set(sec, (g.sectors.get(sec) || 0) + 1);
+    if (r.org) g.orgs.set(r.org, (g.orgs.get(r.org) || 0) + 1);
+    g.items.push(r);
+    g.totalAmt += Number(r.first_price || 0);
+    if (Number.isFinite(Number(r.rate)) && Number(r.rate) > 0) g.rates.push(Number(r.rate));
+    if (r.margin_pct !== null && r.margin_pct !== undefined && Number.isFinite(Number(r.margin_pct))) {
+      g.margins.push(Number(r.margin_pct));
+    }
+  }
+
+  const ranked = [...groups.values()]
+    .sort((a, b) => (b.items.length - a.items.length) || (b.totalAmt - a.totalAmt))
+    .slice(0, TOP_WINNERS_LIMIT);
+
+  const tbody = document.getElementById('tbody-winners');
+  if (!ranked.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="intel-empty">조건에 맞는 낙찰 데이터가 없습니다.</td></tr>';
+    document.getElementById('competitor-drawer').classList.add('intel-hidden');
+    return;
+  }
+
+  const topName = (m) => [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+  tbody.innerHTML = ranked.map((g, idx) => {
+    const repName = topName(g.names);
+    const aliasCount = g.names.size;
+    const repSector = topName(g.sectors);
+    const repOrg = topName(g.orgs);
+    const isSelected = intelState.selectedCompanyKey === g.key;
+    return `
+      <tr class="is-clickable ${isSelected ? 'is-selected' : ''}" data-company-key="${esc(g.key)}">
+        <td><span class="intel-badge ${idx < 3 ? 'intel-badge-amber' : 'intel-badge-slate'}">${idx + 1}위</span></td>
+        <td>
+          <strong>${esc(repName)}</strong>
+          ${aliasCount > 1 ? `<span class="intel-badge intel-badge-blue" style="margin-left:4px;">표기 ${aliasCount}종 통합</span>` : ''}
+        </td>
+        <td><span class="intel-badge intel-badge-slate">${esc(repSector)}</span></td>
+        <td class="intel-num"><strong>${g.items.length}건</strong></td>
+        <td class="intel-num">${fmtEok(g.totalAmt)}</td>
+        <td class="intel-num">${fmtPct(avg(g.rates), 3)}</td>
+        <td class="intel-num">${avg(g.margins) === null ? '-' : `+${avg(g.margins).toFixed(3)}%p`}</td>
+        <td>${esc(repOrg)}</td>
+      </tr>`;
+  }).join('');
+
+  const selectedGroup = ranked.find((g) => g.key === intelState.selectedCompanyKey);
+  renderCompetitorDrawer(selectedGroup || null);
+}
+
+function renderCompetitorDrawer(group) {
+  const drawer = document.getElementById('competitor-drawer');
+  if (!group) {
+    drawer.classList.add('intel-hidden');
+    drawer.innerHTML = '';
+    return;
+  }
+  const repName = [...group.names.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || group.key;
+  const aliases = [...group.names.keys()].join(', ');
+  const topOrgs = [...group.orgs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const minRate = group.rates.length ? Math.min(...group.rates) : null;
+  const maxRate = group.rates.length ? Math.max(...group.rates) : null;
+  const medRate = median(group.rates);
+
+  drawer.classList.remove('intel-hidden');
+  drawer.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:15px;font-weight:800;color:#12305c;">🏢 ${esc(repName)} 경쟁사 상세 프로파일</div>
+        <div style="font-size:11.5px;color:#64748b;margin-top:2px;">통합된 상호명: ${esc(aliases)}</div>
+      </div>
+      <button type="button" id="btn-close-comp-drawer" class="intel-btn-secondary" style="padding:5px 10px;">✕ 닫기</button>
+    </div>
+    <div class="intel-subgrid">
+      <div class="intel-kpi-card" style="padding:10px 12px;">
+        <div class="intel-kpi-label">수주 규모 · 평균 단가</div>
+        <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:3px;">${group.items.length}건 · ${fmtEok(group.totalAmt)}</div>
+        <div class="intel-kpi-sub">건당 평균 ${fmtEok(group.totalAmt / group.items.length)}</div>
+      </div>
+      <div class="intel-kpi-card" style="padding:10px 12px;">
+        <div class="intel-kpi-label">투찰 사정률 성향 (최소 / 중앙 / 최대)</div>
+        <div style="font-size:15px;font-weight:800;color:#1d4ed8;margin-top:3px;">${fmtPct(medRate, 3)} (중앙값)</div>
+        <div class="intel-kpi-sub">범위 ${fmtPct(minRate, 2)} ~ ${fmtPct(maxRate, 2)}</div>
+      </div>
+      <div class="intel-kpi-card" style="padding:10px 12px;">
+        <div class="intel-kpi-label">주력 발주기관 TOP 3</div>
+        <div style="font-size:12px;font-weight:700;color:#0f172a;margin-top:4px;line-height:1.5;">
+          ${topOrgs.slice(0, 3).map(([org, c]) => `${esc(org)} (${c}건)`).join('<br>') || '-'}
+        </div>
+      </div>
+    </div>
+    <div class="intel-table-wrap" style="max-height:260px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;">
+      <table class="intel-table">
+        <thead>
+          <tr>
+            <th>개찰일</th>
+            <th>업종</th>
+            <th>발주기관 / 공고명</th>
+            <th class="intel-num">낙찰금액</th>
+            <th class="intel-num">사정률</th>
+            <th class="intel-num">참여사</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${group.items.slice(0, 50).map((it) => `
+            <tr>
+              <td style="white-space:nowrap;">${esc(it.open_date)}</td>
+              <td><span class="intel-badge intel-badge-slate">${esc(it.sector || it.bid_type)}</span></td>
+              <td>
+                <div style="font-weight:700;color:#0f172a;">${esc(it.title)}</div>
+                <div style="font-size:11px;color:#64748b;">${esc(it.org)} · ${esc(it.bid_no)}</div>
+              </td>
+              <td class="intel-num">${fmtEok(it.first_price)}</td>
+              <td class="intel-num">${fmtPct(it.rate, 3)}</td>
+              <td class="intel-num">${it.bidders ? `${it.bidders}사` : '-'}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  const closeBtn = document.getElementById('btn-close-comp-drawer');
+  if (closeBtn) {
+    closeBtn.onclick = () => {
+      intelState.selectedCompanyKey = '';
+      renderWinnersTab();
+    };
+  }
+}
+
+/** Tab 2: 저경쟁 꿀공고 레이더 (진행중 공고 예상 경쟁률 + 역대 30사 이하 사례) */
+function renderRadarTab() {
+  const limit = Number(document.getElementById('sel-radar-limit').value || 35);
+  const allAwards = intelState.awards;
+
+  // 과거 개찰 버킷 통계 구축
+  const bucketExact = new Map();
+  const bucketSecBand = new Map();
+  const bucketTypeBand = new Map();
+  const bucketType = new Map();
+
+  const pushBucket = (map, k, bidders) => {
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(bidders);
+  };
+
+  for (const a of allAwards) {
+    const bidders = Number(a.bidders || 0);
+    if (bidders <= 0) continue;
+    const sec = a.sector || a.bid_type || '';
+    const reg = regionScopeOfAward(a);
+    const band = budgetBandOf(a.bssamt || a.est_price || a.first_price);
+    pushBucket(bucketExact, `${sec}|${reg}|${band}`, bidders);
+    pushBucket(bucketSecBand, `${sec}|${band}`, bidders);
+    pushBucket(bucketTypeBand, `${a.bid_type}|${band}`, bidders);
+    pushBucket(bucketType, `${a.bid_type}`, bidders);
+  }
+
+  const sectorVal = document.getElementById('flt-sector').value;
+  const q = document.getElementById('flt-search').value.trim().toLowerCase();
+
+  const matchedOpen = [];
+  for (const b of intelState.openBids) {
+    if (sectorVal.startsWith('TYPE:') && b.bid_type !== sectorVal.slice(5)) continue;
+    if (sectorVal.startsWith('SEC:') && b.main_category !== sectorVal.slice(4)) continue;
+    if (q) {
+      const hay = `${b.title || ''} ${b.agency || ''} ${b.main_category || ''} ${b.bid_key || ''}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+
+    const sec = b.main_category || b.bid_type || '';
+    const reg = regionScopeOfOpenBid(b);
+    const amt = Number(b.bssamt || b.bssamt_est || b.presmpt_prce || 0);
+    const band = budgetBandOf(amt);
+
+    let arr = bucketExact.get(`${sec}|${reg}|${band}`);
+    let basis = `동일 업종·지역제한·${band}`;
+    if (!arr || arr.length < 2) {
+      arr = bucketSecBand.get(`${sec}|${band}`);
+      basis = `동일 업종·${band}`;
+    }
+    if (!arr || arr.length < 2) {
+      arr = bucketTypeBand.get(`${b.bid_type}|${band}`);
+      basis = `${b.bid_type}·${band}`;
+    }
+    if (!arr || !arr.length) {
+      arr = bucketType.get(`${b.bid_type}`) || [];
+      basis = `${b.bid_type} 전체 평균`;
+    }
+    if (!arr.length) continue;
+
+    const expBidders = avg(arr);
+    if (expBidders !== null && expBidders <= limit) {
+      matchedOpen.push({
+        bid: b,
+        expBidders,
+        sampleCount: arr.length,
+        basis,
+        amt,
+      });
+    }
+  }
+
+  matchedOpen.sort((a, b) => a.expBidders - b.expBidders || String(a.bid.close_dt || '').localeCompare(String(b.bid.close_dt || '')));
+
+  const statusBar = document.getElementById('radar-status-bar');
+  statusBar.textContent = intelState.openLoaded
+    ? `진행중 공고 ${intelState.openBids.length.toLocaleString('ko-KR')}건 중 예상 참여 ${limit}개사 이하 꿀공고 ${matchedOpen.length}건 포착`
+    : '진행중 공고(open_data.json)를 불러오지 못해 역대 저경쟁 사례만 표시합니다.';
+
+  const openTbody = document.getElementById('tbody-radar-open');
+  openTbody.innerHTML = matchedOpen.length
+    ? matchedOpen.slice(0, 80).map(({ bid, expBidders, sampleCount, basis, amt }) => {
+        const badgeCls = expBidders <= 15 ? 'intel-badge-green' : (expBidders <= 25 ? 'intel-badge-blue' : 'intel-badge-amber');
+        const badgeLabel = expBidders <= 15 ? '🔥 초저경쟁' : (expBidders <= 25 ? '🍯 저경쟁' : '👍 양호');
+        return `
+          <tr>
+            <td><span class="intel-badge ${badgeCls}">${badgeLabel}</span></td>
+            <td style="white-space:nowrap;font-size:11.5px;">${esc((bid.close_dt || '').slice(5, 16))}</td>
+            <td>
+              <span class="intel-badge intel-badge-slate">${esc(bid.main_category || bid.bid_type)}</span>
+              <div style="font-size:11px;color:#64748b;margin-top:2px;">${esc(bid.region_limit_type || '-')}</div>
+            </td>
+            <td>
+              <div style="font-weight:700;color:#0f172a;">${esc(bid.title)}</div>
+              <div style="font-size:11px;color:#64748b;">${esc(bid.agency)}</div>
+            </td>
+            <td class="intel-num">${fmtEok(amt)}</td>
+            <td class="intel-num"><strong>약 ${Math.round(expBidders)}사</strong></td>
+            <td style="font-size:11px;color:#475569;">${esc(basis)}<br><span style="color:#94a3b8;">(표본 ${sampleCount}건)</span></td>
+            <td style="white-space:nowrap;">
+              <a href="./sim.html?bid=${encodeURIComponent(bid.bid_key || '')}" class="intel-btn-secondary" style="padding:4px 8px;font-size:11px;">🎯 시뮬</a>
+              ${bid.detail_url ? `<a href="${esc(bid.detail_url)}" target="_blank" rel="noopener" class="intel-btn-secondary" style="padding:4px 8px;font-size:11px;margin-left:3px;">원문</a>` : ''}
+            </td>
+          </tr>`;
+      }).join('')
+    : `<tr><td colspan="8" class="intel-empty">예상 참여 ${limit}개사 이하 조건에 해당하는 진행중 공고가 없습니다.</td></tr>`;
+
+  // 역대 저경쟁 사례
+  const histLow = intelState.filteredAwards
+    .filter((r) => Number(r.bidders || 0) > 0 && Number(r.bidders) <= LOW_COMP_HIST_LIMIT)
+    .sort((a, b) => (a.bidders - b.bidders) || String(b.open_date).localeCompare(String(a.open_date)))
+    .slice(0, 60);
+
+  document.getElementById('tbody-radar-hist').innerHTML = histLow.length
+    ? histLow.map((r) => `
+        <tr>
+          <td style="white-space:nowrap;">${esc(r.open_date)}</td>
+          <td><span class="intel-badge intel-badge-slate">${esc(r.sector || r.bid_type)}</span></td>
+          <td>
+            <div style="font-weight:700;color:#0f172a;">${esc(r.title)}</div>
+            <div style="font-size:11px;color:#64748b;">${esc(r.org)} · ${esc(r.region)}</div>
+          </td>
+          <td class="intel-num">${fmtEok(r.first_price)}</td>
+          <td class="intel-num"><span class="intel-badge intel-badge-green">${r.bidders}사</span></td>
+          <td class="intel-num">${fmtPct(r.rate, 3)}</td>
+          <td>${esc(r.winner || '-')}</td>
+        </tr>`).join('')
+    : '<tr><td colspan="7" class="intel-empty">30개사 이하 저경쟁 개찰 이력이 없습니다.</td></tr>';
+}
+
+/** Tab 3: 발주기관별 사정률 편향 히트맵 */
+function renderBiasTab() {
+  const minCount = Number(document.getElementById('sel-bias-min').value || 2);
+  const orgMap = new Map();
+
+  for (const r of intelState.filteredAwards) {
+    const org = String(r.org || '').trim();
+    if (!org) continue;
+    if (!orgMap.has(org)) orgMap.set(org, { org, items: [], rates: [], bidders: [], margins: [] });
+    const g = orgMap.get(org);
+    g.items.push(r);
+    const rt = Number(r.rate);
+    if (Number.isFinite(rt) && rt > 0) g.rates.push(rt);
+    const bd = Number(r.bidders);
+    if (Number.isFinite(bd) && bd > 0) g.bidders.push(bd);
+    if (r.margin_pct !== null && r.margin_pct !== undefined && Number.isFinite(Number(r.margin_pct))) {
+      g.margins.push(Number(r.margin_pct));
+    }
+  }
+
+  const list = [...orgMap.values()]
+    .filter((g) => g.items.length >= minCount)
+    .map((g) => {
+      const plusCnt = g.rates.filter((rt) => rt >= 100.0).length;
+      const plusShare = g.rates.length ? (plusCnt / g.rates.length) * 100 : 0;
+      return {
+        org: g.org,
+        count: g.items.length,
+        plusShare,
+        avgRate: avg(g.rates) ?? 0,
+        medRate: median(g.rates),
+        avgBidders: avg(g.bidders) ?? 0,
+        avgMargin: avg(g.margins),
+        items: g.items,
+      };
+    });
+
+  const sk = intelState.biasSortKey;
+  const dir = intelState.biasSortDir === 'asc' ? 1 : -1;
+  list.sort((a, b) => ((a[sk] ?? 0) - (b[sk] ?? 0)) * dir || (b.count - a.count));
+
+  const tbody = document.getElementById('tbody-bias');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="intel-empty">조건에 맞는 발주기관 통계가 없습니다.</td></tr>';
+    document.getElementById('org-drawer').classList.add('intel-hidden');
+    return;
+  }
+
+  tbody.innerHTML = list.map((g) => {
+    const barColor = g.plusShare >= 60 ? '#dc2626' : (g.plusShare >= 45 ? '#2563eb' : '#0ea5e9');
+    const isSel = intelState.selectedOrg === g.org;
+    return `
+      <tr class="is-clickable ${isSel ? 'is-selected' : ''}" data-org-name="${esc(g.org)}">
+        <td><strong>${esc(g.org)}</strong></td>
+        <td class="intel-num">${g.count}건</td>
+        <td>
+          <span class="intel-heat-track"><span class="intel-heat-fill" style="width:${Math.min(100, Math.round(g.plusShare))}%;background:${barColor};"></span></span>
+          <strong style="color:${barColor};">${g.plusShare.toFixed(0)}%</strong>
+        </td>
+        <td class="intel-num"><strong>${g.avgRate ? `${g.avgRate.toFixed(3)}%` : '-'}</strong></td>
+        <td class="intel-num">${fmtPct(g.medRate, 3)}</td>
+        <td class="intel-num">${g.avgBidders ? `${g.avgBidders.toFixed(1)}사` : '-'}</td>
+        <td class="intel-num">${g.avgMargin === null ? '-' : `+${g.avgMargin.toFixed(3)}%p`}</td>
+      </tr>`;
+  }).join('');
+
+  const selOrgObj = list.find((g) => g.org === intelState.selectedOrg);
+  renderOrgDrawer(selOrgObj || null);
+}
+
+function renderOrgDrawer(orgObj) {
+  const drawer = document.getElementById('org-drawer');
+  if (!orgObj) {
+    drawer.classList.add('intel-hidden');
+    drawer.innerHTML = '';
+    return;
+  }
+  drawer.classList.remove('intel-hidden');
+  drawer.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+      <div>
+        <strong style="font-size:14px;color:#12305c;">🏛️ ${esc(orgObj.org)} 개찰 상세 이력 (${orgObj.count}건)</strong>
+        <span style="font-size:11.5px;color:#64748b;margin-left:8px;">+사정 비중 ${orgObj.plusShare.toFixed(1)}% · 평균 사정률 ${orgObj.avgRate.toFixed(3)}%</span>
+      </div>
+      <button type="button" id="btn-close-org-drawer" class="intel-btn-secondary" style="padding:5px 10px;">✕ 닫기</button>
+    </div>
+    <div class="intel-table-wrap" style="max-height:240px;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;">
+      <table class="intel-table">
+        <thead>
+          <tr>
+            <th>개찰일</th>
+            <th>업종</th>
+            <th>공고명</th>
+            <th class="intel-num">낙찰금액</th>
+            <th class="intel-num">사정률</th>
+            <th class="intel-num">참여사</th>
+            <th>낙찰업체</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${orgObj.items.slice(0, 40).map((it) => `
+            <tr>
+              <td style="white-space:nowrap;">${esc(it.open_date)}</td>
+              <td><span class="intel-badge intel-badge-slate">${esc(it.sector || it.bid_type)}</span></td>
+              <td style="font-weight:700;">${esc(it.title)}</td>
+              <td class="intel-num">${fmtEok(it.first_price)}</td>
+              <td class="intel-num">${fmtPct(it.rate, 3)}</td>
+              <td class="intel-num">${it.bidders ? `${it.bidders}사` : '-'}</td>
+              <td>${esc(it.winner || '-')}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  const btn = document.getElementById('btn-close-org-drawer');
+  if (btn) {
+    btn.onclick = () => {
+      intelState.selectedOrg = '';
+      renderBiasTab();
+    };
+  }
+}
+
+/** Tab 4: 대형 공사 원도급 낙찰사 영업 리드 & CSV 내보내기 */
+function renderLeadsTab() {
+  const minAmt = Number(document.getElementById('sel-leads-min').value || 300000000);
+  const cnstOnly = intelState.leadsCnstOnly;
+
+  const leads = intelState.filteredAwards
+    .filter((r) => {
+      if (cnstOnly && r.bid_type !== '공사') return false;
+      return Number(r.first_price || 0) >= minAmt;
+    })
+    .sort((a, b) => Number(b.first_price || 0) - Number(a.first_price || 0));
+
+  intelState.currentLeads = leads;
+  const tbody = document.getElementById('tbody-leads');
+  if (!leads.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="intel-empty">설정된 금액 기준에 해당하는 대형 낙찰 건이 없습니다.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = leads.slice(0, 120).map((r) => `
+    <tr>
+      <td style="white-space:nowrap;">${esc(r.open_date)}</td>
+      <td>
+        <span class="intel-badge intel-badge-blue">${esc(r.sector || r.bid_type)}</span>
+        <div style="font-size:11px;color:#64748b;margin-top:2px;">${esc(r.bid_type)}</div>
+      </td>
+      <td>
+        <div style="font-weight:700;color:#0f172a;">${esc(r.title)}</div>
+        <div style="font-size:11px;color:#64748b;">${esc(r.org)} · ${esc(r.bid_no)}</div>
+      </td>
+      <td><strong>${esc(r.winner || '-')}</strong></td>
+      <td style="font-family:monospace;white-space:nowrap;">${esc(r.winner_bizno || '-')}</td>
+      <td class="intel-num"><strong>${fmtEok(r.first_price)}</strong><div style="font-size:10.5px;color:#64748b;">${fmtWon(r.first_price)}</div></td>
+      <td class="intel-num">${fmtPct(r.first_rate, 3)}<div style="font-size:10.5px;color:#64748b;">${r.bidders ? `${r.bidders}사` : '-'}</div></td>
+    </tr>`).join('');
+}
+
+function csvCell(v) {
+  const s = String(v ?? '');
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function exportLeadsCsv() {
+  const leads = intelState.currentLeads;
+  if (!leads.length) {
+    showToast('내보낼 영업 리드 데이터가 없습니다.');
+    return;
+  }
+  const headers = ['개찰일', '공고번호', '구분', '세부공종', '발주기관', '공고명', '원도급낙찰사', '사업자번호', '기초금액', '예정가격', '낙찰금액', '낙찰률(%)', '사정률(%)', '참여업체수'];
+  const lines = [headers.map(csvCell).join(',')];
+  for (const r of leads) {
+    lines.push([
+      r.open_date, r.bid_no, r.bid_type, r.sector, r.org, r.title,
+      r.winner, r.winner_bizno, r.bssamt, r.est_price, r.first_price,
+      r.first_rate ?? '', r.rate ?? '', r.bidders ?? '',
+    ].map(csvCell).join(','));
+  }
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `goe_vip_leads_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`원도급 영업 리드 ${leads.length}건을 CSV로 저장했습니다.`);
+}
+
+function switchTab(tab) {
+  intelState.activeTab = tab;
+  document.querySelectorAll('.intel-tab-btn').forEach((btn) => {
+    const active = btn.getAttribute('data-tab') === tab;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  for (const name of ['winners', 'radar', 'bias', 'leads']) {
+    document.getElementById(`panel-${name}`).classList.toggle('intel-hidden', name !== tab);
+  }
+}
+
+function renderAll() {
+  renderKpis();
+  renderWinnersTab();
+  renderRadarTab();
+  renderBiasTab();
+  renderLeadsTab();
+}
+
+function bindEvents() {
+  document.getElementById('flt-sector').addEventListener('change', applyFilters);
+  document.getElementById('flt-period').addEventListener('change', applyFilters);
+  document.getElementById('flt-search').addEventListener('input', applyFilters);
+  document.getElementById('btn-flt-reset').addEventListener('click', () => {
+    document.getElementById('flt-sector').value = 'ALL';
+    document.getElementById('flt-period').value = 'ALL';
+    document.getElementById('flt-search').value = '';
+    intelState.selectedCompanyKey = '';
+    intelState.selectedOrg = '';
+    applyFilters();
+  });
+
+  document.querySelectorAll('.intel-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+  });
+
+  document.getElementById('btn-norm-company').addEventListener('click', (e) => {
+    intelState.normalizeCompany = !intelState.normalizeCompany;
+    intelState.selectedCompanyKey = '';
+    const el = e.currentTarget;
+    el.classList.toggle('is-on', intelState.normalizeCompany);
+    el.setAttribute('aria-pressed', intelState.normalizeCompany ? 'true' : 'false');
+    el.textContent = intelState.normalizeCompany
+      ? '✅ 업체명 정규화 (주식회사/(주) 통합) ON'
+      : '⬜ 업체명 정규화 (원본 상호 분리) OFF';
+    renderWinnersTab();
+  });
+
+  document.getElementById('tbody-winners').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-company-key]');
+    if (!tr) return;
+    const key = tr.getAttribute('data-company-key');
+    intelState.selectedCompanyKey = intelState.selectedCompanyKey === key ? '' : key;
+    renderWinnersTab();
+  });
+
+  document.getElementById('sel-radar-limit').addEventListener('change', renderRadarTab);
+  document.getElementById('sel-bias-min').addEventListener('change', renderBiasTab);
+
+  document.querySelectorAll('th[data-bias-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const key = th.getAttribute('data-bias-sort');
+      if (intelState.biasSortKey === key) {
+        intelState.biasSortDir = intelState.biasSortDir === 'desc' ? 'asc' : 'desc';
+      } else {
+        intelState.biasSortKey = key;
+        intelState.biasSortDir = 'desc';
+      }
+      renderBiasTab();
+    });
+  });
+
+  document.getElementById('tbody-bias').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-org-name]');
+    if (!tr) return;
+    const org = tr.getAttribute('data-org-name');
+    intelState.selectedOrg = intelState.selectedOrg === org ? '' : org;
+    renderBiasTab();
+  });
+
+  document.getElementById('sel-leads-min').addEventListener('change', renderLeadsTab);
+  document.getElementById('btn-leads-cnst-only').addEventListener('click', (e) => {
+    intelState.leadsCnstOnly = !intelState.leadsCnstOnly;
+    const el = e.currentTarget;
+    el.classList.toggle('is-on', intelState.leadsCnstOnly);
+    el.setAttribute('aria-pressed', intelState.leadsCnstOnly ? 'true' : 'false');
+    el.textContent = intelState.leadsCnstOnly ? '🏗️ 공사만 보기 ON' : '📦 전체 업종 보기 OFF';
+    renderLeadsTab();
+  });
+  document.getElementById('btn-export-leads').addEventListener('click', exportLeadsCsv);
+
+  document.getElementById('btn-intel-refresh').addEventListener('click', loadIntelWorkspace);
+}
+
+async function loadIntelWorkspace() {
+  try {
+    showToast('최신 개찰 분석 데이터를 불러오고 있습니다...');
+    const [awards] = await Promise.all([fetchAwardsFromSupabase(), fetchOpenBidsSafe()]);
+    intelState.awards = awards;
+    populateSectorOptions();
+    applyFilters();
+    showToast(`총 ${awards.length.toLocaleString('ko-KR')}건 개찰 인텔리전스 로드 완료`);
+  } catch (err) {
+    showToast(err.message || '데이터 로드 중 오류가 발생했습니다.');
+  }
+}
+
+async function init() {
+  const loadingEl = document.getElementById('intel-loading');
+  const blockEl = document.getElementById('intel-block');
+  const blockMsg = document.getElementById('intel-block-msg');
+  const bodyEl = document.getElementById('intel-body');
+
+  try {
+    const state = await window.GoeAuth.guardAndInit({ requireAuth: true, requireVip: true });
+    loadingEl.classList.add('intel-hidden');
+
+    if (!state.configured) {
+      blockMsg.textContent = 'Supabase 인증 설정(docs/supabase-config.js)이 완료되지 않아 Pro 분석실을 열 수 없습니다.';
+      blockEl.classList.remove('intel-hidden');
+      return;
+    }
+
+    if (state.forbidden || !window.GoeAuth.isVipOrAdmin(state.profile)) {
+      blockEl.classList.remove('intel-hidden');
+      return;
+    }
+
+    bodyEl.classList.remove('intel-hidden');
+    bindEvents();
+    await loadIntelWorkspace();
+  } catch (err) {
+    loadingEl.classList.add('intel-hidden');
+    blockMsg.textContent = `보안 세션 확인 중 오류가 발생했습니다: ${err.message || '알 수 없는 오류'}`;
+    blockEl.classList.remove('intel-hidden');
+  }
+}
+
+init();
+</script>
+</body>
+</html>

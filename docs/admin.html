@@ -40,9 +40,14 @@
           <h1 class="site-page-title">⚙️ 관리자 회원관리 · 접속 이력 · 요청 처리</h1>
           <p class="site-page-desc">가입 회원 권한·정지 관리, 실시간 페이지별 접속 이력 조회, 접수된 요청·개선사항 답변을 한곳에서 처리합니다.</p>
         </div>
-        <button id="btn-admin-refresh" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#12305c] hover:bg-blue-50 shadow-sm">
-          🔄 데이터 새로고침
-        </button>
+        <div class="flex items-center gap-2">
+          <a href="./intel.html" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-[#12305c] hover:bg-amber-300 shadow-sm">
+            🔒 Pro 분석실
+          </a>
+          <button id="btn-admin-refresh" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-[#12305c] hover:bg-blue-50 shadow-sm">
+            🔄 데이터 새로고침
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -91,6 +96,7 @@
                 <th class="px-4 py-2.5">전화번호</th>
                 <th class="px-4 py-2.5">이메일</th>
                 <th class="px-4 py-2.5">권한</th>
+                <th class="px-4 py-2.5">등급</th>
                 <th class="px-4 py-2.5">상태</th>
                 <th class="px-4 py-2.5">가입일</th>
                 <th class="px-4 py-2.5">최근 접속</th>
@@ -207,6 +213,9 @@ async function loadAdminData() {
     const roleBadge = u.role === 'admin'
       ? '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">관리자</span>'
       : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">회원</span>';
+    const planBadge = u.plan === 'vip'
+      ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">VIP</span>'
+      : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Free</span>';
     const stBadge = u.status === 'active'
       ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">정상</span>'
       : '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">정지</span>';
@@ -217,11 +226,15 @@ async function loadAdminData() {
         <td class="px-4 py-2.5 font-mono text-slate-700 whitespace-nowrap">${esc(u.phone || '-')}</td>
         <td class="px-4 py-2.5 font-mono text-slate-600">${esc(u.email)}</td>
         <td class="px-4 py-2.5">${roleBadge}</td>
+        <td class="px-4 py-2.5">${planBadge}</td>
         <td class="px-4 py-2.5">${stBadge}</td>
         <td class="px-4 py-2.5 font-mono text-slate-500">${esc(fmtKst(u.created_at).slice(0, 11))}</td>
         <td class="px-4 py-2.5 font-mono text-slate-500">${esc(fmtKst(u.last_login_at))}</td>
         <td class="px-4 py-2.5 text-center whitespace-nowrap">
           ${isSelf ? '<span class="text-slate-400">본인</span>' : `
+            <button type="button" data-toggle-plan="${esc(u.id)}" data-next-plan="${u.plan === 'vip' ? 'free' : 'vip'}" class="px-2 py-1 rounded border ${u.plan === 'vip' ? 'border-slate-300 text-slate-700 hover:bg-slate-50' : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'} font-semibold mr-1">
+              ${u.plan === 'vip' ? 'VIP 해제' : 'VIP 부여'}
+            </button>
             <button type="button" data-toggle-status="${esc(u.id)}" data-next-status="${u.status === 'active' ? 'suspended' : 'active'}" class="px-2 py-1 rounded border ${u.status === 'active' ? 'border-rose-200 text-rose-700 hover:bg-rose-50' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'} font-semibold mr-1">
               ${u.status === 'active' ? '이용 정지' : '정지 해제'}
             </button>
@@ -286,6 +299,16 @@ document.addEventListener('click', async (e) => {
     const { error } = await sb.from('goe_profiles').update({ role: next }).eq('id', id);
     if (error) { showToast('권한 변경 실패: ' + error.message); return; }
     showToast('회원 권한을 변경했습니다.');
+    await loadAdminData();
+    return;
+  }
+  const planBtn = e.target.closest('[data-toggle-plan]');
+  if (planBtn) {
+    const id = planBtn.getAttribute('data-toggle-plan');
+    const next = planBtn.getAttribute('data-next-plan');
+    const { error } = await sb.from('goe_profiles').update({ plan: next }).eq('id', id);
+    if (error) { showToast('등급 변경 실패: ' + error.message); return; }
+    showToast(next === 'vip' ? 'VIP(Pro 분석실) 등급을 부여했습니다.' : 'VIP 등급을 해제(Free 전환)했습니다.');
     await loadAdminData();
     return;
   }

@@ -14,6 +14,7 @@ create table if not exists public.goe_profiles (
   privacy_agreed_at timestamptz,
   user_sync jsonb not null default '{}'::jsonb,
   role text not null default 'member' check (role in ('member', 'admin')),
+  plan text not null default 'free' check (plan in ('free', 'vip')),
   status text not null default 'active' check (status in ('active', 'suspended')),
   created_at timestamptz not null default now(),
   last_login_at timestamptz
@@ -128,11 +129,12 @@ create policy "goe_profiles_select_own_or_admin" on public.goe_profiles
 drop policy if exists "goe_profiles_insert_own" on public.goe_profiles;
 create policy "goe_profiles_insert_own" on public.goe_profiles
   for insert to authenticated
-  with check ((select auth.uid()) = id and role = 'member' and status = 'active');
+  with check ((select auth.uid()) = id and role = 'member' and plan = 'free' and status = 'active');
 
-create or replace function public.goe_own_role_status_unchanged(
+create or replace function public.goe_own_privilege_unchanged(
   p_role text,
-  p_status text
+  p_status text,
+  p_plan text
 )
 returns boolean
 language sql
@@ -145,11 +147,12 @@ as $$
     where id = (select auth.uid())
       and role = p_role
       and status = p_status
+      and plan = p_plan
   );
 $$;
 
-revoke all on function public.goe_own_role_status_unchanged(text, text) from public, anon;
-grant execute on function public.goe_own_role_status_unchanged(text, text) to authenticated;
+revoke all on function public.goe_own_privilege_unchanged(text, text, text) from public, anon;
+grant execute on function public.goe_own_privilege_unchanged(text, text, text) to authenticated;
 
 drop policy if exists "goe_profiles_update_own_last_login" on public.goe_profiles;
 drop policy if exists "goe_profiles_update_own" on public.goe_profiles;
@@ -158,7 +161,7 @@ create policy "goe_profiles_update_own" on public.goe_profiles
   using ((select auth.uid()) = id)
   with check (
     (select auth.uid()) = id
-    and public.goe_own_role_status_unchanged(role, status)
+    and public.goe_own_privilege_unchanged(role, status, plan)
   );
 
 drop policy if exists "goe_profiles_admin_update_all" on public.goe_profiles;
@@ -293,3 +296,76 @@ $$;
 
 revoke all on function public.goe_delete_my_account() from public, anon;
 grant execute on function public.goe_delete_my_account() to authenticated;
+
+-- 9) Pro(VIP)·관리자 전용 개찰 인텔리전스 테이블 및 RLS (비로그인·Free 회원 원천 차단)
+create or replace function public.goe_is_vip_or_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1 from public.goe_profiles
+    where id = (select auth.uid())
+      and status = 'active'
+      and (role = 'admin' or plan = 'vip')
+  );
+$$;
+
+revoke all on function public.goe_is_vip_or_admin() from public, anon;
+grant execute on function public.goe_is_vip_or_admin() to authenticated;
+
+create table if not exists public.goe_awards (
+  bid_no text primary key,
+  open_date date not null,
+  open_time text not null default '',
+  bid_type text not null default '',
+  org text not null default '',
+  sector text not null default '',
+  region text not null default '',
+  bssamt bigint not null default 0,
+  est_price bigint not null default 0,
+  first_price bigint not null default 0,
+  winner text not null default '',
+  winner_bizno text not null default '',
+  rate numeric(8,4),
+  first_rate numeric(8,4),
+  lwlt_rate numeric(8,4),
+  floor_price bigint,
+  margin_pct numeric(8,4),
+  bidders integer not null default 0,
+  title text not null default '',
+  source text not null default 'g2b',
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_goe_awards_open_date on public.goe_awards (open_date desc);
+create index if not exists idx_goe_awards_winner on public.goe_awards (winner);
+create index if not exists idx_goe_awards_sector_date on public.goe_awards (sector, open_date desc);
+
+revoke all on public.goe_awards from public, anon;
+grant select, insert, update, delete on public.goe_awards to authenticated;
+
+alter table public.goe_awards enable row level security;
+
+drop policy if exists "goe_awards_select_vip_or_admin" on public.goe_awards;
+create policy "goe_awards_select_vip_or_admin" on public.goe_awards
+  for select to authenticated
+  using (public.goe_is_vip_or_admin());
+
+drop policy if exists "goe_awards_admin_insert" on public.goe_awards;
+create policy "goe_awards_admin_insert" on public.goe_awards
+  for insert to authenticated
+  with check (public.goe_is_admin());
+
+drop policy if exists "goe_awards_admin_update" on public.goe_awards;
+create policy "goe_awards_admin_update" on public.goe_awards
+  for update to authenticated
+  using (public.goe_is_admin())
+  with check (public.goe_is_admin());
+
+drop policy if exists "goe_awards_admin_delete" on public.goe_awards;
+create policy "goe_awards_admin_delete" on public.goe_awards
+  for delete to authenticated
+  using (public.goe_is_admin());

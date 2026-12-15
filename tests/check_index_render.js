@@ -331,7 +331,7 @@ assert.ok(termsHtml.includes('민간 정보 서비스') && termsHtml.includes('d
 const twBundlePath = path.join(REPO, 'docs/tailwind-bundle.css');
 assert.ok(fs.existsSync(twBundlePath) && fs.statSync(twBundlePath).size > 10000, 'docs/tailwind-bundle.css 정적 빌드 누락');
 
-for (const fn of ['index.html', 'v2.html', 'sim.html', 'guide.html', 'privacy.html', 'terms.html', 'auth.html', 'feedback.html', 'admin.html']) {
+for (const fn of ['index.html', 'v2.html', 'sim.html', 'guide.html', 'privacy.html', 'terms.html', 'auth.html', 'feedback.html', 'admin.html', 'intel.html']) {
   const src = fs.readFileSync(path.join(REPO, 'docs', fn), 'utf8');
   assert.ok(!/hkbid/i.test(src), `${fn}에 HKBID 참조 잔존`);
   assert.ok(!src.includes('ROUNDDOWN'), `${fn}에 ROUNDDOWN(원단위 내림) 잔존`);
@@ -341,7 +341,19 @@ for (const fn of ['index.html', 'v2.html', 'sim.html', 'guide.html', 'privacy.ht
   if (['index.html', 'v2.html', 'sim.html'].includes(fn)) {
     assert.ok(!src.includes('<script src="./data.js"></script>'), `${fn}에 동기 data.js 태그 잔존`);
   }
+  if (['index.html', 'v2.html', 'sim.html', 'guide.html', 'feedback.html', 'privacy.html', 'terms.html', 'auth.html'].includes(fn)) {
+    assert.ok(!src.includes('intel.html'), `${fn} 공개 페이지에 시크릿 분석실 링크 노출`);
+  }
 }
+
+const intelHtml = fs.readFileSync(path.join(REPO, 'docs/intel.html'), 'utf8');
+assert.ok(intelHtml.includes('requireVip: true') && intelHtml.includes('isVipOrAdmin'), 'intel.html VIP 가드 누락');
+const intelScripts = [...intelHtml.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+assert.ok(intelScripts.length >= 2, 'intel.html 인라인 스크립트 누락');
+for (const m of intelScripts) {
+  new Function(m[1]);
+}
+console.log('[ok] intel.html JS 구문 및 공개 페이지 격리 검증');
 
 const sumObj = JSON.parse(fs.readFileSync(path.join(REPO, 'docs/summary.json'), 'utf8'));
 const openObj = JSON.parse(fs.readFileSync(path.join(REPO, 'docs/open_data.json'), 'utf8'));
