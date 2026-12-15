@@ -232,9 +232,177 @@
     gap: 10px;
     margin: 12px 0;
   }
+  /* 비교 그래프 전용 레이아웃 · 차트 스타일 */
+  .intel-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .intel-chart-grid-inner {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fafcff;
+  }
+  .intel-chart-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .intel-chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .intel-chart-title { font-size: 13.5px; font-weight: 800; color: #12305c; margin: 0; }
+  .intel-chart-sub { font-size: 11px; color: #64748b; margin: 2px 0 0; }
+  .intel-seg-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .intel-seg-btn {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .intel-seg-btn.is-on {
+    background: #12305c;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15);
+  }
+  .intel-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: #475569;
+    font-weight: 600;
+    align-items: center;
+  }
+  .intel-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+  .intel-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
+  .intel-svg-box { width: 100%; overflow-x: auto; }
+  .intel-svg-box svg { display: block; width: 100%; height: auto; min-width: 320px; }
+  .intel-hbar-list { display: flex; flex-direction: column; gap: 8px; }
+  .intel-hbar-row {
+    display: grid;
+    grid-template-columns: minmax(100px, 145px) 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    transition: background 0.12s ease;
+  }
+  .intel-hbar-row.is-clickable { cursor: pointer; }
+  .intel-hbar-row.is-clickable:hover { background: #eff6ff; }
+  .intel-hbar-row.is-selected { background: #dbeafe; }
+  .intel-hbar-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .intel-hbar-track {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .intel-hbar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .intel-hbar-val {
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .intel-div-list { display: flex; flex-direction: column; gap: 7px; }
+  .intel-div-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 190px) 1fr minmax(125px, 155px);
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .intel-div-row:hover { background: #eff6ff; }
+  .intel-div-row.is-selected { background: #dbeafe; }
+  .intel-div-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .intel-div-bar-wrap {
+    position: relative;
+    height: 16px;
+    background: #f1f5f9;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .intel-div-axis {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: #64748b;
+    z-index: 2;
+  }
+  .intel-div-left {
+    position: absolute;
+    right: 50%;
+    top: 2px;
+    bottom: 2px;
+    background: #2563eb;
+    border-radius: 4px 0 0 4px;
+  }
+  .intel-div-right {
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    bottom: 2px;
+    background: #ef4444;
+    border-radius: 0 4px 4px 0;
+  }
+  .intel-div-val {
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  @media (max-width: 900px) {
+    .intel-chart-grid { grid-template-columns: 1fr; }
+  }
   @media (max-width: 720px) {
     .intel-subgrid { grid-template-columns: 1fr; }
     .intel-filter-bar { padding: 12px; }
+    .intel-hbar-row { grid-template-columns: 95px 1fr auto; }
+    .intel-div-row { grid-template-columns: 100px 1fr 115px; }
   }
 </style>
 </head>
@@ -344,6 +512,32 @@
         </div>
       </section>
 
+      <!-- 상단 종합 비교 대시보드 그래프 -->
+      <section id="intel-overview-charts" class="intel-chart-grid" aria-label="종합 비교 그래프">
+        <div class="intel-chart-card">
+          <div class="intel-chart-head">
+            <div>
+              <h2 class="intel-chart-title">📈 월별 개찰 건수 &amp; 총 낙찰 규모 추이</h2>
+              <p class="intel-chart-sub">최근 개찰 월별 물량(막대)과 총 낙찰금액(꺾은선)의 흐름을 비교합니다.</p>
+            </div>
+            <div class="intel-legend">
+              <span class="intel-legend-item"><span class="intel-dot" style="background:#1e40af;"></span>건수</span>
+              <span class="intel-legend-item"><span class="intel-dot" style="background:#f59e0b;"></span>낙찰액(억)</span>
+            </div>
+          </div>
+          <div id="chart-monthly-trend" class="intel-svg-box"></div>
+        </div>
+        <div class="intel-chart-card">
+          <div class="intel-chart-head">
+            <div>
+              <h2 class="intel-chart-title">📊 업종·공종별 경쟁강도 비교 (평균 참여사수)</h2>
+              <p class="intel-chart-sub">경쟁이 낮은 업종부터 상단에 표시됩니다. (초록 ≤30사 · 파랑 ≤60사 · 빨강 61사+)</p>
+            </div>
+          </div>
+          <div id="chart-sector-compare" class="intel-hbar-list"></div>
+        </div>
+      </section>
+
       <!-- 4대 분석 탭 바 -->
       <div class="intel-tabs" role="tablist" aria-label="분석실 기능 탭">
         <button type="button" role="tab" class="intel-tab-btn is-active" data-tab="winners" aria-selected="true">🏆 다수 낙찰사 TOP 30</button>
@@ -362,6 +556,30 @@
           <button id="btn-norm-company" type="button" class="intel-toggle-chip is-on" aria-pressed="true">
             ✅ 업체명 정규화 (주식회사/(주) 통합) ON
           </button>
+        </div>
+        <div class="intel-chart-grid intel-chart-grid-inner">
+          <div class="intel-chart-card">
+            <div class="intel-chart-head">
+              <div>
+                <h3 class="intel-chart-title">📊 상위 10개사 수주 비교</h3>
+                <p class="intel-chart-sub">막대를 클릭하면 아래 상세 프로파일이 열립니다.</p>
+              </div>
+              <div class="intel-seg-group" role="group" aria-label="비교 기준 전환">
+                <button type="button" class="intel-seg-btn is-on" data-winner-metric="count">건수 기준</button>
+                <button type="button" class="intel-seg-btn" data-winner-metric="amount">수주액 기준</button>
+              </div>
+            </div>
+            <div id="chart-winners-top10" class="intel-hbar-list"></div>
+          </div>
+          <div class="intel-chart-card">
+            <div class="intel-chart-head">
+              <div>
+                <h3 class="intel-chart-title">🎯 경쟁사 투찰 성향 포지셔닝 (상위 20개사)</h3>
+                <p class="intel-chart-sub">가로: 평균 사정률(100% 기준선) · 세로: 평균 하한여유(%p) · 원 크기: 낙찰건수</p>
+              </div>
+            </div>
+            <div id="chart-winners-scatter" class="intel-svg-box"></div>
+          </div>
         </div>
         <div class="intel-table-wrap">
           <table class="intel-table">
@@ -401,6 +619,26 @@
         </div>
         <div id="radar-status-bar" style="padding:10px 18px;font-size:12px;color:#475569;background:#f8fafc;border-bottom:1px solid #e2e8f0;">
           진행중 공고 매칭 분석 준비 중...
+        </div>
+        <div class="intel-chart-grid intel-chart-grid-inner">
+          <div class="intel-chart-card">
+            <div class="intel-chart-head">
+              <div>
+                <h3 class="intel-chart-title">📉 역대 참여업체수 구간별 분포</h3>
+                <p class="intel-chart-sub">초록색 구간(30사 이하)이 실제 저경쟁 개찰 비중을 나타냅니다.</p>
+              </div>
+            </div>
+            <div id="chart-bidders-hist" class="intel-svg-box"></div>
+          </div>
+          <div class="intel-chart-card">
+            <div class="intel-chart-head">
+              <div>
+                <h3 class="intel-chart-title">🍯 진행중 저경쟁 꿀공고 TOP 10 (예상 참여사)</h3>
+                <p class="intel-chart-sub">막대가 짧을수록 예상 경쟁이 낮아 노려볼 만한 공고입니다.</p>
+              </div>
+            </div>
+            <div id="chart-radar-top10" class="intel-hbar-list"></div>
+          </div>
         </div>
         <div class="intel-table-wrap">
           <table class="intel-table">
@@ -461,6 +699,21 @@
             </select>
           </div>
         </div>
+        <div class="intel-chart-grid-inner">
+          <div class="intel-chart-card">
+            <div class="intel-chart-head">
+              <div>
+                <h3 class="intel-chart-title">⚖️ 발주기관 사정률 편향 비교 (100.00% 기준선 좌/우 편차)</h3>
+                <p class="intel-chart-sub">파랑(-)은 사정률 하향 경향, 빨강(+)은 사정률 상향 경향입니다. 기관 클릭 시 상세 이력이 열립니다.</p>
+              </div>
+              <div class="intel-legend">
+                <span class="intel-legend-item"><span class="intel-dot" style="background:#2563eb;"></span>-사정 편향 (&lt;100%)</span>
+                <span class="intel-legend-item"><span class="intel-dot" style="background:#ef4444;"></span>+사정 편향 (≥100%)</span>
+              </div>
+            </div>
+            <div id="chart-bias-diverge" class="intel-div-list"></div>
+          </div>
+        </div>
         <div class="intel-table-wrap">
           <table class="intel-table">
             <thead>
@@ -497,6 +750,26 @@
               🏗️ 공사만 보기 ON
             </button>
             <button id="btn-export-leads" type="button" class="intel-btn-primary">📥 영업 리드 CSV 다운로드</button>
+          </div>
+        </div>
+        <div class="intel-chart-grid intel-chart-grid-inner">
+          <div class="intel-chart-card">
+            <div class="intel-chart-head">
+              <div>
+                <h3 class="intel-chart-title">🏗️ 대형 원도급 수주액 TOP 10</h3>
+                <p class="intel-chart-sub">현재 금액 필터 기준 원도급 낙찰사별 누적 수주 규모 비교입니다.</p>
+              </div>
+            </div>
+            <div id="chart-leads-top10" class="intel-hbar-list"></div>
+          </div>
+          <div class="intel-chart-card">
+            <div class="intel-chart-head">
+              <div>
+                <h3 class="intel-chart-title">💰 금액 구간별 대형 공사 수주 분포</h3>
+                <p class="intel-chart-sub">구간별 건수와 누적 규모 비중을 한눈에 비교합니다.</p>
+              </div>
+            </div>
+            <div id="chart-leads-tiers" class="intel-hbar-list"></div>
           </div>
         </div>
         <div class="intel-table-wrap">
@@ -546,6 +819,7 @@ const intelState = {
   selectedOrg: '',
   biasSortKey: 'count',
   biasSortDir: 'desc',
+  winnersChartMetric: 'count',
   leadsCnstOnly: true,
   currentLeads: [],
 };
@@ -734,6 +1008,228 @@ function renderKpis() {
   document.getElementById('kpi-lowcomp').textContent = `저경쟁(30사 이하) ${lowCompCnt}건 (${lowPct}%)`;
 }
 
+/** 상단 종합 비교 그래프: 월별 추이(SVG 콤보) + 업종별 경쟁강도 비교(수평 바) */
+function renderOverviewCharts() {
+  const rows = intelState.filteredAwards;
+  const trendBox = document.getElementById('chart-monthly-trend');
+  const sectorBox = document.getElementById('chart-sector-compare');
+
+  // 1) 월별 개찰 건수 & 총 낙찰 규모
+  const monthMap = new Map();
+  for (const r of rows) {
+    const ym = String(r.open_date || '').slice(0, 7);
+    if (ym.length !== 7) continue;
+    if (!monthMap.has(ym)) monthMap.set(ym, { ym, count: 0, amt: 0 });
+    const m = monthMap.get(ym);
+    m.count += 1;
+    m.amt += Number(r.first_price || 0);
+  }
+  const months = [...monthMap.values()].sort((a, b) => a.ym.localeCompare(b.ym)).slice(-12);
+  if (!months.length) {
+    trendBox.innerHTML = '<div class="intel-empty">표시할 월별 개찰 데이터가 없습니다.</div>';
+  } else {
+    const W = 540;
+    const H = 210;
+    const padL = 36;
+    const padR = 40;
+    const padT = 22;
+    const padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxCnt = Math.max(1, ...months.map((m) => m.count));
+    const maxEok = Math.max(1, ...months.map((m) => m.amt / 100000000));
+    const step = plotW / months.length;
+    const barW = Math.min(28, Math.max(10, step * 0.52));
+
+    const gridLines = [0, 0.5, 1].map((ratio) => {
+      const y = padT + plotH * (1 - ratio);
+      const cntTick = Math.round(maxCnt * ratio);
+      const eokTick = Math.round(maxEok * ratio);
+      return `
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />
+        <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#64748b">${cntTick}</text>
+        <text x="${W - padR + 5}" y="${(y + 3).toFixed(1)}" text-anchor="start" font-size="9.5" fill="#b45309">${eokTick}억</text>`;
+    }).join('');
+
+    const bars = [];
+    const pts = [];
+    months.forEach((m, i) => {
+      const cx = padL + step * (i + 0.5);
+      const bh = (m.count / maxCnt) * plotH;
+      const by = padT + plotH - bh;
+      const eok = m.amt / 100000000;
+      const ly = padT + plotH - (eok / maxEok) * plotH;
+      pts.push({ cx, ly, m, eok });
+      bars.push(`
+        <g>
+          <title>${esc(m.ym)}: ${m.count}건 · ${eok.toFixed(1)}억원</title>
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, bh).toFixed(1)}" rx="4" fill="#1e40af" opacity="0.82" />
+          <text x="${cx.toFixed(1)}" y="${Math.max(11, by - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">${m.count}</text>
+          <text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="9.5" fill="#475569">${esc(m.ym.slice(2))}</text>
+        </g>`);
+    });
+
+    const polyPoints = pts.map((p) => `${p.cx.toFixed(1)},${p.ly.toFixed(1)}`).join(' ');
+    const dots = pts.map((p) => `
+      <g>
+        <title>${esc(p.m.ym)} 총 낙찰액: ${p.eok.toFixed(1)}억원 (${p.m.count}건)</title>
+        <circle cx="${p.cx.toFixed(1)}" cy="${p.ly.toFixed(1)}" r="4" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+      </g>`).join('');
+
+    trendBox.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 개찰 건수 및 총 낙찰 규모 추이">
+        ${gridLines}
+        ${bars.join('')}
+        ${pts.length > 1 ? `<polyline fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linejoin="round" points="${polyPoints}" />` : ''}
+        ${dots}
+      </svg>`;
+  }
+
+  // 2) 업종·공종별 경쟁강도(평균 참여사수) 비교
+  const secMap = new Map();
+  for (const r of rows) {
+    const sec = r.sector || r.bid_type || '기타';
+    if (!secMap.has(sec)) secMap.set(sec, { sec, count: 0, amt: 0, bidders: [] });
+    const s = secMap.get(sec);
+    s.count += 1;
+    s.amt += Number(r.first_price || 0);
+    if (Number(r.bidders || 0) > 0) s.bidders.push(Number(r.bidders));
+  }
+  const secList = [...secMap.values()]
+    .map((s) => ({ ...s, avgBidders: avg(s.bidders) ?? 0 }))
+    .sort((a, b) => (a.avgBidders - b.avgBidders) || (b.count - a.count))
+    .slice(0, 10);
+
+  if (!secList.length) {
+    sectorBox.innerHTML = '<div class="intel-empty">표시할 업종 비교 데이터가 없습니다.</div>';
+    return;
+  }
+  const maxAvgBid = Math.max(1, ...secList.map((s) => s.avgBidders));
+  sectorBox.innerHTML = secList.map((s) => {
+    const pct = Math.max(4, Math.round((s.avgBidders / maxAvgBid) * 100));
+    const color = s.avgBidders <= 30 ? '#10b981' : (s.avgBidders <= 60 ? '#2563eb' : '#e11d48');
+    return `
+      <div class="intel-hbar-row" title="${esc(s.sec)}: 평균 ${s.avgBidders.toFixed(1)}사 · ${s.count}건 · ${fmtEok(s.amt)}">
+        <div class="intel-hbar-label">${esc(s.sec)}</div>
+        <div class="intel-hbar-track">
+          <div class="intel-hbar-fill" style="width:${pct}%;background:${color};"></div>
+        </div>
+        <div class="intel-hbar-val"><strong style="color:${color};">${s.avgBidders.toFixed(1)}사</strong> · ${s.count}건 · ${fmtEok(s.amt)}</div>
+      </div>`;
+  }).join('');
+}
+
+/** Tab 1 비교 그래프: 상위 10개사 수주 바 차트 + 경쟁사 투찰 성향 SVG 산점도 */
+function renderWinnersCharts(ranked) {
+  const barBox = document.getElementById('chart-winners-top10');
+  const scatterBox = document.getElementById('chart-winners-scatter');
+
+  if (!ranked.length) {
+    barBox.innerHTML = '<div class="intel-empty">상위 업체 데이터가 없습니다.</div>';
+    scatterBox.innerHTML = '<div class="intel-empty">포지셔닝 맵 데이터가 없습니다.</div>';
+    return;
+  }
+
+  const metric = intelState.winnersChartMetric || 'count';
+  const top10 = [...ranked]
+    .sort((a, b) => metric === 'amount' ? (b.totalAmt - a.totalAmt) : ((b.items.length - a.items.length) || (b.totalAmt - a.totalAmt)))
+    .slice(0, 10);
+  const maxVal = Math.max(1, ...top10.map((g) => metric === 'amount' ? g.totalAmt : g.items.length));
+
+  barBox.innerHTML = top10.map((g) => {
+    const repName = [...g.names.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || g.key;
+    const val = metric === 'amount' ? g.totalAmt : g.items.length;
+    const pct = Math.max(5, Math.round((val / maxVal) * 100));
+    const isSel = intelState.selectedCompanyKey === g.key;
+    const labelVal = metric === 'amount' ? `${fmtEok(g.totalAmt)} · ${g.items.length}건` : `${g.items.length}건 · ${fmtEok(g.totalAmt)}`;
+    return `
+      <div class="intel-hbar-row is-clickable ${isSel ? 'is-selected' : ''}" data-company-key="${esc(g.key)}" title="클릭해 ${esc(repName)} 상세 프로파일 보기">
+        <div class="intel-hbar-label">${esc(repName)}</div>
+        <div class="intel-hbar-track">
+          <div class="intel-hbar-fill" style="width:${pct}%;background:${metric === 'amount' ? '#0f766e' : '#1d4ed8'};"></div>
+        </div>
+        <div class="intel-hbar-val">${labelVal}</div>
+      </div>`;
+  }).join('');
+
+  // 산점도: X=평균 사정률, Y=평균 하한여유(%p)
+  const points = ranked
+    .slice(0, 20)
+    .map((g) => ({
+      key: g.key,
+      name: [...g.names.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || g.key,
+      count: g.items.length,
+      totalAmt: g.totalAmt,
+      avgRate: avg(g.rates),
+      avgMargin: avg(g.margins),
+    }))
+    .filter((p) => p.avgRate !== null && p.avgMargin !== null);
+
+  if (!points.length) {
+    scatterBox.innerHTML = '<div class="intel-empty">사정률·하한여유 산점도를 그릴 표본이 부족합니다.</div>';
+    return;
+  }
+
+  const W = 520;
+  const H = 240;
+  const padL = 44;
+  const padR = 24;
+  const padT = 18;
+  const padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const rates = points.map((p) => p.avgRate);
+  const margins = points.map((p) => p.avgMargin);
+  const minX = Math.min(99.2, Math.floor((Math.min(...rates) - 0.3) * 10) / 10);
+  const maxX = Math.max(100.8, Math.ceil((Math.max(...rates) + 0.3) * 10) / 10);
+  const minY = Math.min(0, Math.floor((Math.min(...margins) - 0.2) * 10) / 10);
+  const maxY = Math.max(1.5, Math.ceil((Math.max(...margins) + 0.3) * 10) / 10);
+  const spanX = Math.max(0.5, maxX - minX);
+  const spanY = Math.max(0.5, maxY - minY);
+  const maxCnt = Math.max(1, ...points.map((p) => p.count));
+
+  const toX = (x) => padL + ((x - minX) / spanX) * plotW;
+  const toY = (y) => padT + plotH - ((y - minY) / spanY) * plotH;
+  const x100 = toX(100.0);
+
+  const yTicks = [minY, (minY + maxY) / 2, maxY].map((yv) => {
+    const yy = toY(yv);
+    return `
+      <line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="#e2e8f0" />
+      <text x="${padL - 6}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#64748b">+${yv.toFixed(1)}%p</text>`;
+  }).join('');
+
+  const xTicks = [minX, 100.0, maxX].map((xv) => {
+    const xx = toX(xv);
+    return `<text x="${xx.toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="9.5" fill="#475569">${xv.toFixed(1)}%</text>`;
+  }).join('');
+
+  const circles = points.map((p, idx) => {
+    const cx = toX(p.avgRate);
+    const cy = toY(p.avgMargin);
+    const r = 5 + (p.count / maxCnt) * 9;
+    const isSel = intelState.selectedCompanyKey === p.key;
+    const fill = isSel ? '#f59e0b' : (p.avgRate >= 100 ? '#ef4444' : '#2563eb');
+    const shortName = p.name.replace(/주식회사|\(주\)|㈜/g, '').trim().slice(0, 7);
+    return `
+      <g class="intel-scatter-pt" data-company-key="${esc(p.key)}" style="cursor:pointer;">
+        <title>${esc(p.name)}: ${p.count}건 · ${fmtEok(p.totalAmt)} · 평균 사정률 ${p.avgRate.toFixed(3)}% · 하한여유 +${p.avgMargin.toFixed(3)}%p</title>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="0.72" stroke="${isSel ? '#12305c' : '#ffffff'}" stroke-width="${isSel ? '2.2' : '1.4'}" />
+        ${idx < 5 || isSel ? `<text x="${(cx + r + 3).toFixed(1)}" y="${(cy + 3).toFixed(1)}" font-size="9.5" font-weight="700" fill="#1e293b">${esc(shortName)}</text>` : ''}
+      </g>`;
+  }).join('');
+
+  scatterBox.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="경쟁사 평균 사정률 대비 하한여유 포지셔닝 맵">
+      ${yTicks}
+      <line x1="${x100.toFixed(1)}" y1="${padT}" x2="${x100.toFixed(1)}" y2="${padT + plotH}" stroke="#64748b" stroke-dasharray="4,3" stroke-width="1.4" />
+      <text x="${x100.toFixed(1)}" y="${padT + 10}" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">사정률 100%</text>
+      ${xTicks}
+      ${circles}
+    </svg>`;
+}
+
 /** Tab 1: 다수 낙찰 업체 TOP 30 & 경쟁사 상세 프로파일러 */
 function renderWinnersTab() {
   const rows = intelState.filteredAwards;
@@ -771,6 +1267,8 @@ function renderWinnersTab() {
   const ranked = [...groups.values()]
     .sort((a, b) => (b.items.length - a.items.length) || (b.totalAmt - a.totalAmt))
     .slice(0, TOP_WINNERS_LIMIT);
+
+  renderWinnersCharts(ranked);
 
   const tbody = document.getElementById('tbody-winners');
   if (!ranked.length) {
@@ -964,6 +1462,8 @@ function renderRadarTab() {
     ? `진행중 공고 ${intelState.openBids.length.toLocaleString('ko-KR')}건 중 예상 참여 ${limit}개사 이하 꿀공고 ${matchedOpen.length}건 포착`
     : '진행중 공고(open_data.json)를 불러오지 못해 역대 저경쟁 사례만 표시합니다.';
 
+  renderRadarCharts(intelState.filteredAwards, matchedOpen);
+
   const openTbody = document.getElementById('tbody-radar-open');
   openTbody.innerHTML = matchedOpen.length
     ? matchedOpen.slice(0, 80).map(({ bid, expBidders, sampleCount, basis, amt }) => {
@@ -1015,6 +1515,81 @@ function renderRadarTab() {
     : '<tr><td colspan="7" class="intel-empty">30개사 이하 저경쟁 개찰 이력이 없습니다.</td></tr>';
 }
 
+/** Tab 2 비교 그래프: 참여업체수 분포 히스토그램 + 진행중 꿀공고 TOP 10 */
+function renderRadarCharts(filteredAwards, matchedOpen) {
+  const histBox = document.getElementById('chart-bidders-hist');
+  const topBox = document.getElementById('chart-radar-top10');
+
+  const bins = [
+    { label: '1~15사', min: 1, max: 15, low: true, count: 0 },
+    { label: '16~30사', min: 16, max: 30, low: true, count: 0 },
+    { label: '31~50사', min: 31, max: 50, low: false, count: 0 },
+    { label: '51~80사', min: 51, max: 80, low: false, count: 0 },
+    { label: '81~120사', min: 81, max: 120, low: false, count: 0 },
+    { label: '121사+', min: 121, max: Infinity, low: false, count: 0 },
+  ];
+  let totalWithBidders = 0;
+  for (const r of filteredAwards) {
+    const bd = Number(r.bidders || 0);
+    if (bd <= 0) continue;
+    totalWithBidders += 1;
+    const bin = bins.find((b) => bd >= b.min && bd <= b.max);
+    if (bin) bin.count += 1;
+  }
+
+  if (!totalWithBidders) {
+    histBox.innerHTML = '<div class="intel-empty">참여업체수 분포 표본이 없습니다.</div>';
+  } else {
+    const W = 480;
+    const H = 200;
+    const padL = 20;
+    const padR = 20;
+    const padT = 26;
+    const padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxCnt = Math.max(1, ...bins.map((b) => b.count));
+    const step = plotW / bins.length;
+    const barW = Math.min(44, step * 0.62);
+
+    const rects = bins.map((b, i) => {
+      const cx = padL + step * (i + 0.5);
+      const bh = (b.count / maxCnt) * plotH;
+      const by = padT + plotH - bh;
+      const pct = ((b.count / totalWithBidders) * 100).toFixed(0);
+      const fill = b.low ? '#10b981' : '#3b82f6';
+      return `
+        <g>
+          <title>${esc(b.label)}: ${b.count}건 (${pct}%)</title>
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, bh).toFixed(1)}" rx="5" fill="${fill}" opacity="0.88" />
+          <text x="${cx.toFixed(1)}" y="${Math.max(12, by - 5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">${b.count}건 (${pct}%)</text>
+          <text x="${cx.toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="${b.low ? '#047857' : '#475569'}">${esc(b.label)}</text>
+        </g>`;
+    }).join('');
+
+    histBox.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="역대 참여업체수 구간별 분포">${rects}</svg>`;
+  }
+
+  const top10 = matchedOpen.slice(0, 10);
+  if (!top10.length) {
+    topBox.innerHTML = '<div class="intel-empty">조건에 맞는 진행중 저경쟁 공고가 없습니다.</div>';
+    return;
+  }
+  const maxExp = Math.max(1, ...top10.map((item) => item.expBidders));
+  topBox.innerHTML = top10.map(({ bid, expBidders, amt }) => {
+    const pct = Math.max(8, Math.round((expBidders / maxExp) * 100));
+    const color = expBidders <= 15 ? '#10b981' : (expBidders <= 25 ? '#2563eb' : '#f59e0b');
+    return `
+      <div class="intel-hbar-row" title="${esc(bid.title)} (${esc(bid.agency)})">
+        <div class="intel-hbar-label">${esc(bid.title)}</div>
+        <div class="intel-hbar-track">
+          <div class="intel-hbar-fill" style="width:${pct}%;background:${color};"></div>
+        </div>
+        <div class="intel-hbar-val"><strong style="color:${color};">약 ${Math.round(expBidders)}사</strong> · ${fmtEok(amt)}</div>
+      </div>`;
+  }).join('');
+}
+
 /** Tab 3: 발주기관별 사정률 편향 히트맵 */
 function renderBiasTab() {
   const minCount = Number(document.getElementById('sel-bias-min').value || 2);
@@ -1058,10 +1633,13 @@ function renderBiasTab() {
 
   const tbody = document.getElementById('tbody-bias');
   if (!list.length) {
+    renderBiasChart([]);
     tbody.innerHTML = '<tr><td colspan="7" class="intel-empty">조건에 맞는 발주기관 통계가 없습니다.</td></tr>';
     document.getElementById('org-drawer').classList.add('intel-hidden');
     return;
   }
+
+  renderBiasChart(list);
 
   tbody.innerHTML = list.map((g) => {
     const barColor = g.plusShare >= 60 ? '#dc2626' : (g.plusShare >= 45 ? '#2563eb' : '#0ea5e9');
@@ -1083,6 +1661,37 @@ function renderBiasTab() {
 
   const selOrgObj = list.find((g) => g.org === intelState.selectedOrg);
   renderOrgDrawer(selOrgObj || null);
+}
+
+/** Tab 3 비교 그래프: 발주기관별 사정률 100% 기준 양방향 편차 차트 */
+function renderBiasChart(list) {
+  const box = document.getElementById('chart-bias-diverge');
+  const topList = list.filter((g) => g.avgRate > 0).slice(0, 15);
+  if (!topList.length) {
+    box.innerHTML = '<div class="intel-empty">비교할 발주기관 사정률 편향 데이터가 없습니다.</div>';
+    return;
+  }
+  const maxAbsDiff = Math.max(0.4, ...topList.map((g) => Math.abs(g.avgRate - 100.0)));
+  box.innerHTML = topList.map((g) => {
+    const diff = g.avgRate - 100.0;
+    const widthPct = Math.min(48, Math.max(3, (Math.abs(diff) / maxAbsDiff) * 48));
+    const isPlus = diff >= 0;
+    const isSel = intelState.selectedOrg === g.org;
+    const barHtml = isPlus
+      ? `<div class="intel-div-right" style="width:${widthPct.toFixed(1)}%;"></div>`
+      : `<div class="intel-div-left" style="width:${widthPct.toFixed(1)}%;"></div>`;
+    return `
+      <div class="intel-div-row ${isSel ? 'is-selected' : ''}" data-org-name="${esc(g.org)}" title="클릭해 ${esc(g.org)} 상세 이력 보기">
+        <div class="intel-div-label">${esc(g.org)}</div>
+        <div class="intel-div-bar-wrap">
+          <div class="intel-div-axis"></div>
+          ${barHtml}
+        </div>
+        <div class="intel-div-val" style="color:${isPlus ? '#dc2626' : '#1d4ed8'};">
+          ${g.avgRate.toFixed(3)}% (${isPlus ? '+' : ''}${diff.toFixed(2)}) · ${g.plusShare.toFixed(0)}%↑ · ${g.count}건
+        </div>
+      </div>`;
+  }).join('');
 }
 
 function renderOrgDrawer(orgObj) {
@@ -1150,6 +1759,7 @@ function renderLeadsTab() {
     .sort((a, b) => Number(b.first_price || 0) - Number(a.first_price || 0));
 
   intelState.currentLeads = leads;
+  renderLeadsCharts(leads);
   const tbody = document.getElementById('tbody-leads');
   if (!leads.length) {
     tbody.innerHTML = '<tr><td colspan="7" class="intel-empty">설정된 금액 기준에 해당하는 대형 낙찰 건이 없습니다.</td></tr>';
@@ -1172,6 +1782,70 @@ function renderLeadsTab() {
       <td class="intel-num"><strong>${fmtEok(r.first_price)}</strong><div style="font-size:10.5px;color:#64748b;">${fmtWon(r.first_price)}</div></td>
       <td class="intel-num">${fmtPct(r.first_rate, 3)}<div style="font-size:10.5px;color:#64748b;">${r.bidders ? `${r.bidders}사` : '-'}</div></td>
     </tr>`).join('');
+}
+
+/** Tab 4 비교 그래프: 대형 원도급 수주액 TOP 10 + 금액 구간별 분포 */
+function renderLeadsCharts(leads) {
+  const topBox = document.getElementById('chart-leads-top10');
+  const tierBox = document.getElementById('chart-leads-tiers');
+  if (!leads.length) {
+    topBox.innerHTML = '<div class="intel-empty">비교할 대형 프로젝트 낙찰 데이터가 없습니다.</div>';
+    tierBox.innerHTML = '<div class="intel-empty">금액 구간 분포 데이터가 없습니다.</div>';
+    return;
+  }
+
+  const coMap = new Map();
+  for (const r of leads) {
+    const name = String(r.winner || '미상').trim() || '미상';
+    const key = normalizeCompanyKey(name, intelState.normalizeCompany);
+    if (!coMap.has(key)) coMap.set(key, { name, count: 0, totalAmt: 0 });
+    const g = coMap.get(key);
+    g.count += 1;
+    g.totalAmt += Number(r.first_price || 0);
+  }
+  const top10 = [...coMap.values()].sort((a, b) => b.totalAmt - a.totalAmt).slice(0, 10);
+  const maxAmt = Math.max(1, ...top10.map((g) => g.totalAmt));
+  topBox.innerHTML = top10.map((g) => {
+    const pct = Math.max(6, Math.round((g.totalAmt / maxAmt) * 100));
+    return `
+      <div class="intel-hbar-row">
+        <div class="intel-hbar-label">${esc(g.name)}</div>
+        <div class="intel-hbar-track">
+          <div class="intel-hbar-fill" style="width:${pct}%;background:#0f766e;"></div>
+        </div>
+        <div class="intel-hbar-val"><strong>${fmtEok(g.totalAmt)}</strong> · ${g.count}건</div>
+      </div>`;
+  }).join('');
+
+  const tiers = [
+    { label: '3억 ~ 5억', min: 300000000, max: 500000000, color: '#3b82f6', count: 0, amt: 0 },
+    { label: '5억 ~ 10억', min: 500000000, max: 1000000000, color: '#6366f1', count: 0, amt: 0 },
+    { label: '10억 ~ 30억', min: 1000000000, max: 3000000000, color: '#d97706', count: 0, amt: 0 },
+    { label: '30억 이상', min: 3000000000, max: Infinity, color: '#dc2626', count: 0, amt: 0 },
+  ];
+  let sumAmt = 0;
+  for (const r of leads) {
+    const fp = Number(r.first_price || 0);
+    sumAmt += fp;
+    const t = tiers.find((x) => fp >= x.min && fp < x.max);
+    if (t) {
+      t.count += 1;
+      t.amt += fp;
+    }
+  }
+  const maxTierAmt = Math.max(1, ...tiers.map((t) => t.amt));
+  tierBox.innerHTML = tiers.map((t) => {
+    const barPct = t.amt ? Math.max(5, Math.round((t.amt / maxTierAmt) * 100)) : 0;
+    const share = sumAmt ? ((t.amt / sumAmt) * 100).toFixed(0) : '0';
+    return `
+      <div class="intel-hbar-row">
+        <div class="intel-hbar-label">${esc(t.label)}</div>
+        <div class="intel-hbar-track">
+          <div class="intel-hbar-fill" style="width:${barPct}%;background:${t.color};"></div>
+        </div>
+        <div class="intel-hbar-val"><strong>${t.count}건</strong> · ${fmtEok(t.amt)} (${share}%)</div>
+      </div>`;
+  }).join('');
 }
 
 function csvCell(v) {
@@ -1220,6 +1894,7 @@ function switchTab(tab) {
 
 function renderAll() {
   renderKpis();
+  renderOverviewCharts();
   renderWinnersTab();
   renderRadarTab();
   renderBiasTab();
@@ -1263,6 +1938,26 @@ function bindEvents() {
     renderWinnersTab();
   });
 
+  document.querySelectorAll('button[data-winner-metric]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      intelState.winnersChartMetric = btn.getAttribute('data-winner-metric') || 'count';
+      document.querySelectorAll('button[data-winner-metric]').forEach((b) => {
+        b.classList.toggle('is-on', b === btn);
+      });
+      renderWinnersTab();
+    });
+  });
+
+  const handleWinnerChartClick = (e) => {
+    const target = e.target.closest('[data-company-key]');
+    if (!target) return;
+    const key = target.getAttribute('data-company-key');
+    intelState.selectedCompanyKey = intelState.selectedCompanyKey === key ? '' : key;
+    renderWinnersTab();
+  };
+  document.getElementById('chart-winners-top10').addEventListener('click', handleWinnerChartClick);
+  document.getElementById('chart-winners-scatter').addEventListener('click', handleWinnerChartClick);
+
   document.getElementById('sel-radar-limit').addEventListener('change', renderRadarTab);
   document.getElementById('sel-bias-min').addEventListener('change', renderBiasTab);
 
@@ -1283,6 +1978,14 @@ function bindEvents() {
     const tr = e.target.closest('tr[data-org-name]');
     if (!tr) return;
     const org = tr.getAttribute('data-org-name');
+    intelState.selectedOrg = intelState.selectedOrg === org ? '' : org;
+    renderBiasTab();
+  });
+
+  document.getElementById('chart-bias-diverge').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-org-name]');
+    if (!row) return;
+    const org = row.getAttribute('data-org-name');
     intelState.selectedOrg = intelState.selectedOrg === org ? '' : org;
     renderBiasTab();
   });
@@ -1314,6 +2017,15 @@ async function loadIntelWorkspace() {
   }
 }
 
+/** 구버전 auth-client 캐시 환경에서도 안전하게 VIP·관리자 권한을 판별한다. */
+function hasVipAccess(profile) {
+  if (!profile || profile.status !== 'active') return false;
+  if (window.GoeAuth && typeof window.GoeAuth.isVipOrAdmin === 'function') {
+    return window.GoeAuth.isVipOrAdmin(profile);
+  }
+  return profile.role === 'admin' || profile.plan === 'vip';
+}
+
 async function init() {
   const loadingEl = document.getElementById('intel-loading');
   const blockEl = document.getElementById('intel-block');
@@ -1330,7 +2042,22 @@ async function init() {
       return;
     }
 
-    if (state.forbidden || !window.GoeAuth.isVipOrAdmin(state.profile)) {
+    let profile = state.profile;
+    if (profile && profile.plan === undefined && profile.role !== 'admin') {
+      const sb = window.GoeAuth.getClient && window.GoeAuth.getClient();
+      if (sb && profile.id) {
+        const { data: latest } = await sb
+          .from('goe_profiles')
+          .select('role, status, plan')
+          .eq('id', profile.id)
+          .maybeSingle();
+        if (latest) profile = { ...profile, ...latest };
+      }
+    }
+
+    const vipOk = hasVipAccess(profile);
+    const blockedByNewGuard = typeof (window.GoeAuth && window.GoeAuth.isVipOrAdmin) === 'function' && state.forbidden;
+    if (blockedByNewGuard || !vipOk) {
       blockEl.classList.remove('intel-hidden');
       return;
     }

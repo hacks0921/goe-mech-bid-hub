@@ -188,3 +188,25 @@ def test_collect_awards_supabase_only_keeps_public_json_untouched(tmp_path: Path
     assert mock_upsert.called
     assert out_json.read_text(encoding="utf-8") == original_json
     assert out_js.read_text(encoding="utf-8") == "window.__BID_AWARDS__ = {};\n"
+
+
+def test_sw_cache_bust_and_auth_client_network_first() -> None:
+    """서비스워커가 bid-hub-v5로 갱신되고 auth-client.js를 networkFirst(DATA_FILES)로 처리해야 한다."""
+    sw_src = (REPO / "docs" / "sw.js").read_text(encoding="utf-8")
+    assert "const VERSION = 'bid-hub-v5';" in sw_src
+    assert "'auth-client.js'" in sw_src
+    assert "intel.html" not in sw_src
+
+
+def test_intel_html_comparison_charts_and_vip_fallback() -> None:
+    """intel.html에 5대 비교 차트 렌더링 함수와 구버전 캐시 방어 hasVipAccess가 포함되어야 한다."""
+    intel_src = (REPO / "docs" / "intel.html").read_text(encoding="utf-8")
+    for symbol in (
+        "function hasVipAccess(",
+        "function renderOverviewCharts(",
+        "function renderWinnersCharts(",
+        "function renderRadarCharts(",
+        "function renderBiasChart(",
+        "function renderLeadsCharts(",
+    ):
+        assert symbol in intel_src, f"intel.html에 필수 함수 누락: {symbol}"
