@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "io.github.hacks0921.goemechbidhub",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_PLAY_CONSOLE_APP_SIGNING_SHA256",
+                "28:A1:24:32:12:AE:E0:BE:74:BC:3A:55:38:0F:1D:D0:C4:F1:87:A9:41:24:F9:B6:F0:80:72:4F:8D:45:DA:3A",
+        "BC:2D:A4:E1:23:EC:38:69:15:FF:CD:7A:FA:CE:B4:3C:E4:11:32:85:CE:F1:CF:88:7A:6A:EC:23:FD:CE:12:99",
+        "BF:2B:DE:CC:4A:86:B6:59:13:F0:12:88:95:03:54:B0:D1:96:A9:CA:34:5F:88:12:9F:1E:05:22:68:5E:BB:FF",
         "B7:19:90:9C:24:96:3B:0E:B9:32:99:07:8E:15:C8:98:0C:5B:EA:50:74:F9:00:5D:C8:9E:DC:C1:1D:DC:E2:98",
         "93:30:77:E0:69:AB:8B:90:61:AE:8F:9C:BF:B8:8E:8C:D0:35:BA:D0:82:E9:9C:93:C7:42:EF:AF:62:A6:21:63"
       ]
