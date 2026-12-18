@@ -92,6 +92,8 @@ API_TIMEOUT_CNSTWK_SEC = 25
 API_TIMEOUT_BSIS_SEC = 15
 MAX_API_RETRIES = 3
 RETRY_BACKOFF_SEC = 1.5
+# 재시도 대기(초)는 1.5 → 3.0 → 6.0 … 지수 백오프로 늘리되 이 값을 넘지 않는다.
+RETRY_BACKOFF_MAX_SEC = 12.0
 MAX_SINGLE_WINDOW_DAYS = 6
 DEFAULT_SYNC_DAYS = 12
 RETENTION_DAYS = 14
@@ -367,10 +369,33 @@ G2B_AUTH_ERROR_GUIDES: dict[str, str] = {
 class G2BApiError(RuntimeError):
     """공공데이터포털 나라장터 API 호출 또는 인증 오류 예외 클래스."""
 
-    def __init__(self, message: str, is_auth_error: bool = False) -> None:
-        """예외 메시지와 인증 오류 여부를 초기화한다."""
+    def __init__(
+        self,
+        message: str,
+        is_auth_error: bool = False,
+        is_network_error: bool = False,
+    ) -> None:
+        """예외 메시지와 인증 오류·일시 네트워크 불통 여부를 초기화한다."""
         super().__init__(message)
         self.is_auth_error = is_auth_error
+        # 공공데이터포털 일시 접속 불통(ConnectTimeout·ReadTimeout·ConnectionError)으로 인한 실패인지 나타낸다.
+        self.is_network_error = is_network_error
+
+
+def is_transient_network_error(exc: BaseException | None) -> bool:
+    """공공데이터포털 일시 접속 불통(ConnectTimeout·ReadTimeout·ConnectionError)인지 판별한다.
+
+    requests.ConnectTimeout은 ConnectionError와 Timeout을 함께 상속하므로 이 둘만 확인하면
+    세 가지 일시 네트워크 오류를 모두 덮는다. HTTP 응답 오류(HTTPError)나 JSON 파싱 오류(ValueError),
+    인증/게이트웨이 오류(G2BApiError)는 일시 접속 불통이 아니므로 False다.
+    """
+    return isinstance(exc, (requests.ConnectionError, requests.Timeout))
+
+
+def retry_backoff_seconds(attempt: int) -> float:
+    """재시도 회차(1부터)에 대한 지수 백오프 대기 시간(초)을 계산한다(상한 RETRY_BACKOFF_MAX_SEC)."""
+    exponent = max(attempt - 1, 0)
+    return min(RETRY_BACKOFF_SEC * (2 ** exponent), RETRY_BACKOFF_MAX_SEC)
 
 
 def load_dotenv_file(dotenv_path: Path | None = None) -> None:
@@ -927,11 +952,14 @@ def request_g2b_json(
             if attempt == MAX_API_RETRIES:
                 break
 
-        time.sleep(RETRY_BACKOFF_SEC * attempt)
+        wait_sec = retry_backoff_seconds(attempt)
+        logger.info("G2B API 재시도 대기 %.1f초 후 (%d/%d) 다시 시도합니다.", wait_sec, attempt + 1, MAX_API_RETRIES)
+        time.sleep(wait_sec)
 
     raise G2BApiError(
         f"나라장터 API 연결에 {MAX_API_RETRIES}회 연속 실패했습니다. "
-        f"네트워크 상태 또는 공공데이터포털 서비스 상태를 확인해 주세요. (원인: {type(last_exc).__name__}: {last_exc})"
+        f"네트워크 상태 또는 공공데이터포털 서비스 상태를 확인해 주세요. (원인: {type(last_exc).__name__}: {last_exc})",
+        is_network_error=is_transient_network_error(last_exc),
     ) from last_exc
 
 

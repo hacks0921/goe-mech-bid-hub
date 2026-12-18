@@ -832,6 +832,8 @@ def collect_and_save(
     windows = build_time_windows(now_kst=now_kst, total_days=sync_days)
     typed_raw: list[tuple[str, dict[str, Any]]] = []
     type_errors: dict[str, str] = {}
+    # 구분별 실패 원인이 '일시 네트워크 불통'인지('network') 그 밖(인증·파싱·API 오류)인지('other') 기록한다.
+    type_error_kinds: dict[str, str] = {}
     succeeded_types: list[str] = []
     raw_counts: dict[str, int] = {}
     bsis_by_type: dict[str, dict[str, tuple[int, int]]] = {}
@@ -872,6 +874,7 @@ def collect_and_save(
                 if api_err.is_auth_error:
                     raise
                 type_errors[bid_type] = str(api_err)
+                type_error_kinds[bid_type] = "network" if api_err.is_network_error else "other"
                 logger.warning("%s 공고 수집을 건너뜁니다(다른 구분 수집은 계속): %s", bid_type, api_err)
                 continue
             succeeded_types.append(bid_type)
@@ -899,8 +902,15 @@ def collect_and_save(
                     break
 
         if not succeeded_types:
+            # 전 공종이 '일시 접속 불통'으로만 실패했는지 판별한다(인증·파싱·기타 오류가 하나라도 섞이면 False).
+            all_network_failure = (
+                bool(type_errors)
+                and len(type_error_kinds) == len(type_errors)
+                and all(kind == "network" for kind in type_error_kinds.values())
+            )
             raise G2BApiError(
-                f"공사·물품·용역 수집이 모두 실패했습니다. 원인: {type_errors or '알 수 없음'}"
+                f"공사·물품·용역 수집이 모두 실패했습니다. 원인: {type_errors or '알 수 없음'}",
+                is_network_error=all_network_failure,
             )
 
         matched: list[tuple[str, dict[str, Any]]] = [
@@ -1157,6 +1167,11 @@ def collect_and_save(
     return payload
 
 
+def is_scheduled_github_run() -> bool:
+    """GitHub Actions 정기(schedule) 트리거 실행인지 판별한다(수동 실행·로컬 실행은 False)."""
+    return os.environ.get("GITHUB_EVENT_NAME", "").strip().lower() == "schedule"
+
+
 def main() -> None:
     """CLI 진입점: 환경변수를 검증하고 자동 수집을 실행한다."""
     if "--migrate-only" in sys.argv:
@@ -1189,6 +1204,19 @@ def main() -> None:
             bid_types=resolve_bid_types(),
         )
     except G2BApiError as api_err:
+        if api_err.is_network_error and not api_err.is_auth_error and is_scheduled_github_run():
+            # 정기 스케줄 실행에서 공공데이터포털 일시 접속 불통으로 전 공종이 실패한 경우:
+            # 수집 단계에서 예외가 나 문서를 쓰기 전에 중단했으므로 기존 docs/data.json은 그대로 남는다.
+            # 불필요한 GitHub 실패 메일이 매시간 반복되지 않도록 WARNING만 남기고 정상 종료한다.
+            preserved = f"기존 {DATA_PATH} 보존" if DATA_PATH.exists() else f"{DATA_PATH} 없음(변경 없음)"
+            logger.warning(
+                "공공데이터포털 일시 접속 불통으로 전 공종 수집이 실패해 이번 정기 동기화를 건너뜁니다. "
+                "%s, 다음 정기 실행에서 다시 시도합니다. [%s]: %s",
+                preserved,
+                type(api_err).__name__,
+                api_err,
+            )
+            return
         logger.critical(
             "치명적 오류 [%s]: %s | 복구 방법: 공공데이터포털 인증키 상태와 네트워크 연결을 점검한 뒤 재실행해 주세요.",
             type(api_err).__name__,
