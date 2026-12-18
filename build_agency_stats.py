@@ -38,8 +38,8 @@ from pathlib import Path
 from typing import Any, Iterable
 
 KST = timezone(timedelta(hours=9))
-DEFAULT_CSV = Path("data/hkbid-경기도교육청-입찰결과-백테스팅용.csv")
-FALLBACK_CSV = Path("../downloads/hkbid-경기도교육청-입찰결과-백테스팅용.csv")
+DEFAULT_CSV = Path("data/hkbid-경기도교육청-입찰결과-2026-전체.csv")
+FALLBACK_CSV = Path("../downloads/hkbid-경기도교육청-입찰결과-2026-전체.csv")
 OUT_JSON = Path("docs/agency_stats.json")
 OUT_JS = Path("docs/agency_stats.js")
 
@@ -315,6 +315,7 @@ def build_payload(rows: list[dict[str, Any]], source_name: str,
         "rows_with_rate": len(dated_rows),
         "failed_bids": failed,
         "period": overall.get("period"),
+        "provider": "조달청 나라장터(G2B) 개찰 통계 기반",
     }
     if exclusion:
         source["filter"] = exclusion
@@ -325,6 +326,7 @@ def build_payload(rows: list[dict[str, Any]], source_name: str,
         "low_sample_threshold": LOW_SAMPLE_THRESHOLD,
         "overall": overall,
         "overall_sectors": sector_blocks,
+        "by_industry": sector_blocks,
         "agencies": agencies,
         "aliases": AGENCY_ALIASES,
     }

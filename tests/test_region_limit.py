@@ -274,9 +274,11 @@ def test_구스키마_공고는_미확인으로_보완() -> None:
 def test_수집기_참가가능지역_정보를_공고에_반영(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """구간 수집으로 받은 참가가능지역 정보가 공고에 저장되고, 행이 없으면 전국이 된다."""
     target = tmp_path / "data.json"
+    # 수집 창(최근 sync_days일) 안에 들어오도록 공고일을 지금 시각으로 둔다(날짜가 흘러도 실패하지 않게).
+    now_notice = datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S")
     window = [raw for raw in [
-        _raw("R26BK900041", bidPrtcptLmtYn="Y", bidPrceCalclAYnAmt="1000000"),
-        _raw("R26BK900042", bidPrtcptLmtYn="Y", bidPrceCalclAYnAmt="1000000"),
+        _raw("R26BK900041", bidPrtcptLmtYn="Y", bidPrceCalclAYnAmt="1000000", bidNtceDt=now_notice),
+        _raw("R26BK900042", bidPrtcptLmtYn="Y", bidPrceCalclAYnAmt="1000000", bidNtceDt=now_notice),
     ]]
 
     def fake_window(**kwargs: Any) -> tuple[dict[str, list[str]], bool]:

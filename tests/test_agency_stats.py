@@ -183,6 +183,34 @@ def test_cli_from_date_excludes_earlier_rows(tmp_path):
     assert "2건 제외" in result.stdout
 
 
+def test_build_payload_by_industry_blocks(tmp_path):
+    """업종군(전기·통신·소방 등)별 통계 블록이 전체 행을 빠짐없이 나눠 갖는지 확인."""
+    csv_path = tmp_path / "industry.csv"
+    header = ["개찰일", "발주기관", "기관유형", "업종군", "사정률", "1순위투찰률", "1순위여유율", "참여업체수", "유찰"]
+    rows = [
+        ["2026-11-01", "경기도교육청 경기도파주교육지원청", "교육지원청", "전기", "100.1", "89.75", "0.05", "60", ""],
+        ["2026-11-02", "경기도교육청 경기도화성오산교육지원청", "교육지원청", "전기", "99.9", "89.75", "0.30", "40", ""],
+        ["2026-11-03", "경기도교육청 경기도파주교육지원청", "교육지원청", "통신", "100.2", "89.75", "0.60", "300", ""],
+        ["2026-11-04", "경기도교육청 경기도파주교육지원청", "교육지원청", "소방", "", "", "", "", "유찰"],
+        ["2026-11-05", "경기도교육청 김포고등학교", "학교", "기계설비", "99.2", "89.75", "0.02", "40", ""],
+    ]
+    with csv_path.open("w", encoding="utf-8-sig", newline="") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(header)
+        writer.writerows(rows)
+
+    payload = bas.build_payload(bas.load_rows(csv_path), str(csv_path))
+    industries = payload["by_industry"]
+    assert industries["전기"]["count"] == 2
+    assert industries["전기"]["median"] == pytest.approx(100.0, abs=0.05)
+    assert industries["통신"]["count"] == 1
+    assert industries["소방"]["count"] == 0
+    assert industries["기계설비"]["count"] == 1
+    assert sum(b["count"] for b in industries.values()) == payload["overall"]["count"]
+    # 기존 키(overall_sectors)도 같은 업종 블록을 가리킨다.
+    assert set(payload["overall_sectors"]) == set(industries)
+
+
 def test_committed_stats_match_source_csv():
     """저장소에 커밋된 docs/agency_stats.json 이 원본 CSV 집계와 일치하는지 확인."""
     csv_path = ROOT / bas.DEFAULT_CSV
@@ -198,3 +226,9 @@ def test_committed_stats_match_source_csv():
         assert a["count"] == b["count"]
         assert a["median"] == b["median"]
         assert [x["count"] for x in a["bands"]] == [x["count"] for x in b["bands"]]
+    # 업종별 블록도 원본 CSV 집계와 일치해야 한다.
+    assert set(committed["by_industry"]) == set(payload["by_industry"])
+    for key, block in committed["by_industry"].items():
+        assert block["count"] == payload["by_industry"][key]["count"]
+        assert block["median"] == payload["by_industry"][key]["median"]
+        assert [x["count"] for x in block["bands"]] == [x["count"] for x in payload["by_industry"][key]["bands"]]

@@ -20,6 +20,7 @@
 - 동가(같은 금액) 회피 미세 분산 — 표준안 100.05%에 +0.003~0.017%p만 더해 소수점 셋째 자리까지 비튼 투찰가 제안(즉석 계산기·공고 카드)
 - 순공사원가 98% 실격 방어선 — 공고문의 「기초금액 중 순공사원가」를 예정가격 기준으로 환산해 98% 기준선·실질 최저선(낙찰하한가와 비교)·안전 최저 사정률을 계산하고, 기준선 미만 투찰안에 경고 배지 표시
 - 내 투찰함 · 개찰 복기 — 내가 낸 투찰가·사정률을 공고별로 이 브라우저(localStorage)에 저장하고, 공고번호로 실제 개찰 결과(예정가격·낙찰하한가·1순위)와 대조해 사정률 오차·순위 차이·무효 여부를 카드로 복기
+- 업종별 개찰 통계 — 한국입찰 상세검색(업종 전체)으로 받은 경기도교육청 2026년 전 업종 개찰 4,349건(2026-01-30 이후 4,233건)을 기계설비·전기·통신·소방·건축·토목·조경·기타 6개 업종군으로 나눠 사정률 분포·낙찰률·성공 여유를 보여 주고, 업종 칩을 누르면 그 업종만 필터
 - 두 가지 배포 모드 지원: GitHub Pages 정적 배포(`docs/` + GitHub Actions) 및 FastAPI 사내 웹 서버(`app.py` + SQLite)
 
 ## 낙찰하한율 기준
@@ -32,7 +33,7 @@
 - `docs/`: GitHub Pages 정적 웹 대시보드 (`index.html`, `data.json`, `agency_stats.json`, `guide.html`)
 - `build_agency_stats.py`: 개찰 결과 CSV → `docs/agency_stats.json`(HTTP) / `docs/agency_stats.js`(file:// 폴백) 기관별 사정률 통계 생성기
 - `build_awards.py`: 개찰 결과 CSV → `docs/awards.json`(HTTP) / `docs/awards.js`(file:// 폴백) 내 투찰함 복기용 개찰 결과 데이터 생성기
-- `data/`: 기관 통계 원본 개찰 결과 CSV (한국입찰 경기도교육청, 2026-01-02~2026-11-27 576건 중 2026-01-30 이후 546건 집계)
+- `data/`: 기관·업종 통계 원본 개찰 결과 CSV — `hkbid-경기도교육청-입찰결과-2026-전체.csv`(한국입찰 경기도교육청 전 업종, 2026-01-02~2026-12-18 4,349건 중 2026-01-30 이후 4,233건 집계, 건축·토목 1,621·전기 913·기계설비 756·통신 474·조경·기타 329·소방 256), 구 `hkbid-…-백테스팅용.csv`(576건, 계정 업종 설정 기준)도 보존
 - `app.py`: 사내 공유용 FastAPI + SQLite 단일 웹 서버 애플리케이션
 - `tests/`: 핵심 도메인 로직, 수집기 및 FastAPI 엔드포인트 단위 테스트
 - `tests/check_hub_logic.py`: `docs/index.html` 홈 화면(전 공종·기관 현황 요약) 렌더 로직을 DOM 스텁 + QuickJS로 검증(Node.js 없이 실행)
@@ -71,9 +72,10 @@ python fetch_bids.py --migrate-only
 개찰 결과 CSV를 새로 받았다면 아래처럼 통계를 다시 만듭니다(테스트가 커밋된 통계와 CSV의 일치를 검증합니다).
 기본값은 조달청 시설공사 낙찰하한율 개정 시행일(`2026-01-30`) 이후 개찰건만 집계하며, 제외 건수는 `docs/agency_stats.json`의 `source.filter`에 기록됩니다.
 ```powershell
-python build_agency_stats.py --csv "data/hkbid-경기도교육청-입찰결과-백테스팅용.csv"
+python build_agency_stats.py --csv "data/hkbid-경기도교육청-입찰결과-2026-전체.csv"
 pytest tests/test_agency_stats.py -v
-```- 다른 기준일로 자르려면 `--from-date 2026-05-26`(물품·일반용역 개정 이후), 전체 기간은 `--from-date all`을 씁니다.
+```- 결과 JSON의 `by_industry`(= `overall_sectors`)에 업종군별 블록이 들어갑니다.
+- 다른 기준일로 자르려면 `--from-date 2026-05-26`(물품·일반용역 개정 이후), 전체 기간은 `--from-date all`을 씁니다.
 
 ### 개찰 결과 복기 데이터 갱신
 「내 투찰함」의 개찰 복기는 `docs/awards.json`(file:// 실행은 `docs/awards.js`)을 씁니다. 개찰 결과 CSV를 새로 받았다면 아래처럼 다시 만듭니다.

@@ -104,7 +104,8 @@ const bundle = script.replace(/\ninit\(\);\s*$/, '\n') + `
   sunganLine, minSafeRate, renderBids, loadMyBids, demoEntries,
   inferBidType, inferMainCategory, inferAgencyGroup, selectedTypes, selectedCategories,
   inferRegionLimit, regionLimitMatches, regionLimitLabel, regionLimitBadgeHtml, populateMyRegionOptions,
-  saveFilterState, restoreFilterState, collectFilterState, LS_FILTERS };
+  saveFilterState, restoreFilterState, collectFilterState, LS_FILTERS,
+  industryStatsFor, renderIndustryStats, getIndustryBlocks };
 `;
 const wrapper = new Function('module', 'exports', 'window', 'document', 'localStorage', 'navigator', 'fetch', 'setTimeout',
   `with (window) { ${bundle} }`);
@@ -147,6 +148,21 @@ for (const item of data.items) {
 assert.strictEqual(goeMissing, 0, '경기도교육청 기관 공고의 기관통계 미매칭 발생');
 assert.ok(matched > 0 && matched <= data.items.length, '기관통계 매칭 건수 이상');
 console.log(`[ok] 공고 ${data.items.length}건 중 기관통계 매칭 ${matched}건 (타 기관 ${data.items.length - matched}건은 통계 없음)`);
+
+// 2-b) 업종별 개찰 통계 매칭 (한국입찰 전 업종 확장 데이터)
+const indStats = api.industryStatsFor({ main_category_label: '전기' });
+assert.ok(indStats.stats && indStats.stats.count > 0, '전기 업종 통계 미매칭');
+assert.ok(indStats.stats.median > 95 && indStats.stats.median < 105, '전기 업종 사정률 중위값 이상');
+assert.ok(indStats.stats.bands && indStats.stats.bands.length === 4, '업종 구간 분포 누락');
+assert.strictEqual(api.industryStatsFor({ main_category_label: '물품' }).stats, null, '물품은 업종통계 대상이 아니어야 함');
+const indBlocks = api.getIndustryBlocks();
+for (const key of ['기계설비', '전기', '통신', '소방', '건축·토목', '조경·기타']) {
+  assert.ok(indBlocks[key] && indBlocks[key].count > 0, `업종 통계 블록 누락: ${key}`);
+}
+api.renderIndustryStats();
+const chipsHtml = document.getElementById('industry-stats-chips').innerHTML;
+assert.ok(chipsHtml.includes('data-industry-stat="전기"') && chipsHtml.includes('data-industry-stat="소방"'), '업종 통계 칩 미표시');
+console.log('[ok] 업종별 개찰 통계(6업종) 매칭 · 칩 렌더 검증');
 
 // 3) 공고 리스트(테이블 뷰 + 드로어) 렌더 검증
 api.renderList();

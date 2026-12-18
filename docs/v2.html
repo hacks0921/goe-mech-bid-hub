@@ -437,6 +437,19 @@
       </div>
     </section>
 
+    <!-- 업종별 개찰 통계 (한국입찰 전 업종 확장 데이터) -->
+    <section id="industry-stats-section" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-sm no-print">
+      <div class="flex flex-wrap items-center justify-between gap-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-700">📊 업종별 개찰 통계</span>
+          <span id="industry-stats-range" class="text-[11px] text-slate-400"></span>
+        </div>
+        <span class="text-[11px] text-slate-400">업종 버튼을 누르면 그 업종 공고만 보이고(다시 누르면 해제), 분포를 펼쳐 보여 드립니다</span>
+      </div>
+      <div id="industry-stats-chips" class="mt-1.5 flex flex-wrap items-center gap-1.5"></div>
+      <div id="industry-stats-detail" class="mt-2 hidden rounded-lg border border-emerald-100 bg-emerald-50/40 p-2.5 space-y-1.5"></div>
+    </section>
+
     <!-- 인포21C 스타일 리스트 상단 컨트롤 툴바 -->
     <section class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm no-print">
       <div class="flex flex-wrap items-center gap-2">
@@ -1304,6 +1317,85 @@ function agencyStatsFor(agencyText) {
   return { key, stats: stats || null };
 }
 
+// ---------- 업종별 개찰 통계 (경기도교육청 전 업종) ----------
+const INDUSTRY_KEYS = ['기계설비', '전기', '통신', '소방', '건축·토목', '조경·기타'];
+
+function getIndustryBlocks() {
+  return (agencyStats && (agencyStats.by_industry || agencyStats.overall_sectors)) || {};
+}
+
+function industryStatsFor(item) {
+  const blocks = getIndustryBlocks();
+  const label = String((item && (item.main_category_label || item.main_category)) || '').trim();
+  const key = INDUSTRY_KEYS.includes(label) ? label : '';
+  return { key, stats: key ? (blocks[key] || null) : null };
+}
+
+function industryBarsHtml(block, tone) {
+  return (block.bands || []).map((b) => `
+    <div class="flex items-center gap-2">
+      <span class="w-[86px] shrink-0 text-[11px] text-slate-600">${escapeHtml(b.label)}</span>
+      <div class="flex-1 h-2.5 bg-slate-100 rounded overflow-hidden">
+        <div class="h-2.5 rounded ${tone}" style="width:${Math.max(b.count ? 2 : 0, Number(b.share) * 100).toFixed(1)}%"></div>
+      </div>
+      <span class="w-[76px] shrink-0 text-right text-[11px] text-slate-500 font-mono">${b.count}건 ${fmtPct(b.share)}</span>
+    </div>`).join('');
+}
+
+function renderIndustryStats() {
+  const box = document.getElementById('industry-stats-chips');
+  const detail = document.getElementById('industry-stats-detail');
+  const rangeEl = document.getElementById('industry-stats-range');
+  if (!box || !detail) return;
+  const blocks = getIndustryBlocks();
+  const keys = INDUSTRY_KEYS.filter((k) => blocks[k] && blocks[k].count);
+  const overall = agencyStats.overall || {};
+  if (!keys.length) {
+    box.innerHTML = '<span class="text-[11px] text-slate-400">업종별 통계 데이터가 아직 없습니다.</span>';
+    detail.classList.add('hidden');
+    return;
+  }
+  if (rangeEl) {
+    rangeEl.textContent = `경기도교육청 ${overall.count ? Number(overall.count).toLocaleString() : '-'}건 · ${(overall.period || {}).from || '-'}~${(overall.period || {}).to || '-'} 개찰`;
+  }
+  box.innerHTML = keys.map((k) => {
+    const b = blocks[k];
+    const active = selectedCategories.size === 1 && selectedCategories.has(k);
+    const cls = active
+      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+      : 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100';
+    return `<button type="button" data-industry-stat="${escapeHtml(k)}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold transition ${cls}">
+      <span>${escapeHtml(k)}</span>
+      <span class="font-mono ${active ? 'text-emerald-50' : 'text-emerald-700'}">${Number(b.count).toLocaleString()}건</span>
+      <span class="${active ? 'text-emerald-100' : 'text-emerald-600/80'}">중위 ${fmtRate(b.median)}%</span>
+    </button>`;
+  }).join('') + `<span class="text-[11px] text-slate-400 self-center ml-1">전체 ${Number(overall.count || 0).toLocaleString()}건 · 중위 ${fmtRate(overall.median)}%</span>`;
+
+  const activeKey = (selectedCategories.size === 1 && INDUSTRY_KEYS.includes(Array.from(selectedCategories)[0]))
+    ? Array.from(selectedCategories)[0] : '';
+  const block = activeKey ? blocks[activeKey] : null;
+  if (!block) {
+    detail.classList.add('hidden');
+    detail.innerHTML = '';
+    return;
+  }
+  detail.classList.remove('hidden');
+  detail.innerHTML = `
+    <p class="text-[11px] text-emerald-900 leading-snug">
+      <strong>${escapeHtml(activeKey)}</strong> 업종 개찰 <strong class="font-mono">${Number(block.count).toLocaleString()}건</strong>
+      · 사정률 중위 <strong class="font-mono">${fmtRate(block.median)}%</strong>
+      · 중간 50% 구간 <strong class="font-mono">${fmtRate((block.concentration || {}).low)}~${fmtRate((block.concentration || {}).high)}%</strong>
+      ${block.period ? `· ${escapeHtml(block.period.from || '')}~${escapeHtml(block.period.to || '')}` : ''}
+    </p>
+    <div class="space-y-1">${industryBarsHtml(block, 'bg-emerald-500')}</div>
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600">
+      <span>낙찰률 중위 <strong class="font-mono text-slate-800">${fmtRate3(block.winner_rate_median)}%</strong></span>
+      <span>1순위 여유 중위 <strong class="font-mono text-slate-800">${fmtRate3(block.margin_median)}%p</strong></span>
+      <span>하한 0.1%p 이내 <strong class="font-mono text-slate-800">${block.near_floor_share === null || block.near_floor_share === undefined ? '-' : fmtPct(block.near_floor_share)}</strong></span>
+      <span>참여업체 중위 <strong class="font-mono text-slate-800">${block.participants_median === null || block.participants_median === undefined ? '-' : Math.round(block.participants_median) + '곳'}</strong></span>
+    </div>`;
+}
+
 const fmtRate = (v) => (v === null || v === undefined ? '-' : Number(v).toFixed(2));
 const fmtRate3 = (v) => (v === null || v === undefined ? '-' : Number(v).toFixed(3));
 const fmtPct = (share) => `${(Number(share || 0) * 100).toFixed(1)}%`;
@@ -1311,29 +1403,34 @@ const fmtPct = (share) => `${(Number(share || 0) * 100).toFixed(1)}%`;
 function agencyBadgeHtml(item) {
   const overall = agencyStats.overall;
   if (!item.agency || !overall || !overall.count) return '';
-  // 경기도교육청 관할이 아닌 기관(지자체·공공기관)은 교육청 개찰 통계를 붙이지 않는다.
-  if (!resolveAgencyKey(item.agency)) return '';
-  const { stats } = agencyStatsFor(item.agency);
+  const goeAgency = Boolean(resolveAgencyKey(item.agency));
+  const { stats } = goeAgency ? agencyStatsFor(item.agency) : { stats: null };
+  const ind = industryStatsFor(item);
+  // 경기도교육청 관할이 아닌 기관(지자체·공공기관)은 교육청 기관 통계를 붙이지 않는다(업종 통계가 있으면 그것만).
+  if (!goeAgency && !ind.stats) return '';
   const open = openAgencyPanels.has(item.bid_key);
   let label;
-  if (stats) {
+  if (goeAgency && stats) {
     const conc = stats.concentration || {};
     label = `📊 ${escapeHtml(stats.name)} · ${stats.count}건 · ${fmtRate(conc.low)}~${fmtRate(conc.high)}% 집중 · 중위 ${fmtRate(stats.median)}%`
       + (stats.low_sample ? ' <span class="text-amber-700">(참고용)</span>' : '');
-  } else {
+  } else if (goeAgency) {
     label = `📊 경기도교육청 전체 기준 · ${overall.count}건 · 중위 ${fmtRate(overall.median)}%`;
+  } else {
+    label = `📊 ${escapeHtml(ind.key)} 업종 · ${ind.stats.count}건 · 중위 ${fmtRate(ind.stats.median)}%`;
   }
   const toggleKey = escapeHtml(item.bid_key || '');
   const badge = `<button type="button" data-agency-toggle="${toggleKey}"
       class="w-full text-left text-[11px] sm:text-xs rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 font-semibold text-indigo-900 transition">
       ${label} <span class="text-indigo-400">${open ? '▴' : '▾'}</span>
     </button>`;
-  return badge + agencyPanelHtml(item, stats, open);
+  return badge + agencyPanelHtml(item, stats, open, ind);
 }
 
-function agencyPanelHtml(item, stats, open) {
+function agencyPanelHtml(item, stats, open, ind) {
   const overall = agencyStats.overall;
   if (!overall || !overall.count) return '';
+  const industry = ind || industryStatsFor(item);
   const showOverall = !stats || stats.low_sample;
   const bars = (block, tone) => (block.bands || []).map((b) => `
     <div class="flex items-center gap-2">
@@ -1354,6 +1451,18 @@ function agencyPanelHtml(item, stats, open) {
     ? Object.entries(stats.sector_medians).slice(0, 3)
       .map(([k, v]) => `<span>${escapeHtml(k)} ${fmtRate(v.median)}%<span class="text-slate-400">(${v.count})</span></span>`).join(' · ')
     : '';
+  const indStats = industry && industry.stats;
+  const industryBlockHtml = indStats ? `
+      <div class="space-y-1 border-t border-indigo-100 pt-2">
+        <p class="text-[10px] font-semibold text-emerald-800">${escapeHtml(industry.key)} 업종 개찰 ${indStats.count}건 (${escapeHtml((indStats.period || {}).from || '-')}~${escapeHtml((indStats.period || {}).to || '-')}) · 사정률 중위 ${fmtRate(indStats.median)}% · 중간 50% 구간 ${fmtRate((indStats.concentration || {}).low)}~${fmtRate((indStats.concentration || {}).high)}%</p>
+        ${bars(indStats, 'bg-emerald-500')}
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600">
+          <span>낙찰률 중위 <strong class="font-mono text-slate-800">${fmtRate3(indStats.winner_rate_median)}%</strong></span>
+          <span>1순위 여유 중위 <strong class="font-mono text-slate-800">${fmtRate3(indStats.margin_median)}%p</strong></span>
+          <span>하한 0.1%p 이내 <strong class="font-mono text-slate-800">${indStats.near_floor_share === null || indStats.near_floor_share === undefined ? '-' : fmtPct(indStats.near_floor_share)}</strong></span>
+          <span>참여업체 중위 <strong class="font-mono text-slate-800">${indStats.participants_median === null || indStats.participants_median === undefined ? '-' : Math.round(indStats.participants_median)}곳</strong></span>
+        </div>
+      </div>` : '';
   return `
     <div data-agency-panel="${escapeHtml(stats ? stats.key : '')}" class="${open ? '' : 'hidden '}mt-1 rounded-lg border border-indigo-100 bg-indigo-50/40 p-2.5 space-y-2">
       <p class="text-[11px] text-slate-600 leading-snug">
@@ -1367,6 +1476,7 @@ function agencyPanelHtml(item, stats, open) {
       </div>
       ${metrics}
       ${sectors ? `<p class="text-[11px] text-slate-500">업종별 중위: ${sectors}</p>` : ''}
+      ${industryBlockHtml}
       <p class="text-[10px] text-slate-400">사정률 = 예정가격 ÷ 기초금액 × 100 (개찰 결과 실측) · 출처: 조달청 나라장터(G2B) 개찰 통계 기반</p>
     </div>`;
 }
@@ -1842,10 +1952,15 @@ function updateSubStatusBanner() {
     ? ` · 경기도 전 기관·전 공종 ${(serverData.items || []).length}건` : '';
   const statsLabel = agencyStats.overall && agencyStats.overall.count
     ? ` · 기관 사정률 통계 ${agencyStats.overall.count}건` : '';
+  const indLabel = (() => {
+    const blocks = getIndustryBlocks();
+    const cnt = Object.values(blocks).reduce((sum, b) => sum + (Number(b && b.count) || 0), 0);
+    return cnt ? ` · 업종 통계 ${Object.keys(blocks).length}종` : '';
+  })();
   const awardLabel = awardsState.source && awardsState.source.rows
     ? ` · 개찰 결과 ${awardsState.source.rows}건` : '';
   el.textContent =
-    `기준 지역: ${resolveActiveCity()} · 최근 반영: ${serverData.updated_at || '아직 없음'}${scopeLabel}${statsLabel}${awardLabel}${modeLabel}`;
+    `기준 지역: ${resolveActiveCity()} · 최근 반영: ${serverData.updated_at || '아직 없음'}${scopeLabel}${statsLabel}${indLabel}${awardLabel}${modeLabel}`;
 }
 
 function buildEnrichedAllItems() {
@@ -1894,6 +2009,7 @@ function buildEnrichedAllItems() {
 }
 
 function renderList() {
+  renderIndustryStats();
   const myBidKeys = new Set(loadMyBids().map((b) => b.bid_key));
   const folderKeySet = new Set(loadFolderKeys());
   const allItems = buildEnrichedAllItems();
@@ -3357,6 +3473,24 @@ if (btnChangeCity) {
     }
   };
 }
+
+document.addEventListener('click', (e) => {
+  const chip = e.target && e.target.closest ? e.target.closest('[data-industry-stat]') : null;
+  if (!chip) return;
+  const key = chip.getAttribute('data-industry-stat');
+  if (!INDUSTRY_KEYS.includes(key)) return;
+  if (selectedCategories.size === 1 && selectedCategories.has(key)) {
+    selectedCategories.clear();
+  } else {
+    selectedCategories.clear();
+    selectedCategories.add(key);
+  }
+  document.querySelectorAll('[data-cat-box]').forEach((cb) => { cb.checked = selectedCategories.has(cb.getAttribute('data-cat-box')); });
+  currentPage = 1;
+  saveFilterState();
+  renderList();
+  if (typeof showToast === 'function') showToast(selectedCategories.has(key) ? `${key} 업종 공고만 표시합니다.` : '업종 필터를 해제했습니다.');
+});
 
 init();
 </script>
