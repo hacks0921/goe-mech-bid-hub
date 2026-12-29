@@ -45,8 +45,242 @@
     color: #fff;
     box-shadow: 0 2px 6px rgba(18, 48, 92, 0.2);
   }
+
+  /* 🗺️ 한눈에 보기 배너 */
+  .oneview-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 12px 16px;
+    text-align: left;
+    border-radius: 16px;
+    border: 2px solid #2b5fa8;
+    background: linear-gradient(135deg, #ffffff 0%, #eaf1fa 70%, #dbe9fb 100%);
+    box-shadow: 0 8px 20px -12px rgba(18, 48, 92, 0.45);
+    cursor: pointer;
+    font: inherit;
+    color: #12305c;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .oneview-banner:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -12px rgba(18, 48, 92, 0.55);
+    border-color: #12305c;
+  }
+  .oneview-banner:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(43, 95, 168, 0.45);
+  }
+  .oneview-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .oneview-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: #12305c;
+    white-space: nowrap;
+  }
+  .oneview-title small {
+    font-size: 12px;
+    font-weight: 800;
+    color: #2b5fa8;
+    margin-left: 2px;
+  }
+  .oneview-desc {
+    font-size: 12.5px;
+    color: #475569;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .oneview-cta {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    background: #12305c;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(18, 48, 92, 0.25);
+  }
+  @media (max-width: 640px) {
+    .oneview-banner { gap: 10px; padding: 10px 12px; border-radius: 14px; }
+    .oneview-title { font-size: 14.5px; }
+    .oneview-desc { display: none; }
+    .oneview-cta { padding: 7px 10px; font-size: 12px; }
+  }
+
+  /* 🗺️ 한눈에 보기 모달 */
+  .oneview-modal[hidden] { display: none; }
+  .oneview-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .oneview-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 22, 44, 0.62);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  .oneview-dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(860px, 100%);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px -20px rgba(10, 22, 44, 0.6);
+    overflow: hidden;
+  }
+  .oneview-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #12305c, #2b5fa8);
+    color: #fff;
+  }
+  .oneview-dialog-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .oneview-close-x {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .oneview-close-x:hover { background: rgba(255, 255, 255, 0.3); }
+  .oneview-dialog-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+    padding: 14px 16px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .oneview-video-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0b1b33;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .oneview-video-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .oneview-summary {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #334155;
+  }
+  .oneview-summary strong { color: #12305c; }
+  .oneview-poster-link {
+    flex: 0 0 auto;
+    display: block;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #dbe3ee;
+    background: #f6f4ee;
+  }
+  .oneview-poster-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.25s ease;
+  }
+  .oneview-poster-link:hover img { transform: scale(1.015); }
+  .oneview-poster-cap {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(18, 48, 92, 0.9);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+  .oneview-dialog-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px 14px;
+    border-top: 1px solid #eef2f7;
+  }
+  .oneview-yt-link {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #2b5fa8;
+    text-decoration: none;
+  }
+  .oneview-yt-link:hover { text-decoration: underline; }
+  .oneview-close-btn {
+    padding: 8px 18px;
+    border-radius: 10px;
+    border: 0;
+    background: #12305c;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  body.oneview-lock { overflow: hidden; }
+  @media (max-width: 640px) {
+    .oneview-modal { padding: 8px; align-items: flex-start; padding-top: 24px; }
+    .oneview-dialog { max-height: calc(100dvh - 48px); border-radius: 16px; }
+    .oneview-dialog-head h2 { font-size: 14px; }
+    .oneview-dialog-body { padding: 12px 12px 6px; gap: 10px; }
+    .oneview-summary { font-size: 12.5px; }
+    .oneview-poster-cap { right: 6px; bottom: 6px; font-size: 10.5px; padding: 4px 8px; }
+  }
 </style>
 <script src="./pwa-register.js" defer></script>
+<script src="./oneview.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- 상단 통일 네이비 헤더 & 히어로 -->
@@ -94,6 +328,17 @@
   </header>
 
   <main class="site-main -mt-7 space-y-6 flex-1" style="padding-top:0;">
+    <!-- 🗺️ 한눈에 보기 (90초) — 한 장 지도 포스터 + YouTube 설명 영상 -->
+    <section aria-label="한눈에 보기">
+      <button type="button" id="oneview-open" class="oneview-banner" aria-haspopup="dialog" aria-controls="oneview-modal">
+        <span class="oneview-text">
+          <span class="oneview-title">🗺️ 한눈에 보기 <small>(90초)</small></span>
+          <span class="oneview-desc">한 장 지도 포스터 + 90초 설명 영상으로 입찰 허브 전체 기능을 한 번에</span>
+        </span>
+        <span class="oneview-cta">포스터·영상 열기 ▸</span>
+      </button>
+    </section>
+
     <!-- 10초 온보딩 · 오늘 우리 회사 맞춤 공고 대시보드 -->
     <section aria-label="맞춤 공고 설정 및 미리보기" class="bg-white border-2 border-[#2b5fa8]/30 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -259,6 +504,31 @@
       문의 <a href="mailto:hacks0921@gmail.com" class="underline hover:text-slate-600">hacks0921@gmail.com</a>
     </p>
   </footer>
+
+  <!-- 🗺️ 한눈에 보기 모달 -->
+  <div class="oneview-modal" id="oneview-modal" role="dialog" aria-modal="true" aria-labelledby="oneview-modal-title" hidden>
+    <div class="oneview-backdrop" data-oneview-close></div>
+    <div class="oneview-dialog">
+      <div class="oneview-dialog-head">
+        <h2 id="oneview-modal-title">🗺️ 경기도 입찰 허브 한눈에 보기</h2>
+        <button type="button" class="oneview-close-x" data-oneview-close aria-label="닫기">✕</button>
+      </div>
+      <div class="oneview-dialog-body">
+        <div class="oneview-video-wrap">
+          <iframe id="oneview-video" src="about:blank" data-src="https://www.youtube.com/embed/CPa3TRdwnKw?rel=0&amp;modestbranding=1" title="경기도 입찰 허브 한 장 지도 | 90초 안내" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <p class="oneview-summary">경기도 전 기관·전 공종 공고를 1시간마다 자동 수집 → 맞춤 필터 · A값 투찰가 계산기 · 2026 개찰 통계 · 텔레그램 실시간 알림까지 한 곳에. <strong>무료 · 회원가입 없음</strong></p>
+        <a class="oneview-poster-link" href="./assets/bidmap-poster-4k.png" target="_blank" rel="noopener" title="클릭하면 원본 4K 포스터가 새 창에서 열립니다">
+          <img src="./assets/bidmap-poster.jpg" alt="경기도 입찰 허브 한 장 지도 포스터 — 01 자동 수집 · 02 맞춤 필터 · 03 투찰가 계산기 · 04 개찰 통계·인사이트 · 05 텔레그램 실시간 알림 · 06 모바일·PWA 앱" width="1920" height="1080" loading="lazy" decoding="async">
+          <span class="oneview-poster-cap">🔍 클릭하면 원본 4K 포스터로 크게 보기 ↗</span>
+        </a>
+      </div>
+      <div class="oneview-dialog-foot">
+        <a class="oneview-yt-link" href="https://youtu.be/CPa3TRdwnKw" target="_blank" rel="noopener">▶ YouTube에서 보기</a>
+        <button type="button" class="oneview-close-btn" data-oneview-close>닫기</button>
+      </div>
+    </div>
+  </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
